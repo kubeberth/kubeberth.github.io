@@ -4,7 +4,7 @@ set -eu
 # KubeBerth Official One-Line Installer
 # Usage:
 #   curl -fsSL https://kubeberth.github.io/install.sh | sudo sh
-#   curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v0.4.0 sh
+#   curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.0.0 sh
 
 REPO="kubeberth/kubeberth"
 INSTALL_DIR="${KUBEBERTH_INSTALL_DIR:-/usr/local/bin}"

@@ -1,30 +1,30 @@
-# 什么是 KubeBerth？
+# 产品简介
 
-**KubeBerth** 是专为 **AI 编程时代** 打造的 **Kubernetes 轻量化部署与安全管控平台**。
+**KubeBerth** 是面向 AI 编程时代的 **Kubernetes 轻量化部署与安全管控平台**。
 
-## 为什么需要它？
+## 设计背景
 
-在 Cursor、Claude Code、Antigravity 等 AI 编程工具普及之后，写代码和做原型的速度提升了 10 倍，甚至产品经理都能直接让 AI 做出完整应用。但一到**把应用部署到公司的 Kubernetes 集群**时，立刻会撞上 4 个现实难题：
+随着 Cursor、Claude Code 等 AI 编程助手在团队中的普及，业务原型与应用开发的周期大幅缩短，甚至非专职运维的产品与业务人员也可以借助 AI 快速构建应用。但在进入 Kubernetes 集群部署阶段时，团队普遍面临四个治理难题：
 
-1. **不敢给高权限 `kubeconfig`**：AI 一句误操作就可能把别人命名空间删了，甚至把生产数据库 PVC 误删。
-2. **AI 偷看密钥发给公网大模型**：排障时 AI 经常执行 `kubectl get secret -o yaml`，导致数据库密码和 API Key 泄露。
-3. **开发试错很乱、正式上线太险**：AI 在开发环境反复改配置，一到测试、生产环境不知道怎么稳妥晋级、怎么回滚。
-4. **几百人协作发凭证太累**：传统 PaaS 又重又难学，而手工一个个发 `kubeconfig` 管理员根本管不过来。
+1. **权限边界难以控制**：直接分发高权限 `kubeconfig` 存在跨命名空间越权操作、误删持久化存储卷（PVC）或有状态服务的风险。
+2. **敏感凭据泄露风险**：AI 助手在排查故障时可能读取 Secret 明文或包含密钥的容器日志，从而将数据库密码与 API Key 暴露至外部模型上下文。
+3. **开发试错与生产发布脱节**：开发环境高频迭代容易产生配置漂移，缺乏从开发到测试、生产环境的不可变版本晋级与快速回滚机制。
+4. **规模化接入成本高**：面向数十至数百名团队成员时，手工维护账号、命名空间、配额与凭证分发难以持续。
 
-## KubeBerth 怎么解决？（用大白话讲透 5 个核心概念）
+## 核心概念模型
 
-| 概念 | 一句话解释 | 你在平台里怎么用它 |
-|---|---|---|
-| **集群（Cluster）** | 纳管的真实 K8s 底座（支持 dev / test / prod 多集群） | 导入已有 `kubeconfig`，或空白服务器一行 `init-cluster` 自动拉起 |
-| **项目空间（Space）** | 1 个应用项目的安全隔离沙箱（对应 1 个 K8s Namespace） | 自动配好 CPU/内存/存储配额、4 项护栏、密钥保险箱、快照回滚与休眠 |
-| **AI 接入包（Access Pack）** | 发给产品经理/开发者的「AI 干活工具包」 | 包含受控 `kubeconfig.yaml` + `SKILL.md` + MCP 地址，员工在 `/portal` 10 秒自助领取 |
-| **三色审批（Approvals）** | 不卡死 AI 又管住共享资源的智能闸门 | 🟢 开发配额内 0 秒自动批；🟡 临时预览限时租约；🔴 生产/超额走飞书/钉钉人工审批 |
-| **发布晋级（Releases）** | 把 AI 的不稳定锁死在 Dev 的多环境流转通道 | Dev 一键定版不可变版本 → Test 验收 → Prod 红灯审批上线，支持 10 秒回滚与导出标准 Helm Chart |
+| 核心概念 | 定位与职责 |
+|---|---|
+| **集群（Cluster）** | 纳管开发、测试、预发、生产等多套 Kubernetes 集群，支持导入现有 `kubeconfig` 或在空白 Linux 主机一键初始化。 |
+| **项目空间（Space）** | 对应单个隔离的 Kubernetes Namespace，统一配置 CPU/内存/存储配额、4 项安全护栏、密钥保险箱、快照回滚与休眠策略。 |
+| **AI 接入包（Access Pack）** | 包含受控 `kubeconfig.yaml`、中英双语 `SKILL.md` 及 MCP 接入配置，成员可通过自助门户或 CLI 快捷领取与续期。 |
+| **三色分级审批（Approvals）** | 根据环境与配额边界将资源请求分为绿灯（自动放行）、黄灯（限时租约）与红灯（人工审批），平衡研发效率与基础设施安全。 |
+| **发布晋级（Releases）** | 提供 `Dev → Test → Prod` 多环境不可变版本流转通道，支持环境差异覆写、生产只读锁、秒级回滚与标准 Helm Chart 导出。 |
 
-## 核心架构优势
+## 技术特点
 
-- **单静态二进制 + 零外部依赖**：纯 Go 编译（`CGO_ENABLED=0`），默认内嵌纯 Go SQLite，启动不到 `0.5 秒`，内存仅约 `15 MB`；大企业可一行参数切换外置 PostgreSQL / MySQL。
-- **100% 原生 Kubernetes Gateway API**：拒绝老旧 Ingress 回退，统一采用 `GatewayClass → Gateway → HTTPRoute v1 / TCPRoute v1alpha2`。
-- **Apache 2.0 开源内核 + 三层声明式插件**：内核保持极致清爽，Envoy Gateway、Zot 镜像仓、Kaniko 免 Docker 构建、白盒 Helm 交付均可按需一键在线或离线 `.tgz` 安装。
+- **单静态二进制交付**：纯 Go 编译（`CGO_ENABLED=0`），默认内嵌纯 Go SQLite，零外部依赖即可启动；生产环境可无缝切换至外置 PostgreSQL 或 MySQL。
+- **原生 Kubernetes Gateway API**：遵循 `GatewayClass → Gateway → HTTPRoute v1 / TCPRoute v1alpha2` 路由规范，支持 Envoy Gateway 等主流控制器。
+- **开放可扩展架构**：核心底座采用 Apache 2.0 协议开源，通过三层声明式插件规范按需扩展网关控制器、私有镜像仓、IM 通知、集群内源码构建与离线交付能力。
 
-👉 下一步：[3 分钟快速安装](./quickstart.md)
+下一步：[快速开始](./quickstart.md)

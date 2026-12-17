@@ -1,59 +1,63 @@
-# 3 分钟快速安装
+# 快速开始
 
-KubeBerth 提供**两种零门槛部署方式**，全程只需要一个静态二进制文件，无需先装数据库。
+KubeBerth 以单个静态二进制文件（`CGO_ENABLED=0`）交付，内置纯 Go SQLite 数据库引擎，无需前置安装外部数据库即可启动运行。
 
-## 方式 A：已有 Kubernetes 集群（30 秒接入）
+## 方式 A：接入已有 Kubernetes 集群
 
-如果你的服务器上已经有 K8s / k3s / RKE2 集群：
+如果已有可用的 Kubernetes / k3s / RKE2 集群，可直接部署控制平面并纳管集群：
 
 ```bash
-# 1. 下载单个二进制（或在源码目录执行 make build-linux）
+# 1. 安装 KubeBerth 二进制
 curl -fsSL https://kubeberth.github.io/install.sh | sudo sh
 
-# 2. 直接启动控制台（默认内置 SQLite 数据库）
+# 2. 启动控制台（默认使用内置 SQLite 数据库）
 kubeberth serve \
   --addr :8080 \
-  --public-url http://<你的服务器IP>:8080 \
+  --public-url http://<服务器IP或域名>:8080 \
   --kubeconfig ~/.kube/config \
   --db-driver sqlite \
   --db-dsn ./data/kubeberth.db
 ```
 
-打开浏览器访问 `http://<你的服务器IP>:8080`，首次进入会弹出**管理员初始化页面**，设置你的管理员密码后即可进入控制台！
+在浏览器打开 `http://<服务器IP或域名>:8080`，完成首次管理员账号初始化即可进入控制台。
 
-::: tip 生产环境开启 HTTPS 与外置数据库
+::: tip 生产环境配置：HTTPS 与外置数据库
+生产部署建议启用 TLS 证书并外接 PostgreSQL 或 MySQL 数据库：
+
 ```bash
 kubeberth serve \
   --addr :8443 \
   --public-url https://kb.yourcompany.com:8443 \
-  --tls-self-signed \
+  --tls-cert /etc/ssl/kubeberth.crt \
+  --tls-key /etc/ssl/kubeberth.key \
   --db-driver postgres \
   --db-dsn "postgres://user:pass@127.0.0.1:5432/kubeberth?sslmode=disable"
 ```
-支持 `--tls-cert` / `--tls-key` 传入正式证书，也支持 `--tls-self-signed` 一键生成自签证书。
+
+在测试或内网场景下，也可使用 `--tls-self-signed` 自动生成自签名 TLS 证书。
 :::
 
 ---
 
-## 方式 B：空白 Linux 服务器一键初始化（无 K8s 也能用）
+## 方式 B：空白 Linux 主机一键初始化
 
-如果你手头只有一台干净的 Ubuntu / CentOS 云服务器，执行一条命令，KubeBerth 会自动帮你装好 **`k3s` + 官方 Gateway API 实验版 CRD + Envoy Gateway 真实控制器 + systemd 开机自启**：
+在尚未安装 Kubernetes 的 Linux 主机（Ubuntu / Debian / CentOS / Rocky Linux）上，可使用内置引导命令自动完成 **`k3s` + 官方 Gateway API CRD + Envoy Gateway 控制器 + systemd 服务** 的全量初始化：
 
 ```bash
 sudo kubeberth init-cluster \
   --china-mirror \
   --with-envoy-gateway \
   --install-systemd \
-  --public-host <你的服务器公网IP>
+  --public-host <服务器IP或域名>
 ```
 
-::: info 什么是 `--dry-run`？
-如果你习惯先看执行内容再动手，在上面命令末尾加上 `--dry-run`，KubeBerth 会把全部 6 个安装步骤清晰打印出来，不改动系统。
+::: info 变更预检（`--dry-run`）
+在命令末尾追加 `--dry-run` 可预览完整的 6 步初始化清单，而不对宿主机执行任何写入或安装操作。
 :::
 
-## 安装后体检（`kubeberth doctor`）
+## 运行环境检查（`kubeberth doctor`）
 
-运行内置体检命令，一眼确认集群、SQLite 与 Envoy Gateway 是否全部就绪：
+部署完成后，执行内置诊断命令验证集群连通性、数据库状态与 Gateway API 控制器就绪情况：
 
 ```bash
 sudo kubeberth doctor \
@@ -61,13 +65,15 @@ sudo kubeberth doctor \
   --db-dsn /var/lib/kubeberth/kubeberth.db
 ```
 
-## 忘记管理员密码怎么办？
+## 重置管理员密码
+
+如需重置控制台管理员密码，可在宿主机直接执行：
 
 ```bash
 sudo kubeberth reset-password \
   --db-dsn /var/lib/kubeberth/kubeberth.db \
   --username admin \
-  --password '<你的新密码>'
+  --password '<新密码>'
 ```
 
-👉 下一步：[集群管理员保姆级操作手册](./admin-handbook.md)
+下一步：[集群管理员指南](./admin-handbook.md)

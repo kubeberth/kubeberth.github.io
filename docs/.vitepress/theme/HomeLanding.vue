@@ -21,163 +21,163 @@ async function copyCmd() {
 const content = computed(() => {
   if (props.locale === 'en') {
     return {
-      badge: 'v0.4 · Open Source (Apache 2.0) · Single Static Binary',
-      h1Prefix: 'Safe Kubernetes Governance for ',
-      h1Highlight: 'AI Agents & Product Builders',
-      lead: 'Let Cursor, Claude Code, and product teams deploy freely inside guarded Project Spaces — while cluster admins retain full control via transparent API Proxy guardrails, blind Secret Vaults, tri-color approvals, pure Gateway API routing, and Dev → Test → Prod immutable promotions.',
-      ctaPrimary: '3-Min Quickstart',
+      badge: 'v1.0 · Apache 2.0 Open Source · Single Static Binary',
+      h1Prefix: 'Kubernetes Governance Built for ',
+      h1Highlight: 'AI-Native Delivery',
+      lead: 'Empower engineering and product teams to ship with Cursor, Claude Code, and MCP — while cluster administrators enforce scoped RBAC, guardrail proxies, blind Secret Vaults, native Gateway API routing, and immutable Dev → Test → Prod promotions.',
+      ctaPrimary: 'Get Started',
       ctaPrimaryLink: '/en/guide/quickstart',
-      ctaSecondary: 'Explore Architecture',
+      ctaSecondary: 'Architecture',
       ctaSecondaryLink: '/en/guide/architecture',
       copyLabel: 'Copy',
       copiedLabel: 'Copied',
-      archTitle: 'LIVE GOVERNANCE DATAFLOW · KUBEBERTH GUARDRAIL PROXY + GATEWAY API',
-      archTag: 'ZERO ETCD POLLUTION · SQLITE / PG / MYSQL',
+      archTitle: 'GOVERNANCE ARCHITECTURE · GUARDRAIL PROXY + TRI-COLOR APPROVAL + GATEWAY API',
+      archTag: 'SINGLE BINARY · SQLITE / PG / MYSQL',
       metrics: [
-        { val: '< 0.5s', lbl: 'Single Binary Startup' },
-        { val: '0', lbl: 'Local Docker Needed' },
+        { val: '< 0.5s', lbl: 'Binary Startup Time' },
+        { val: 'Zero-DB', lbl: 'Embedded SQLite · Optional PG' },
         { val: '100%', lbl: 'Native Gateway API' },
-        { val: 'Apache 2.0', lbl: 'Open Core License' },
+        { val: 'Apache 2.0', lbl: 'Open-Core License' },
       ],
-      bentoKicker: 'BUILT FOR THE AI CODING ERA',
-      bentoTitle: 'Everything a Cluster Admin Needs. Zero Heavy PaaS Bloat.',
-      bentoSub: 'Instead of forcing developers into a heavy web PaaS, KubeBerth meets AI coding tools where they already work — via scoped kubeconfig, SKILL.md, OpenAPI, and MCP.',
+      bentoKicker: 'CORE CAPABILITIES',
+      bentoTitle: 'Deterministic Control for AI-Assisted Kubernetes Workflows',
+      bentoSub: 'Keep developers inside their existing AI coding tools while enforcing multi-tenant isolation, resource approvals, secret hygiene, and release promotion at the infrastructure layer.',
       cards: [
         {
           wide: true,
           tag: 'GUARDRAIL PROXY',
-          title: 'Transparent K8s API Proxy & Self-Correcting AI Protocol',
-          desc: 'Intercepts risky kubectl mutations (direct PVC, Ingress/NodePort, hostPath, deleting StatefulSets) and returns actionable OpenAPI guidance so AI agents submit compliant requests automatically.',
+          title: 'Transparent K8s API Proxy & Self-Correcting Protocol',
+          desc: 'Enforces per-token RBAC via native Kubernetes Impersonation. Intercepts unauthorized PVCs, external exposures, hostPath mounts, and stateful deletions — returning structured OpenAPI guidance so AI agents submit compliant requests automatically.',
         },
         {
           wide: true,
           tag: 'TRI-COLOR APPROVALS',
-          title: 'Green Auto-Approve · Yellow TTL Lease · Red Human Gate',
-          desc: 'Eliminate approval fatigue: compliant Dev requests auto-provision in 0s, temporary previews expire cleanly via TTL leases, and Production or over-quota changes push Feishu / DingTalk / WeCom alerts.',
+          title: 'Tiered Risk Approvals & Automatic TTL Leases',
+          desc: 'Green-tier requests within Dev quotas auto-provision in 0s; yellow-tier preview routes auto-expire via TTL leases; red-tier changes in Test/Prod or over-quota requests route to Feishu, DingTalk, or WeCom approvers.',
         },
         {
           wide: false,
-          tag: 'ZERO-LEAK SECURITY',
-          title: 'Blind Secret Vault & Log Redaction',
-          desc: 'AI agents only see Secret names and keys for secretKeyRef injection — never plaintext values. Pod logs & diagnostics automatically redact vaulted secrets.',
+          tag: 'SECRET VAULT',
+          title: 'Blind Secret References & Log Redaction',
+          desc: 'AI agents only inspect Secret names and key schemas for secretKeyRef injection — never plaintext values. Pod logs and diagnostic bundles automatically redact vaulted credentials.',
         },
         {
           wide: false,
           tag: 'GATEWAY API',
-          title: 'Pure Gateway API (HTTPRoute & TCPRoute)',
-          desc: 'Zero legacy Ingress fallback. Native GatewayClass, Gateway, HTTPRoute v1, and TCPRoute v1alpha2 with automatic TCP listener sync and Envoy Gateway bootstrap.',
+          title: 'Native Kubernetes Gateway API (HTTP & TCP)',
+          desc: 'Built strictly on GatewayClass, Gateway, HTTPRoute v1, and TCPRoute v1alpha2 with automatic TCP listener synchronization and first-class Envoy Gateway integration.',
         },
         {
           wide: false,
-          tag: 'IMMUTABLE RELEASES',
-          title: 'Dev → Test → Prod Promotion & Helm Export',
-          desc: 'Lock AI experimentation inside Dev. Cut immutable digest-pinned Releases, promote across environments with Vault overlays, 10s rollback, or export standard Helm Charts.',
+          tag: 'RELEASE PROMOTION',
+          title: 'Immutable Dev → Test → Prod Promotion & Helm Export',
+          desc: 'Isolate rapid AI iteration inside Dev. Cut digest-locked Releases, promote safely across environments with per-env Vault overlays, Production Freeze, snapshot rollback, and standard Helm Chart export.',
         },
       ],
-      stepsKicker: 'FROM ZERO TO PRODUCTION IN 3 STEPS',
-      stepsTitle: 'Onboard 500 Builders Without Being a Kubeconfig Vending Machine',
+      stepsKicker: 'HOW IT WORKS',
+      stepsTitle: 'From Clean Infrastructure to Team-Scale AI Governance',
       steps: [
         {
-          num: '01 / BOOTSTRAP',
-          title: 'Drop One Static Binary',
-          desc: 'Connect any existing Kubernetes cluster or run `kubeberth init-cluster` on a clean Linux VM to bootstrap k3s + Gateway API + Envoy Gateway in minutes.',
+          num: '01 / INFRASTRUCTURE',
+          title: 'Attach Existing Clusters or Bootstrap Clean Hosts',
+          desc: 'Import any Kubernetes kubeconfig immediately, or run `kubeberth init-cluster` on a clean Linux server to provision k3s, Gateway API CRDs, and Envoy Gateway automatically.',
         },
         {
-          num: '02 / SELF-SERVICE',
-          title: 'Share Invite Link or SSO Portal',
-          desc: 'Builders open `/portal` or run `kubeberth login` to self-provision a templated Dev sandbox and download their scoped AI Access Pack (`kubeconfig` + `SKILL.md` + MCP).',
+          num: '02 / ONBOARDING',
+          title: 'Self-Service Access Portal & Space Templates',
+          desc: 'Define Space Templates and team invite codes once. Members self-provision sandboxes via `/portal` or `kubeberth login`, receive scoped AI Access Packs, and can be offboarded with 1-click token revocation.',
         },
         {
-          num: '03 / PROMOTE',
-          title: 'Promote Safely to Test & Prod',
-          desc: 'Freeze Dev into an immutable Release, verify in Test, trigger red-light approval for Prod with Production Lock & 1-click Snapshot Rollback.',
+          num: '03 / DELIVERY',
+          title: 'Promote Immutable Releases & Optimize Compute',
+          desc: 'Advance verified Dev builds through Test acceptance and Prod red-light approvals with 10s rollback, while scheduled Auto-Sleep reclaims idle sandbox resources.',
         },
       ],
-      bottomTitle: 'Ready to Tame AI Deployments on Kubernetes?',
-      bottomSub: 'Start with a single static binary and embedded SQLite — zero external database required.',
-      bottomPrimary: 'Read the Quickstart Guide',
-      bottomSecondary: 'Browse Official Plugins',
+      bottomTitle: 'Start Governing AI Deployments on Kubernetes',
+      bottomSub: 'Deploy a single pure-Go static binary with embedded SQLite and verify the full governance loop in minutes.',
+      bottomPrimary: 'Read the Quickstart',
+      bottomSecondary: 'Explore Official Plugins',
       bottomSecondaryLink: '/en/guide/plugins',
     }
   }
 
   return {
-    badge: 'v0.4 · Apache 2.0 开源 · 纯 Go 单静态二进制',
-    h1Prefix: '让 AI 助手与产品团队',
-    h1Highlight: '安全驾驭 Kubernetes',
-    lead: '不用逼开发者去学重型 PaaS 后台——把受控 AI 接入包（kubeconfig + SKILL.md + MCP）发给 Cursor / Claude Code，管理员用透明护栏代理、密钥盲引用、三色分级审批、纯 Gateway API 与 Dev → Test → Prod 发布晋级稳稳兜住底盘。',
-    ctaPrimary: '3 分钟快速上手',
+    badge: 'v1.0 · Apache 2.0 开源 · 单二进制轻量架构',
+    h1Prefix: '为 AI 时代打造的 ',
+    h1Highlight: 'Kubernetes 部署与管控平台',
+    lead: '面向集群管理员与 AI 辅助研发团队。通过受控 AI 接入包、透明护栏代理、三色分级审批与原生 Gateway API，让每一次 AI 部署安全、规范、可追溯。',
+    ctaPrimary: '快速开始',
     ctaPrimaryLink: '/guide/quickstart',
-    ctaSecondary: '管理员保姆手册',
-    ctaSecondaryLink: '/guide/admin-handbook',
+    ctaSecondary: '阅读文档',
+    ctaSecondaryLink: '/guide/what-is-kubeberth',
     copyLabel: '复制命令',
     copiedLabel: '已复制',
     archTitle: 'AI 管控闭环架构 · GUARDRAIL PROXY + TRI-COLOR APPROVAL + GATEWAY API',
-    archTag: '单二进制零外部依赖 · 内嵌 SQLITE / 可选 PG & MYSQL',
+    archTag: '单二进制轻量内核 · 内嵌 SQLITE / 可选 PG & MYSQL',
     metrics: [
-      { val: '< 0.5s', lbl: '单二进制秒级启动' },
-      { val: '0 依赖', lbl: 'PM 电脑免装 Docker' },
-      { val: '100%', lbl: '纯 Gateway API 规范' },
-      { val: 'Apache 2.0', lbl: '企业友好开源协议' },
+      { val: '< 0.5s', lbl: '单二进制极速启动' },
+      { val: 'Zero-DB', lbl: '内嵌 SQLite · 可选 PG' },
+      { val: '100%', lbl: '原生 Gateway API' },
+      { val: 'Apache 2.0', lbl: '开源内核 · 声明式插件' },
     ],
-    bentoKicker: '专为 AI CODING 时代打造',
-    bentoTitle: '集群管理员想要的安全底盘，零重型 PaaS 负担',
-    bentoSub: '告别 2020 年代臃肿的传统容器平台，用 15MB 内存的纯 Go 内核把 AI 的狂飙生产力关进可控的秩序里。',
+    bentoKicker: 'CORE CAPABILITIES',
+    bentoTitle: '面向 AI 辅助交付的新一代 Kubernetes 治理底座',
+    bentoSub: '研发与产品团队继续使用熟悉的 AI 编程工具；平台在底层统一完成权限隔离、资源审批、凭据保护与多环境晋级。',
     cards: [
       {
         wide: true,
         tag: 'GUARDRAIL PROXY',
-        title: '透明 K8s 护栏代理：不止 403，更会教 AI 自我纠正',
-        desc: '自动拦截 AI 直接私建 PVC、乱开外部暴露、挂 hostPath、误删 StatefulSet/PVC；拦截时直接返回结构化 OpenAPI 申请指引，让 Cursor / Claude Code 自动走平台合规审批流程。',
+        title: '透明 K8s API 护栏代理与自纠错协议',
+        desc: '基于原生 Impersonation 实现按 Token 细粒度隔离。自动拦截越权存储卷、外部暴露、hostPath 挂载与误删有状态服务，并返回结构化 OpenAPI 指引，驱动 AI 自主提交合规申请。',
       },
       {
         wide: true,
-        tag: '三色分级审批',
-        title: '🟢 绿灯 0 秒自动批 · 🟡 黄灯限时租约 · 🔴 红灯人工把关',
-        desc: '彻底消灭审批疲劳：开发环境配额内请求 0 秒自动落地，临时演示路由自动附带 24h 租约到期回收，测试/生产与超额变更推送飞书、钉钉、企业微信审批通知。',
+        tag: 'TRI-COLOR APPROVALS',
+        title: '三色分级审批与限时租约治理',
+        desc: '绿灯规则在开发配额内自动审批并下发资源；黄灯临时预览路由按 TTL 到期自动回收；红灯变更（测试/生产与超额请求）推送飞书、钉钉、企业微信审批，兼顾效率与安全。',
       },
       {
         wide: false,
-        tag: '防 AI 泄密',
-        title: '密钥保险箱盲引用 + 日志自动脱敏',
-        desc: 'API Key 与数据库密码存入空间保险箱，AI 只看得到名称和字段 Key，永远拿不到明文；Pod 日志与一键诊断自动将明文替换为 ***REDACTED***。',
+        tag: 'SECRET VAULT',
+        title: '密钥保险箱盲引用与日志脱敏',
+        desc: '敏感凭据集中托管于空间保险箱，AI 仅可见密钥名称与字段键名，通过 secretKeyRef 安全注入容器；Pod 日志与诊断输出自动脱敏，防止凭据泄露至外部模型上下文。',
       },
       {
         wide: false,
         tag: 'GATEWAY API',
-        title: '原生 Kubernetes Gateway API（HTTP + TCP）',
-        desc: '彻底告别旧版 Ingress 回退。严格遵循 GatewayClass → Gateway → HTTPRoute v1 / TCPRoute v1alpha2，支持自动同步 TCP Listener 与一键部署 Envoy Gateway。',
+        title: '原生 Kubernetes Gateway API',
+        desc: '严格遵循 GatewayClass → Gateway → HTTPRoute v1 / TCPRoute v1alpha2 新一代路由规范，支持 Envoy Gateway 等主流控制器自动探测、引导部署与 TCP Listener 同步。',
       },
       {
         wide: false,
-        tag: '发布晋级',
-        title: 'Dev → Test → Prod 不可变晋级与 Helm 导出',
-        desc: '把 AI 的不稳定锁死在 Dev 沙箱。一键定版锁定镜像 Digest，跨环境自动切换密钥保险箱与域名，生产自动加只读锁与 10 秒快照回滚，并兼容一键导出标准 Helm Chart。',
+        tag: 'RELEASE PROMOTION',
+        title: '多环境不可变晋级与 Helm 导出',
+        desc: '开发空间自由迭代，一键定版锁定容器镜像 Digest，经测试验收与生产审批安全晋级上线；内置生产只读锁、秒级快照回滚，并兼容一键导出标准 Helm Chart。',
       },
     ],
-    stepsKicker: '3 步跑通全公司 AI 研发落地',
-    stepsTitle: '500 人团队 5 分钟冷启动，管理员不再当手工发包机器',
+    stepsKicker: 'HOW IT WORKS',
+    stepsTitle: '三步完成团队级 AI 开发治理落地',
     steps: [
       {
-        num: '01 / 极速底座',
-        title: '一个二进制接管已有集群或拉起新集群',
-        desc: '导入已有 K8s kubeconfig 即可纳管；空白 Linux 服务器执行 `kubeberth init-cluster` 几分钟自动装齐 k3s + Gateway API + Envoy Gateway。',
+        num: '01 / 基础设施',
+        title: '接入已有集群或一键初始化主机',
+        desc: '支持直接导入现有 Kubernetes 集群；在空白 Linux 主机上，可通过 `kubeberth init-cluster` 自动部署 k3s、Gateway API CRD 与 Envoy Gateway。',
       },
       {
-        num: '02 / 自助领包',
-        title: '发邀请链接，员工 10 秒领 AI 接入包',
-        desc: '产品经理和研发打开 `/portal`（或敲一行 `kubeberth login`）按空间模板自助开沙箱，直接拿到专属 `kubeconfig + SKILL.md + MCP`，离职一键秒级吊销。',
+        num: '02 / 规模接入',
+        title: '自助领包门户与空间模板',
+        desc: '管理员预设空间模板与团队邀请码后，成员通过 `/portal` 或 `kubeberth login` 自助开通沙箱并获取专属 AI 接入包（`kubeconfig + SKILL.md + MCP`），支持离职一键吊销。',
       },
       {
-        num: '03 / 稳健上线',
-        title: '泳道式晋级上线 + 闲置自动休眠省算力',
-        desc: 'Dev 跑通后在「发布晋级」一路推向 Test 验收与 Prod 红灯审批上线；闲置沙箱支持定时自动休眠（副本缩 0），帮公司省下 50% 测试算力成本。',
+        num: '03 / 稳健发布',
+        title: '多环境晋级与算力治理',
+        desc: '通过 Dev → Test → Prod 泳道完成版本定版与跨环境发布；结合定时自动休眠（Auto-Sleep）回收闲置工作负载，显著降低测试集群算力成本。',
       },
     ],
-    bottomTitle: '准备好在团队里安全落地 AI 开发部署了吗？',
-    bottomSub: '单静态二进制 + 内嵌纯 Go SQLite，零外部数据库依赖，3 分钟跑起你的第一个受控 AI 集群。',
-    bottomPrimary: '查看 3 分钟安装指南',
-    bottomSecondary: '浏览官方插件生态',
+    bottomTitle: '几分钟内启动你的 AI 管控 Kubernetes 平台',
+    bottomSub: '单个纯 Go 静态二进制即可运行，默认内嵌 SQLite，开箱体验完整的 AI 开发治理闭环。',
+    bottomPrimary: '查看快速开始',
+    bottomSecondary: '探索官方插件生态',
     bottomSecondaryLink: '/guide/plugins',
   }
 })
@@ -248,10 +248,10 @@ const content = computed(() => {
 
             <!-- Connectors -->
             <path id="p1" d="M 206 105 C 245 105, 255 105, 294 105" fill="none" stroke="url(#kbBeamIndigo)" stroke-width="2.2" stroke-opacity="0.65" />
-            <path id="p2" d="M 490 85 C 535 85, 545 62, 592 62" fill="none" stroke="url(#kbBeamGreen)" stroke-width="2.2" stroke-opacity="0.7" />
-            <path id="p3" d="M 490 125 C 535 125, 545 162, 592 162" fill="none" stroke="url(#kbBeamAmber)" stroke-width="2" stroke-dasharray="5 5" stroke-opacity="0.75" />
-            <path id="p4" d="M 786 62 C 830 62, 840 105, 884 105" fill="none" stroke="url(#kbBeamGreen)" stroke-width="2.2" stroke-opacity="0.7" />
-            <path id="p5" d="M 786 162 C 830 162, 840 125, 884 125" fill="none" stroke="url(#kbBeamIndigo)" stroke-width="2" stroke-opacity="0.65" />
+            <path id="p2" d="M 490 85 C 535 85, 545 62, 588 62" fill="none" stroke="url(#kbBeamGreen)" stroke-width="2.2" stroke-opacity="0.7" />
+            <path id="p3" d="M 490 125 C 535 125, 545 162, 588 162" fill="none" stroke="url(#kbBeamAmber)" stroke-width="2" stroke-dasharray="5 5" stroke-opacity="0.75" />
+            <path id="p4" d="M 794 62 C 835 62, 845 105, 884 105" fill="none" stroke="url(#kbBeamGreen)" stroke-width="2.2" stroke-opacity="0.7" />
+            <path id="p5" d="M 794 162 C 835 162, 845 125, 884 125" fill="none" stroke="url(#kbBeamIndigo)" stroke-width="2" stroke-opacity="0.65" />
 
             <!-- Moving Glowing Particles -->
             <circle r="4" fill="#4f46e5"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#p1" /></animateMotion></circle>
@@ -264,8 +264,8 @@ const content = computed(() => {
             <g transform="translate(16,58)">
               <rect width="190" height="94" rx="14" fill="var(--vp-c-bg)" stroke="var(--kb-border-hover)" stroke-width="1.4" />
               <text x="16" y="28" fill="#4f46e5" font-size="11" font-family="monospace" font-weight="700">AI ACCESS PACK</text>
-              <text x="16" y="52" fill="var(--vp-c-text-1)" font-size="15" font-weight="700">Cursor / Claude / PM</text>
-              <text x="16" y="75" fill="var(--kb-muted)" font-size="11.5" font-family="monospace">kubeconfig + SKILL + MCP</text>
+              <text x="16" y="52" fill="var(--vp-c-text-1)" font-size="14.5" font-weight="700">Cursor / Claude / CLI</text>
+              <text x="16" y="75" fill="var(--kb-muted)" font-size="11" font-family="monospace">kubeconfig · SKILL · MCP</text>
             </g>
 
             <!-- Node 2: KubeBerth Guardrail Proxy -->
@@ -273,8 +273,8 @@ const content = computed(() => {
               <rect width="196" height="114" rx="16" fill="var(--vp-c-bg)" stroke="#4f46e5" stroke-width="1.8" />
               <text x="16" y="28" fill="#06b6d4" font-size="11" font-family="monospace" font-weight="700">KUBEBERTH CORE</text>
               <text x="16" y="53" fill="var(--vp-c-text-1)" font-size="15" font-weight="700">Guardrail API Proxy</text>
-              <text x="16" y="76" fill="var(--kb-muted)" font-size="11.5">• Impersonate RBAC</text>
-              <text x="16" y="95" fill="var(--kb-muted)" font-size="11.5">• Blind Vault &amp; Block PVC</text>
+              <text x="16" y="76" fill="var(--kb-muted)" font-size="11.5">• Impersonation RBAC</text>
+              <text x="16" y="95" fill="var(--kb-muted)" font-size="11.5">• Blind Vault &amp; Policy Guard</text>
             </g>
 
             <!-- Node 3A: Green / Yellow Fast Path -->
@@ -290,7 +290,7 @@ const content = computed(() => {
               <rect width="206" height="84" rx="14" fill="var(--vp-c-bg)" stroke="#f59e0b" stroke-width="1.4" />
               <text x="16" y="26" fill="#f59e0b" font-size="11" font-family="monospace" font-weight="700">RED-LIGHT GATE</text>
               <text x="16" y="49" fill="var(--vp-c-text-1)" font-size="14" font-weight="700">Tri-Color Approval</text>
-              <text x="16" y="69" fill="var(--kb-muted)" font-size="11.5">Feishu / DingTalk / WeCom</text>
+              <text x="16" y="69" fill="var(--kb-muted)" font-size="11">Feishu · DingTalk · WeCom</text>
             </g>
 
             <!-- Node 4: Dev -> Test -> Prod -->
@@ -329,7 +329,7 @@ const content = computed(() => {
             :class="{ wide: card.wide }"
           >
             <span class="kb-card-tag">{{ card.tag }}</span>
-            <h3 class="kb-card-title" style="margin-top: 4px; padding-right: 110px;">{{ card.title }}</h3>
+            <h3 class="kb-card-title" style="margin-top: 4px; padding-right: 118px;">{{ card.title }}</h3>
             <p class="kb-card-desc">{{ card.desc }}</p>
           </div>
         </div>
