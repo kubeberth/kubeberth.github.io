@@ -2,7 +2,8 @@
 
 Source repository for the official KubeBerth website, bilingual documentation (简体中文 / English), and `install.sh` one-line installer.
 
-- **Free GitHub Pages URL** (once set Public & Pages enabled): `https://kubeberth.github.io`
+- **Official Website & Docs**: https://kubeberth.github.io
+- **One-Line Installer**: https://kubeberth.github.io/install.sh
 - **Main Repository**: https://github.com/kubeberth/kubeberth
 - **Official Plugins**: https://github.com/kubeberth/plugins
 

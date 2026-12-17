@@ -4,11 +4,13 @@ set -eu
 # KubeBerth Official One-Line Installer
 # Usage:
 #   curl -fsSL https://kubeberth.github.io/install.sh | sudo sh
-#   curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.0.0 sh
+#   curl -fsSL https://kubeberth.github.io/install.sh | sudo GH_PROXY=https://ghfast.top/ sh
+#   curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.0.2 sh
 
 REPO="kubeberth/kubeberth"
 INSTALL_DIR="${KUBEBERTH_INSTALL_DIR:-/usr/local/bin}"
 VERSION="${KUBEBERTH_VERSION:-latest}"
+GH_PROXY="${GH_PROXY:-}"
 
 OS=$(uname -s | tr '[:upper:]' '[:lower:]')
 ARCH=$(uname -m)
@@ -28,9 +30,9 @@ fi
 
 BINARY="kubeberth-${OS}-${ARCH}"
 if [ "$VERSION" = "latest" ]; then
-  URL="https://github.com/${REPO}/releases/latest/download/${BINARY}"
+  URL="${GH_PROXY}https://github.com/${REPO}/releases/latest/download/${BINARY}"
 else
-  URL="https://github.com/${REPO}/releases/download/${VERSION}/${BINARY}"
+  URL="${GH_PROXY}https://github.com/${REPO}/releases/download/${VERSION}/${BINARY}"
 fi
 
 echo "==> Installing KubeBerth (${OS}/${ARCH}, version: ${VERSION})..."

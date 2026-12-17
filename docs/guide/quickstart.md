@@ -7,12 +7,16 @@ KubeBerth 以单个静态二进制文件（`CGO_ENABLED=0`）交付，内置纯 
 ### 1. 获取 `kubeberth` 二进制
 
 ::: code-group
-```bash [在线一键安装（公网环境）]
+```bash [在线一键安装（公网直连）]
 curl -fsSL https://kubeberth.github.io/install.sh | sudo sh
 ```
 
+```bash [国内网络加速安装（GH_PROXY）]
+curl -fsSL https://kubeberth.github.io/install.sh | sudo GH_PROXY=https://ghfast.top/ sh
+```
+
 ```bash [离线 / 内网环境安装]
-# 1. 在可联网主机下载对应架构二进制（linux-amd64 / linux-arm64）或从源码构建：
+# 1. 在可联网主机下载对应架构二进制（linux-amd64 / linux-arm64 / darwin-amd64 / darwin-arm64）或从源码构建：
 #    make build-linux
 # 2. 上传至目标服务器并赋予执行权限：
 sudo install -m 0755 ./kubeberth-linux-amd64 /usr/local/bin/kubeberth

@@ -11,8 +11,12 @@ KubeBerth ships as a single static binary (`CGO_ENABLED=0`) with an embedded pur
 curl -fsSL https://kubeberth.github.io/install.sh | sudo sh
 ```
 
+```bash [China Mirror Accelerated (GH_PROXY)]
+curl -fsSL https://kubeberth.github.io/install.sh | sudo GH_PROXY=https://ghfast.top/ sh
+```
+
 ```bash [Air-Gapped / Offline Install]
-# 1. Download the binary (linux-amd64 / linux-arm64) on an internet-connected host,
+# 1. Download the binary (linux-amd64 / linux-arm64 / darwin-amd64 / darwin-arm64) on an internet-connected host,
 #    or build from source via `make build-linux`.
 # 2. Copy it to the target server and install:
 sudo install -m 0755 ./kubeberth-linux-amd64 /usr/local/bin/kubeberth
