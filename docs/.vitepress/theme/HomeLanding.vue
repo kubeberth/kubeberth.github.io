@@ -230,7 +230,7 @@ const content = computed(() => {
             <span style="color: var(--vp-c-brand-1); font-weight: 600;">{{ content.archTag }}</span>
           </div>
 
-          <svg viewBox="0 0 1080 230" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KubeBerth Governance Architecture Flow">
+          <svg viewBox="0 0 1080 230" style="width: 100%; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KubeBerth Governance Architecture Flow">
             <defs>
               <linearGradient id="kbBeamIndigo" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="#4f46e5" />
@@ -278,16 +278,16 @@ const content = computed(() => {
             </g>
 
             <!-- Node 3A: Green / Yellow Fast Path -->
-            <g transform="translate(592,20)">
-              <rect width="194" height="84" rx="14" fill="var(--vp-c-bg)" stroke="#10b981" stroke-width="1.4" />
+            <g transform="translate(588,20)">
+              <rect width="206" height="84" rx="14" fill="var(--vp-c-bg)" stroke="#10b981" stroke-width="1.4" />
               <text x="16" y="26" fill="#10b981" font-size="11" font-family="monospace" font-weight="700">AUTO-PROVISION</text>
               <text x="16" y="49" fill="var(--vp-c-text-1)" font-size="14" font-weight="700">Gateway API &amp; Storage</text>
-              <text x="16" y="69" fill="var(--kb-muted)" font-size="11.5" font-family="monospace">HTTPRoute / TCPRoute / PVC</text>
+              <text x="16" y="69" fill="var(--kb-muted)" font-size="10.5" font-family="monospace">HTTPRoute · TCPRoute · PVC</text>
             </g>
 
             <!-- Node 3B: Red Approval Gate -->
-            <g transform="translate(592,122)">
-              <rect width="194" height="84" rx="14" fill="var(--vp-c-bg)" stroke="#f59e0b" stroke-width="1.4" />
+            <g transform="translate(588,122)">
+              <rect width="206" height="84" rx="14" fill="var(--vp-c-bg)" stroke="#f59e0b" stroke-width="1.4" />
               <text x="16" y="26" fill="#f59e0b" font-size="11" font-family="monospace" font-weight="700">RED-LIGHT GATE</text>
               <text x="16" y="49" fill="var(--vp-c-text-1)" font-size="14" font-weight="700">Tri-Color Approval</text>
               <text x="16" y="69" fill="var(--kb-muted)" font-size="11.5">Feishu / DingTalk / WeCom</text>

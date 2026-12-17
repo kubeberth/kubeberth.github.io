@@ -78,7 +78,7 @@ export default defineConfig({
           { text: 'OpenAPI / MCP', link: '/en/reference/openapi-mcp' },
         ],
         sidebar: {
-          '/en/': [
+          '/en/guide/': [
             {
               text: 'Getting Started',
               items: [
@@ -91,6 +91,15 @@ export default defineConfig({
               text: 'Reference',
               items: [
                 { text: 'AI OpenAPI & MCP Spec', link: '/en/reference/openapi-mcp' },
+              ],
+            },
+          ],
+          '/en/reference/': [
+            {
+              text: 'Reference',
+              items: [
+                { text: 'AI OpenAPI & MCP Spec', link: '/en/reference/openapi-mcp' },
+                { text: 'Back to Quickstart', link: '/en/guide/quickstart' },
               ],
             },
           ],
