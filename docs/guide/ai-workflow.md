@@ -1,41 +1,82 @@
-# AI 助手接入与部署
+# 接入 Cursor / Claude Code / MCP 实战
 
-本指南面向使用 Cursor、Claude Code、Antigravity 等 AI 编程工具的研发与产品成员，介绍如何领取接入包并安全完成应用部署。
+本指南演示研发与产品成员如何在 2 分钟内领取受控 AI 接入包、接入 Cursor 或 Claude Code，并完成从源码构建、密钥盲引用、路由申请到故障诊断的完整交付闭环。
 
-## 1. 自助领取 AI 接入包
+---
 
-获取管理员提供的团队邀请链接（如 `https://<平台地址>/#/portal?invite=XXXX`）后：
+## 第一步：领取你的专属 AI 接入包
 
-1. 打开自助门户 `/portal`，输入姓名与邀请码（或通过企业 SSO 登录）。
-2. 选择管理员预设的空间模板，创建专属开发空间（例如 `crm-dev`）。
-3. 点击 **领取 AI 接入包**，下载 `.zip` 压缩包（内含受控 `kubeconfig.yaml`、中英双语 `SKILL.md` 及 MCP 接入配置）。
+获取管理员下发的平台地址与团队邀请码（格式如 `kb-inv-xxxxxx`）后，任选以下两种方式之一：
 
-::: tip 使用 CLI 快捷登录
-研发人员也可以通过命令行一步写入本机配置，并在凭证临近过期时快速续期：
+### 方式 1：命令行一步初始化（推荐研发使用）
+
 ```bash
-kubeberth login --server https://<平台地址> --invite <邀请码>
+kubeberth login \
+  --server https://kb.yourcompany.com \
+  --invite kb-inv-xxxxxx \
+  --username alice \
+  --space crm-dev \
+  --output-dir ./.kubeberth
 ```
-:::
 
-## 2. 将接入包提供给 AI 编程工具
+执行完成后，命令会自动在 `./.kubeberth/` 目录生成三份就绪文件：
+- `kubeconfig.yaml`（权限 `0600`，指向受控护栏代理）
+- `SKILL.md`（写入当前空间配额、审批人与 OpenAPI 规范的 AI 技能文档）
+- `mcp.json`（已预填 Bearer Token 的 MCP 服务端配置）
 
-将 `kubeconfig.yaml` 与 `SKILL.md` 放入本地项目目录（或按指引配置 MCP Server），向 AI 助手下达部署指令：
+### 方式 2：通过自助门户网页领取（推荐产品 / 非 CLI 用户）
 
-> 请先阅读项目目录下的 `SKILL.md`，使用 `kubeconfig.yaml` 及其中提供的 OpenAPI / MCP 接口将当前应用部署至授权的项目空间，并申请外部 HTTP 访问路由。
+1. 在浏览器打开 `https://kb.yourcompany.com/#/portal`。
+2. 输入姓名与邀请码（或点击企业 SSO 登录）。
+3. 选择管理员预设的空间模板，创建开发空间并下载 `kubeberth-access-pack.zip`。
 
-### 关键安全与自动化机制
+---
 
-- **免本地 Docker 构建**：若本机未安装 Docker 或存在 ARM64 / AMD64 架构差异，AI 可直接调用 `POST /openapi/v1/builds` 触发集群内 Kaniko 构建任务，自动编译匹配目标集群架构的镜像并推送至绑定的镜像仓库。
-- **敏感凭据盲引用**：切勿将数据库密码或大模型 API Key 直接发送给 AI。在空间「密钥保险箱」录入凭据后，AI 通过 `GET /openapi/v1/secrets` 获取密钥名与字段名，使用 `secretKeyRef` 安全注入容器环境变量。
-- **合规自纠错**：若 AI 尝试直接创建受管控的 PVC、NodePort 或 `hostPath`，护栏代理会返回 `403` 及对应 OpenAPI 申请说明，引导 AI 自动改走规范申请流程。
+## 第二步：配置 AI 编程助手
 
-## 3. 获取访问地址与审批状态
+### 接入 Cursor / Claude Code（Streamable HTTP MCP）
 
-- 命中 **绿灯规则** 的开发环境存储与健康服务 HTTP 路由将在提交后自动下发，AI 轮询申请状态即可获取 `claimName` 或 `accessUrl`。
-- 命中 **红灯规则** 的请求将返回申请单号与团队审批人联系方式，管理员审批通过后平台自动完成资源创建。
+将生成的 `mcp.json` 内容合并到 Cursor（`.cursor/mcp.json`）或 Claude Code 的 MCP 配置中：
 
-## 4. 一键诊断与故障排查
+```json
+{
+  "mcpServers": {
+    "kubeberth": {
+      "url": "https://kb.yourcompany.com/mcp",
+      "headers": {
+        "Authorization": "Bearer <你的 KubeBerth Token>"
+      }
+    }
+  }
+}
+```
 
-当服务启动异常或访问返回 `502` 时，可指示 AI 调用 `GET /openapi/v1/space/diagnose`（或 MCP 工具 `diagnose_space`）。平台将聚合异常 Pod 状态、Warning Events、已自动脱敏的最近 50 行容器日志及 Service 端点健康度，协助 AI 快速定位根因并完成修复。
+同时将 `SKILL.md` 保留在项目根目录（或纳入 `.cursorrules`），AI 即可完整理解当前空间的护栏边界与规范工作流。
 
-下一步：[多环境发布晋级](./releases.md)
+---
+
+## 第三步：下达部署指令（完整闭环示例）
+
+在 Cursor / Claude Code 对话框中直接输入：
+
+> 请先通过 KubeBerth MCP 工具 `get_space_context` 和 `list_vault_secrets` 确认当前授权空间、镜像仓库地址和可用密钥键名；使用 `./.kubeberth/kubeconfig.yaml` 将当前项目部署到授权空间，通过 `secretKeyRef` 挂载 `DATABASE_URL`，并申请一个外部 HTTP 访问路由。
+
+AI 助手将自动按以下标准链路完成交付：
+
+1. **查询上下文**：调用 `get_space_context` 获取目标集群 CPU 架构（`amd64` / `arm64`）、剩余配额、绑定镜像仓（如 Zot 或 Harbor）与基础域名。
+2. **构建镜像（支持免本地 Docker）**：
+   - 若本机无 Docker 或芯片架构与集群不一致（如 Apple Silicon 本地开发，Linux `amd64` 集群部署），AI 调用 `POST /openapi/v1/builds` 触发集群内 Kaniko 任务直接从 Git 源码编译匹配架构的镜像并推送至私有仓。
+3. **编排合规 YAML**：生成 `Deployment`（含 `livenessProbe` / `readinessProbe` 与 `secretKeyRef`）和 `ClusterIP` 类型的 `Service`，经 `kubeconfig.yaml` 下发。
+4. **申请存储与 Gateway 路由**：调用 `POST /openapi/v1/requests` 申请受控 PVC 或 `HTTPRoute`；命中 Dev 绿灯规则时立即获得 `accessUrl`。
+5. **一键排障与自修复**：若 Pod 异常或返回 `502`，指示 AI 调用 `diagnose_space`；平台自动返回异常 Pod、Warning 事件及已脱敏日志，AI 据此修复并重新发布。
+
+---
+
+## 常见问题
+
+- **为什么我把密码发给 AI，它不该直接写进 YAML 吗？**
+  请勿在对话中发送任何明文密码。应由你在控制台「密钥保险箱」录入后，让 AI 通过 `list_vault_secrets` 读取键名并以 `secretKeyRef` 引用。
+- **执行 `kubectl` 时遇到 `403` 是配置出错了吗？**
+  不一定。若报错以 `KubeBerth guardrail:` 开头，表示触发了安全护栏（如直建 PVC 或 `NodePort`），AI 会自动读取报错中的 OpenAPI 指引并改走合规申请接口。
+
+下一步：[多环境发布晋级与 Helm 交付](./releases.md)

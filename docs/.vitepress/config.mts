@@ -14,39 +14,47 @@ export default defineConfig({
       label: '简体中文',
       lang: 'zh-CN',
       title: 'KubeBerth',
-      description: '面向 AI 时代的 Kubernetes 轻量化部署与管控平台',
+      description: '把 Kubernetes 交给 AI 部署，把安全边界牢牢握在手里',
       themeConfig: {
         nav: [
           { text: '快速开始', link: '/guide/quickstart' },
-          { text: '管理员指南', link: '/guide/admin-handbook' },
-          { text: 'AI 接入与部署', link: '/guide/ai-workflow' },
-          { text: '发布晋级', link: '/guide/releases' },
+          { text: '核心机制', link: '/guide/guardrail-proxy' },
+          { text: '场景指南', link: '/guide/ai-workflow' },
           { text: '插件生态', link: '/guide/plugins' },
-          { text: 'OpenAPI / MCP', link: '/reference/openapi-mcp' },
+          { text: '协议与 CLI', link: '/reference/openapi-mcp' },
         ],
         sidebar: {
           '/guide/': [
             {
-              text: '入门指南',
+              text: '开始使用',
               items: [
-                { text: '产品简介', link: '/guide/what-is-kubeberth' },
-                { text: '快速开始', link: '/guide/quickstart' },
-                { text: '架构与安全护栏', link: '/guide/architecture' },
+                { text: '为什么选择 KubeBerth', link: '/guide/what-is-kubeberth' },
+                { text: '快速开始与安装', link: '/guide/quickstart' },
               ],
             },
             {
-              text: '使用文档',
+              text: '核心机制（产品特色）',
               items: [
-                { text: '集群管理员指南', link: '/guide/admin-handbook' },
-                { text: 'AI 助手接入与部署', link: '/guide/ai-workflow' },
-                { text: '多环境发布晋级', link: '/guide/releases' },
-                { text: '插件中心与离线安装', link: '/guide/plugins' },
+                { text: '透明护栏代理与自纠错', link: '/guide/guardrail-proxy' },
+                { text: '密钥盲引用与日志脱敏', link: '/guide/secret-vault' },
+                { text: '三色审批与原生 Gateway API', link: '/guide/tri-color-approvals' },
+                { text: '总体架构概览', link: '/guide/architecture' },
+              ],
+            },
+            {
+              text: '场景实操指南',
+              items: [
+                { text: '接入 Cursor / Claude Code / MCP', link: '/guide/ai-workflow' },
+                { text: '集群治理与百人团队接入', link: '/guide/admin-handbook' },
+                { text: 'Dev → Prod 发布晋级与 Helm 交付', link: '/guide/releases' },
+                { text: '插件生态与离线交付', link: '/guide/plugins' },
               ],
             },
             {
               text: '协议与参考',
               items: [
-                { text: 'OpenAPI 与 MCP 参考', link: '/reference/openapi-mcp' },
+                { text: 'OpenAPI v1 & MCP 规范', link: '/reference/openapi-mcp' },
+                { text: 'CLI 命令行参考', link: '/reference/cli' },
               ],
             },
           ],
@@ -54,8 +62,15 @@ export default defineConfig({
             {
               text: '协议与参考',
               items: [
-                { text: 'OpenAPI 与 MCP 参考', link: '/reference/openapi-mcp' },
-                { text: '返回快速开始', link: '/guide/quickstart' },
+                { text: 'OpenAPI v1 & MCP 规范', link: '/reference/openapi-mcp' },
+                { text: 'CLI 命令行参考', link: '/reference/cli' },
+              ],
+            },
+            {
+              text: '返回文档',
+              items: [
+                { text: '为什么选择 KubeBerth', link: '/guide/what-is-kubeberth' },
+                { text: '快速开始与安装', link: '/guide/quickstart' },
               ],
             },
           ],
@@ -63,46 +78,57 @@ export default defineConfig({
         outline: { label: '本页目录', level: [2, 3] },
         docFooter: { prev: '上一篇', next: '下一篇' },
         lastUpdated: { text: '最后更新于' },
-        search: { provider: 'local' },
+        footer: {
+          message: '基于 Apache 2.0 协议开源 · 公众号：启泊科技',
+          copyright: 'Copyright © 2026 KubeBerth Contributors',
+        },
       },
     },
     en: {
       label: 'English',
       lang: 'en-US',
       title: 'KubeBerth',
-      description: 'AI-Governed Kubernetes Deployment Platform',
+      description: 'Give AI Agents Kubernetes Access — Without Giving Up Control',
       themeConfig: {
         nav: [
           { text: 'Quickstart', link: '/en/guide/quickstart' },
-          { text: 'Admin Guide', link: '/en/guide/admin-handbook' },
-          { text: 'AI Workflow', link: '/en/guide/ai-workflow' },
-          { text: 'Releases', link: '/en/guide/releases' },
+          { text: 'Core Concepts', link: '/en/guide/guardrail-proxy' },
+          { text: 'Guides', link: '/en/guide/ai-workflow' },
           { text: 'Plugins', link: '/en/guide/plugins' },
-          { text: 'OpenAPI / MCP', link: '/en/reference/openapi-mcp' },
+          { text: 'API & CLI', link: '/en/reference/openapi-mcp' },
         ],
         sidebar: {
           '/en/guide/': [
             {
               text: 'Getting Started',
               items: [
-                { text: 'Overview', link: '/en/guide/what-is-kubeberth' },
-                { text: 'Quickstart', link: '/en/guide/quickstart' },
-                { text: 'Architecture & Guardrails', link: '/en/guide/architecture' },
+                { text: 'Why KubeBerth', link: '/en/guide/what-is-kubeberth' },
+                { text: 'Quickstart & Installation', link: '/en/guide/quickstart' },
               ],
             },
             {
-              text: 'User Guides',
+              text: 'Core Concepts',
               items: [
-                { text: 'Administrator Guide', link: '/en/guide/admin-handbook' },
-                { text: 'AI Agent Integration', link: '/en/guide/ai-workflow' },
-                { text: 'Release Promotions', link: '/en/guide/releases' },
-                { text: 'Official Plugin Catalog', link: '/en/guide/plugins' },
+                { text: 'Guardrail Proxy & Self-Correction', link: '/en/guide/guardrail-proxy' },
+                { text: 'Blind Secret Vault & Redaction', link: '/en/guide/secret-vault' },
+                { text: 'Tri-Color Approvals & Gateway API', link: '/en/guide/tri-color-approvals' },
+                { text: 'Architecture Overview', link: '/en/guide/architecture' },
+              ],
+            },
+            {
+              text: 'How-To Guides',
+              items: [
+                { text: 'Cursor, Claude Code & MCP', link: '/en/guide/ai-workflow' },
+                { text: 'Admin & Team-Scale Onboarding', link: '/en/guide/admin-handbook' },
+                { text: 'Release Promotions & Helm Delivery', link: '/en/guide/releases' },
+                { text: 'Plugin Catalog & Air-Gapped Install', link: '/en/guide/plugins' },
               ],
             },
             {
               text: 'Reference',
               items: [
-                { text: 'OpenAPI & MCP Spec', link: '/en/reference/openapi-mcp' },
+                { text: 'OpenAPI v1 & MCP Spec', link: '/en/reference/openapi-mcp' },
+                { text: 'CLI Reference', link: '/en/reference/cli' },
               ],
             },
           ],
@@ -110,11 +136,25 @@ export default defineConfig({
             {
               text: 'Reference',
               items: [
-                { text: 'OpenAPI & MCP Spec', link: '/en/reference/openapi-mcp' },
-                { text: 'Back to Quickstart', link: '/en/guide/quickstart' },
+                { text: 'OpenAPI v1 & MCP Spec', link: '/en/reference/openapi-mcp' },
+                { text: 'CLI Reference', link: '/en/reference/cli' },
+              ],
+            },
+            {
+              text: 'Guides',
+              items: [
+                { text: 'Why KubeBerth', link: '/en/guide/what-is-kubeberth' },
+                { text: 'Quickstart & Installation', link: '/en/guide/quickstart' },
               ],
             },
           ],
+        },
+        outline: { label: 'On this page', level: [2, 3] },
+        docFooter: { prev: 'Previous', next: 'Next' },
+        lastUpdated: { text: 'Last updated' },
+        footer: {
+          message: 'Released under the Apache 2.0 License.',
+          copyright: 'Copyright © 2026 KubeBerth Contributors',
         },
       },
     },
@@ -126,9 +166,5 @@ export default defineConfig({
     socialLinks: [
       { icon: 'github', link: 'https://github.com/kubeberth/kubeberth' },
     ],
-    footer: {
-      message: '基于 Apache 2.0 协议开源 · 公众号：启泊科技',
-      copyright: 'Copyright © 2026 KubeBerth Contributors',
-    },
   },
 })

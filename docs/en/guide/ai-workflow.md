@@ -1,31 +1,70 @@
-# AI Agent Integration & Deployment
+# Cursor, Claude Code & MCP Tutorial
 
-Developers and product engineers do not need direct cluster credentials or manual YAML workflows. KubeBerth delivers a scoped **AI Access Pack** that integrates natively with Cursor, Claude Code, and Antigravity.
+This guide walks developers and product builders through claiming a guarded AI Access Pack, connecting Cursor or Claude Code via MCP, building images without local Docker, and deploying to Kubernetes with automated diagnostics.
 
-## 1. Obtain Your Scoped Access Pack
+---
 
-Choose either method provided by your administrator:
+## Step 1: Claim Your Scoped AI Access Pack
 
-- **Web Portal (`/portal`)**: Authenticate with your team invite code or SSO, select a Space Template, and download your `kubeberth-access-pack.zip`.
-- **CLI (`kubeberth login`)**:
-  ```bash
-  kubeberth login --server https://kb.yourcompany.com --code <INVITE_CODE>
-  ```
+Once your administrator shares the KubeBerth URL and a team invite code (e.g., `kb-inv-xxxxxx`), choose either onboarding method:
 
-Each Access Pack contains:
-- `kubeconfig.yaml`: Scoped Kubernetes credentials routed through KubeBerth's Guardrail Proxy.
-- `SKILL.md` / `.cursorrules`: Structured governance instructions for AI coding assistants.
-- Bearer Token: Unified authentication for the K8s Proxy, OpenAPI (`/openapi/v1/*`), and Streamable HTTP MCP (`/mcp`).
+### Option A: Single-Command CLI Onboarding (Recommended for Developers)
 
-## 2. Connect Your AI Assistant
+```bash
+kubeberth login \
+  --server https://kb.yourcompany.com \
+  --invite kb-inv-xxxxxx \
+  --username alice \
+  --space crm-dev \
+  --output-dir ./.kubeberth
+```
 
-Configure the KubeBerth MCP server (or load `SKILL.md` in your workspace) so your assistant automatically queries space quotas, vault key schemas, and guardrails before deploying.
+This creates three ready-to-use files in `./.kubeberth/`:
+- `kubeconfig.yaml` (`0600` permissions, pointing at KubeBerth's Guardrail Proxy)
+- `SKILL.md` (bilingual AI instructions containing Space quotas, approver contact, and OpenAPI schemas)
+- `mcp.json` (pre-configured MCP server entry with your Bearer token)
 
-## 3. Standard AI Deployment Loop
+### Option B: Self-Service Web Portal (`/portal`)
 
-1. **Discover Context**: The AI calls `GET /openapi/v1/space` and `GET /openapi/v1/secrets` to read quotas, bound registries, and available `secretKeyRef` keys.
-2. **Build & Push**: Push images to the bound OCI registry (or trigger an in-cluster build via `POST /openapi/v1/builds`).
-3. **Request Storage & Routes**: Submit PVC or HTTP/TCP Gateway API route requests via `POST /openapi/v1/requests`. Compliant Dev requests auto-approve immediately.
-4. **Deploy & Diagnose**: Apply standard Deployments and Services through the scoped `kubeconfig`, and use `GET /openapi/v1/space/diagnose` to inspect redacted crash logs and Kubernetes events.
+1. Open `https://kb.yourcompany.com/#/portal`.
+2. Enter your username and invite code (or sign in via corporate SSO).
+3. Pick an administrator-approved Space Template, create your Dev Sandbox, and download `kubeberth-access-pack.zip`.
 
-Next: [Multi-Environment Release Promotions](./releases.md)
+---
+
+## Step 2: Connect Cursor or Claude Code via MCP
+
+Merge the generated `mcp.json` into Cursor (`.cursor/mcp.json`) or Claude Code:
+
+```json
+{
+  "mcpServers": {
+    "kubeberth": {
+      "url": "https://kb.yourcompany.com/mcp",
+      "headers": {
+        "Authorization": "Bearer <KUBEBERTH_TOKEN>"
+      }
+    }
+  }
+}
+```
+
+Keep `SKILL.md` in your repository root (or `.cursorrules`) so your assistant follows your Space's guardrails automatically.
+
+---
+
+## Step 3: Deploy End-to-End With a Single Prompt
+
+Prompt Cursor or Claude Code directly:
+
+> Use the KubeBerth MCP tools `get_space_context` and `list_vault_secrets` to inspect our authorized Space, bound container registry, and available secret keys. Deploy this project using `./.kubeberth/kubeconfig.yaml`, mount `DATABASE_URL` via `secretKeyRef`, and request an external HTTP route.
+
+Your assistant will automatically execute the governed delivery loop:
+
+1. **Discover Context**: Calls `get_space_context` to inspect cluster CPU architecture (`amd64`/`arm64`), remaining quotas, bound registry (e.g., Zot or Harbor), and base domain.
+2. **Build Without Local Docker**: If Docker is unavailable or your laptop architecture differs from the cluster (e.g., Apple Silicon building for Linux `amd64`), the AI triggers `POST /openapi/v1/builds` to run an in-cluster Kaniko build from Git.
+3. **Apply Compliant Manifests**: Applies a standard `Deployment` (with health probes and `secretKeyRef`) and `ClusterIP` `Service` via `kubeconfig.yaml`.
+4. **Request Storage & Gateway Routes**: Calls `POST /openapi/v1/requests` for PVC or `HTTPRoute` provisioning; compliant Dev requests return `accessUrl` immediately.
+5. **Self-Diagnose**: If pods fail or return `502`, ask the AI to call `diagnose_space` to inspect Warning Events, Service endpoints, and automatically redacted crash logs.
+
+Next: [Release Promotions & Helm Delivery](./releases.md)

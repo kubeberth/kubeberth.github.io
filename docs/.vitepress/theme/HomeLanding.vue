@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 const props = withDefaults(defineProps<{ locale?: 'zh' | 'en' }>(), { locale: 'zh' })
 
 const copied = ref(false)
+const activeTab = ref<'guardrail' | 'vault' | 'release'>('guardrail')
 const installCmd = 'curl -fsSL https://kubeberth.github.io/install.sh | sudo sh'
 
 async function copyCmd() {
@@ -21,165 +22,349 @@ async function copyCmd() {
 const content = computed(() => {
   if (props.locale === 'en') {
     return {
-      badge: 'v1.0 · Apache 2.0 Open Source · Single Static Binary',
-      h1Prefix: 'Kubernetes Governance Built for ',
-      h1Highlight: 'AI-Native Delivery',
-      lead: 'Empower engineering and product teams to ship with Cursor, Claude Code, and MCP — while cluster administrators enforce scoped RBAC, guardrail proxies, blind Secret Vaults, native Gateway API routing, and immutable Dev → Test → Prod promotions.',
-      ctaPrimary: 'Get Started',
+      badge: 'v1.0 GA · Apache 2.0 Open Source · Single Static Binary',
+      h1Prefix: 'Give AI Agents Kubernetes Access — ',
+      h1Highlight: 'Without Giving Up Control',
+      lead: 'Let teams deploy directly from Cursor, Claude Code, and MCP while KubeBerth enforces per-token RBAC guardrails, blind Secret Vault injection, native Gateway API routing, and immutable Dev → Test → Prod releases.',
+      ctaPrimary: 'Quickstart',
       ctaPrimaryLink: '/en/guide/quickstart',
-      ctaSecondary: 'Architecture',
-      ctaSecondaryLink: '/en/guide/architecture',
+      ctaSecondary: 'Why KubeBerth?',
+      ctaSecondaryLink: '/en/guide/what-is-kubeberth',
       copyLabel: 'Copy',
       copiedLabel: 'Copied',
-      archTitle: 'GOVERNANCE ARCHITECTURE · GUARDRAIL PROXY + TRI-COLOR APPROVAL + GATEWAY API',
-      archTag: 'SINGLE BINARY · SQLITE / PG / MYSQL',
+      proofTabs: [
+        {
+          id: 'guardrail' as const,
+          label: 'Guardrail Self-Correction',
+          badge: '403 → OpenAPI',
+          title: 'Block Risky kubectl Writes & Guide AI Automatically',
+          desc: 'When Cursor or Claude Code attempts to create an unauthorized PVC, NodePort, or hostPath, KubeBerth intercepts the call at the proxy layer and returns a structured 403 message containing the exact OpenAPI request schema. The AI corrects itself in seconds.',
+          points: [
+            'Per-token isolated Kubernetes Impersonation & RBAC',
+            '4 toggleable guardrails: PVC, External Exposure, hostPath, Stateful DELETE',
+            'Compliant Dev requests auto-approve in 0s; non-Dev routes to IM approvers',
+          ],
+          link: '/en/guide/guardrail-proxy',
+          linkText: 'Read Guardrail Proxy Deep Dive →',
+          lines: [
+            { cls: 'kb-term-dim', text: '# 1. Claude Code tries to apply a raw PVC directly via scoped kubeconfig' },
+            { cls: 'kb-term-cmd', text: '$ kubectl apply -f pg-pvc.yaml' },
+            { cls: 'kb-term-err', text: 'Error from server (Forbidden): KubeBerth guardrail: direct PersistentVolumeClaim creation is disabled in this Space. Request managed storage via POST https://kb.example.com/openapi/v1/requests with {"type":"storage","volumeName":"<name>","size":"20Gi","reason":"..."} and mount the approved claimName.' },
+            { cls: 'kb-term-dim', text: '# 2. AI reads the 403 guidance and calls KubeBerth OpenAPI automatically' },
+            { cls: 'kb-term-cmd', text: '$ curl -X POST https://kb.example.com/openapi/v1/requests -H "Authorization: Bearer $KB_TOKEN" -d \'{"type":"storage","volumeName":"pg-data","size":"10Gi","reason":"PostgreSQL data"}\'' },
+            { cls: 'kb-term-ok', text: '201 Created  {"id":"req-8f2a","tier":"green","status":"auto_approved","claimName":"kb-crm-dev-pg-data","provisionedMs":42}' },
+          ],
+        },
+        {
+          id: 'vault' as const,
+          label: 'Blind Secret Vault',
+          badge: 'Zero LLM Leakage',
+          title: 'Deploy With Production Secrets That AI Can Never Read',
+          desc: 'Credentials never enter an AI prompt or chat history. KubeBerth blocks raw Secret reads, exposes only key metadata for secretKeyRef wiring, and automatically redacts vaulted values from pod logs and diagnostics.',
+          points: [
+            'AES-256-GCM encrypted metadata store at rest',
+            'AI inspects Secret names & key schemas only — never plaintext values',
+            'Automatic ***REDACTED*** masking in /openapi/v1/space/diagnose logs',
+          ],
+          link: '/en/guide/secret-vault',
+          linkText: 'Read Blind Secret Vault Model →',
+          lines: [
+            { cls: 'kb-term-dim', text: '# 1. Direct Secret read is blocked by Guardrail Proxy' },
+            { cls: 'kb-term-cmd', text: '$ kubectl get secret prod-db -o yaml' },
+            { cls: 'kb-term-err', text: 'Error from server (Forbidden): KubeBerth Secret Vault guard: direct Secret plaintext reads/writes are disabled to prevent credential leaks to external LLMs.' },
+            { cls: 'kb-term-dim', text: '# 2. AI fetches key schema via OpenAPI / MCP to wire valueFrom.secretKeyRef' },
+            { cls: 'kb-term-cmd', text: '$ curl -H "Authorization: Bearer $KB_TOKEN" https://kb.example.com/openapi/v1/secrets' },
+            { cls: 'kb-term-ok', text: '{"secrets":[{"name":"vault-prod-db","keys":["DATABASE_URL","OPENAI_API_KEY"]}]}' },
+            { cls: 'kb-term-dim', text: '# 3. Crash diagnostics automatically mask any leaked secret string' },
+            { cls: 'kb-term-warn', text: '[diagnose_space] pod/api-7d9f: FATAL connect postgres://***REDACTED***@10.96.4.12:5432 timeout' },
+          ],
+        },
+        {
+          id: 'release' as const,
+          label: 'Immutable Promotion',
+          badge: 'Dev → Test → Prod',
+          title: 'Confine AI Experimentation to Dev. Promote Locked Releases.',
+          desc: 'Let AI iterate fast inside Dev sandboxes. Before promotion, run readiness audits, lock container images to sha256 digests, apply per-environment Vault overlays, enforce Production Freeze, or export a standard white-box Helm v3 Chart.',
+          points: [
+            'Pre-delivery audit flags :latest tags, missing probes, and hostPath risks',
+            'Prod promotions require red-tier Feishu/DingTalk/WeCom approval & auto-freeze',
+            '10-second snapshot rollback + standalone `kubeberth deliver` offline Helm installer',
+          ],
+          link: '/en/guide/releases',
+          linkText: 'Read Release Promotions & Helm Delivery →',
+          lines: [
+            { cls: 'kb-term-dim', text: '# 1. Pre-delivery compliance audit in Dev space' },
+            { cls: 'kb-term-cmd', text: '$ curl -H "Authorization: Bearer $KB_TOKEN" https://kb.example.com/openapi/v1/readiness' },
+            { cls: 'kb-term-ok', text: '{"score":100,"passed":true,"checks":{"noLatestTag":"ok","probesConfigured":"ok","noHostPath":"ok"}}' },
+            { cls: 'kb-term-dim', text: '# 2. Cut digest-locked Release v1.0.0 & promote across environments' },
+            { cls: 'kb-term-ok', text: '[RELEASE] Cut v1.0.0 from crm-dev  (image locked @sha256:9f82c1...e4b1)' },
+            { cls: 'kb-term-ok', text: '[PROMOTE] crm-dev → crm-test       (Vault overlay applied · Verified ✓)' },
+            { cls: 'kb-term-warn', text: '[GATE]    crm-test → crm-prod      (🔴 Feishu approval #APR-1042 approved by @ops-lead)' },
+            { cls: 'kb-term-ok', text: '[FROZEN]  crm-prod live on v1.0.0  (Production Lock enabled · Snapshot #18 saved · Helm .tgz ready)' },
+          ],
+        },
+      ],
       metrics: [
-        { val: '< 0.5s', lbl: 'Binary Startup Time' },
-        { val: 'Zero-DB', lbl: 'Embedded SQLite · Optional PG' },
-        { val: '100%', lbl: 'Native Gateway API' },
-        { val: 'Apache 2.0', lbl: 'Open-Core License' },
+        { val: '< 0.5s', lbl: 'Single Binary Startup' },
+        { val: 'Zero-DB', lbl: 'SQLite Built-in · PG/MySQL Ready' },
+        { val: '100%', lbl: 'Pure Gateway API (HTTP & TCP)' },
+        { val: 'Apache 2.0', lbl: 'Open-Core Ecosystem' },
       ],
-      bentoKicker: 'CORE CAPABILITIES',
-      bentoTitle: 'Deterministic Control for AI-Assisted Kubernetes Workflows',
-      bentoSub: 'Keep developers inside their existing AI coding tools while enforcing multi-tenant isolation, resource approvals, secret hygiene, and release promotion at the infrastructure layer.',
-      cards: [
+      compareKicker: 'SOLVE YOUR EXACT CONCERNS',
+      compareTitle: 'Raw kubectl vs. Heavy PaaS vs. KubeBerth',
+      compareSub: 'See immediately whether KubeBerth fits your infrastructure boundary and team workflow.',
+      compareCols: ['Engineering Concern', 'Raw kubectl / Native RBAC', 'Traditional Heavy PaaS', 'KubeBerth'],
+      compareRows: [
         {
-          wide: true,
-          tag: 'GUARDRAIL PROXY',
-          title: 'Transparent K8s API Proxy & Self-Correcting Protocol',
-          desc: 'Enforces per-token RBAC via native Kubernetes Impersonation. Intercepts unauthorized PVCs, external exposures, hostPath mounts, and stateful deletions — returning structured OpenAPI guidance so AI agents submit compliant requests automatically.',
+          concern: 'Cursor / Claude Code / MCP native deployment',
+          raw: 'Works, but zero self-correcting guardrails or OpenAPI request flow',
+          paas: 'Forces developers into web forms and proprietary app models',
+          kb: 'Native kubeconfig + OpenAPI v1 + Streamable HTTP MCP out of the box',
         },
         {
-          wide: true,
-          tag: 'TRI-COLOR APPROVALS',
-          title: 'Tiered Risk Approvals & Automatic TTL Leases',
-          desc: 'Green-tier requests within Dev quotas auto-provision in 0s; yellow-tier preview routes auto-expire via TTL leases; red-tier changes in Test/Prod or over-quota requests route to Feishu, DingTalk, or WeCom approvers.',
+          concern: 'Prevent DB/API secret leaks to external LLMs',
+          raw: 'If AI can read Secrets or crash logs, plaintext enters LLM context',
+          paas: 'Secrets managed in UI, rarely designed for AI blind-reference',
+          kb: 'Blocks raw Secret reads, exposes keys only for secretKeyRef + auto-redacts logs',
         },
         {
-          wide: false,
-          tag: 'SECRET VAULT',
-          title: 'Blind Secret References & Log Redaction',
-          desc: 'AI agents only inspect Secret names and key schemas for secretKeyRef injection — never plaintext values. Pod logs and diagnostic bundles automatically redact vaulted credentials.',
+          concern: 'Stop rogue PVCs, NodePorts & stateful DELETEs',
+          raw: 'Hard `403` stalls AI; manual tickets slow down every iteration',
+          paas: 'Controlled via heavy UI workflows; disconnects from standard K8s YAML',
+          kb: '4 toggleable guardrails + structured 403 → 0s Green auto-approval in Dev',
         },
         {
-          wide: false,
-          tag: 'GATEWAY API',
-          title: 'Native Kubernetes Gateway API (HTTP & TCP)',
-          desc: 'Built strictly on GatewayClass, Gateway, HTTPRoute v1, and TCPRoute v1alpha2 with automatic TCP listener synchronization and first-class Envoy Gateway integration.',
+          concern: 'Modern Kubernetes Gateway API routing',
+          raw: 'Manual CRD & Envoy/GatewayClass setup per namespace',
+          paas: 'Mostly coupled to legacy Ingress controllers or custom gateways',
+          kb: '100% native GatewayClass → Gateway → HTTPRoute v1 / TCPRoute v1alpha2',
         },
         {
-          wide: false,
-          tag: 'RELEASE PROMOTION',
-          title: 'Immutable Dev → Test → Prod Promotion & Helm Export',
-          desc: 'Isolate rapid AI iteration inside Dev. Cut digest-locked Releases, promote safely across environments with per-env Vault overlays, Production Freeze, snapshot rollback, and standard Helm Chart export.',
-        },
-      ],
-      stepsKicker: 'HOW IT WORKS',
-      stepsTitle: 'From Clean Infrastructure to Team-Scale AI Governance',
-      steps: [
-        {
-          num: '01 / INFRASTRUCTURE',
-          title: 'Attach Existing Clusters or Bootstrap Clean Hosts',
-          desc: 'Import any Kubernetes kubeconfig immediately, or run `kubeberth init-cluster` on a clean Linux server to provision k3s, Gateway API CRDs, and Envoy Gateway automatically.',
+          concern: 'Control-plane footprint & operational overhead',
+          raw: 'None, but zero governance, audit attribution, or approval UI',
+          paas: 'Heavy multi-pod control plane, external DB/etcd/registry required',
+          kb: '1 static Go binary (< 0.5s start) + embedded SQLite (optional PG/MySQL)',
         },
         {
-          num: '02 / ONBOARDING',
-          title: 'Self-Service Access Portal & Space Templates',
-          desc: 'Define Space Templates and team invite codes once. Members self-provision sandboxes via `/portal` or `kubeberth login`, receive scoped AI Access Packs, and can be offboarded with 1-click token revocation.',
+          concern: 'Dev AI iteration → Prod immutable delivery',
+          raw: 'Manual manifest copying & config drift between clusters',
+          paas: 'Proprietary export formats; hard to hand off to standard Helm/GitOps',
+          kb: 'Digest-locked Dev → Test → Prod releases, Prod Freeze, 10s rollback & Helm v3 .tgz',
         },
         {
-          num: '03 / DELIVERY',
-          title: 'Promote Immutable Releases & Optimize Compute',
-          desc: 'Advance verified Dev builds through Test acceptance and Prod red-light approvals with 10s rollback, while scheduled Auto-Sleep reclaims idle sandbox resources.',
+          concern: 'Onboarding 100+ developers & offboarding',
+          raw: 'Manual kubeconfig/RBAC generation & tedious revocation',
+          paas: 'Admin-managed user provisioning inside complex RBAC trees',
+          kb: 'Space Templates + /portal / `kubeberth login` + 1-click offboarding revocation',
         },
       ],
-      bottomTitle: 'Start Governing AI Deployments on Kubernetes',
-      bottomSub: 'Deploy a single pure-Go static binary with embedded SQLite and verify the full governance loop in minutes.',
-      bottomPrimary: 'Read the Quickstart',
-      bottomSecondary: 'Explore Official Plugins',
-      bottomSecondaryLink: '/en/guide/plugins',
+      rolesKicker: 'START BY ROLE',
+      rolesTitle: 'Jump Straight to What You Need to Solve',
+      rolesSub: 'Structured following Diátaxis — separate concepts, step-by-step guides, and exact API/CLI references.',
+      roles: [
+        {
+          tag: 'PLATFORM / SRE',
+          title: 'Govern Clusters & Onboard Teams at Scale',
+          q: '“How do I let 50+ engineers deploy with AI without handing out cluster-admin or getting paged for rogue PVCs?”',
+          cta: 'Open Admin & Governance Guide →',
+          link: '/en/guide/admin-handbook',
+        },
+        {
+          tag: 'DEVELOPER / PM',
+          title: 'Ship From Cursor & Claude Code in Minutes',
+          q: '“How do I claim a sandbox, connect MCP, build images without local Docker, and get an HTTPS URL?”',
+          cta: 'Open AI Integration Tutorial →',
+          link: '/en/guide/ai-workflow',
+        },
+        {
+          tag: 'ARCHITECT / CTO',
+          title: 'Audit Security Boundaries & Prod Delivery',
+          q: '“How does blind secret injection work under the hood, and how do we promote locked releases to Prod or air-gapped clients?”',
+          cta: 'Inspect Security & Release Model →',
+          link: '/en/guide/guardrail-proxy',
+        },
+      ],
+      bottomTitle: 'Verify the Full Governance Loop in Minutes',
+      bottomSub: 'Attach an existing cluster or bootstrap a clean Linux host with k3s, Gateway API, and Envoy Gateway in one command.',
+      bottomPrimary: 'Start Quickstart',
+      bottomSecondary: 'OpenAPI & MCP Reference',
+      bottomSecondaryLink: '/en/reference/openapi-mcp',
     }
   }
 
   return {
-    badge: 'v1.0 · Apache 2.0 开源 · 单二进制轻量架构',
-    h1Prefix: '为 AI 时代打造的 ',
-    h1Highlight: 'Kubernetes 部署与管控平台',
-    lead: '面向集群管理员与 AI 辅助研发团队。通过受控 AI 接入包、透明护栏代理、三色分级审批与原生 Gateway API，让每一次 AI 部署安全、规范、可追溯。',
+    badge: 'v1.0 GA · Apache 2.0 开源 · 单二进制轻量架构',
+    h1Prefix: '把 Kubernetes 交给 AI 部署，',
+    h1Highlight: '把安全边界牢牢握在手里',
+    lead: '研发与产品团队继续在 Cursor、Claude Code 与 MCP 中高效交付；KubeBerth 在底层提供按 Token 隔离的透明护栏代理、密钥盲引用与日志脱敏、原生 Gateway API 路由以及不可变 Dev → Test → Prod 发布晋级。',
     ctaPrimary: '快速开始',
     ctaPrimaryLink: '/guide/quickstart',
-    ctaSecondary: '阅读文档',
+    ctaSecondary: '为什么选择 KubeBerth',
     ctaSecondaryLink: '/guide/what-is-kubeberth',
     copyLabel: '复制命令',
     copiedLabel: '已复制',
-    archTitle: 'AI 管控闭环架构 · GUARDRAIL PROXY + TRI-COLOR APPROVAL + GATEWAY API',
-    archTag: '单二进制轻量内核 · 内嵌 SQLITE / 可选 PG & MYSQL',
+    proofTabs: [
+      {
+        id: 'guardrail' as const,
+        label: '护栏拦截与 AI 自纠错',
+        badge: '403 → OpenAPI',
+        title: '拦截越权 kubectl 写入，并驱动 AI 自动走合规申请',
+        desc: '当 Cursor 或 Claude Code 试图私建 PVC、NodePort 或 hostPath 时，KubeBerth 代理层实时返回带标准 OpenAPI 载荷指引的 403 响应。AI 读懂报错后自动提交规范申请，无需人工介入即可闭环。',
+        points: [
+          '每个 Token 独立 Kubernetes Impersonation 与 RBAC 角色隔离',
+          '4 项可按空间独立开关的护栏：PVC、公网暴露、hostPath、防误删有状态服务',
+          'Dev 配额内绿灯 0 秒自动批复；非 Dev 或超配额自动路由至飞书/钉钉/企微审批',
+        ],
+        link: '/guide/guardrail-proxy',
+        linkText: '深入阅读：透明护栏代理与自纠错协议 →',
+        lines: [
+          { cls: 'kb-term-dim', text: '# 1. Claude Code 尝试使用受控 kubeconfig 直接创建 PVC' },
+          { cls: 'kb-term-cmd', text: '$ kubectl apply -f pg-pvc.yaml' },
+          { cls: 'kb-term-err', text: 'Error from server (Forbidden): KubeBerth guardrail: direct PersistentVolumeClaim creation is disabled in this Space. Request managed storage via POST https://kb.example.com/openapi/v1/requests with {"type":"storage","volumeName":"<name>","size":"20Gi","reason":"..."} and mount the approved claimName.' },
+          { cls: 'kb-term-dim', text: '# 2. AI 读取 403 内的结构化指引，自动转调 KubeBerth OpenAPI 提交存储申请' },
+          { cls: 'kb-term-cmd', text: '$ curl -X POST https://kb.example.com/openapi/v1/requests -H "Authorization: Bearer $KB_TOKEN" -d \'{"type":"storage","volumeName":"pg-data","size":"10Gi","reason":"PostgreSQL data"}\'' },
+          { cls: 'kb-term-ok', text: '201 Created  {"id":"req-8f2a","tier":"green","status":"auto_approved","claimName":"kb-crm-dev-pg-data","provisionedMs":42}' },
+        ],
+      },
+      {
+        id: 'vault' as const,
+        label: '密钥盲引用与日志脱敏',
+        badge: '零明文泄露',
+        title: 'AI 能正确挂载生产密钥，但永远接触不到明文',
+        desc: '从源头杜绝数据库密码、API Key 进入外部大模型上下文。KubeBerth 禁止直接读取 Secret 明文，仅向 AI 暴露键名结构用于编排 secretKeyRef，并在排障日志中自动掩码脱敏。',
+        points: [
+          '元数据采用 AES-256-GCM 落盘加密，支持自定义加密主密钥',
+          'AI 仅可查询 Secret 名称与字段 Key，明文值绝不下发',
+          '/openapi/v1/space/diagnose 诊断日志自动将命中密钥替换为 ***REDACTED***',
+        ],
+        link: '/guide/secret-vault',
+        linkText: '深入阅读：密钥盲引用与防泄露安全模型 →',
+        lines: [
+          { cls: 'kb-term-dim', text: '# 1. 代理层直接拦截明文读取 Secret 的尝试' },
+          { cls: 'kb-term-cmd', text: '$ kubectl get secret prod-db -o yaml' },
+          { cls: 'kb-term-err', text: 'Error from server (Forbidden): KubeBerth Secret Vault guard: direct Secret plaintext reads/writes are disabled to prevent credential leaks to external LLMs.' },
+          { cls: 'kb-term-dim', text: '# 2. AI 通过 OpenAPI / MCP 查询键名结构，自动生成 valueFrom.secretKeyRef' },
+          { cls: 'kb-term-cmd', text: '$ curl -H "Authorization: Bearer $KB_TOKEN" https://kb.example.com/openapi/v1/secrets' },
+          { cls: 'kb-term-ok', text: '{"secrets":[{"name":"vault-prod-db","keys":["DATABASE_URL","OPENAI_API_KEY"]}]}' },
+          { cls: 'kb-term-dim', text: '# 3. 发生崩溃排障时，诊断接口自动对日志中的密钥明文脱敏' },
+          { cls: 'kb-term-warn', text: '[diagnose_space] pod/api-7d9f: FATAL connect postgres://***REDACTED***@10.96.4.12:5432 timeout' },
+        ],
+      },
+      {
+        id: 'release' as const,
+        label: '不可变发布晋级',
+        badge: 'Dev → Test → Prod',
+        title: '把 AI 试错关在开发环境，把不可变版本推进生产',
+        desc: '开发空间支持 AI 高频迭代；交付前执行合规自检并锁定镜像 sha256 摘要，经分环境密钥覆写、红灯人工审批与生产只读锁安全推进，同时支持 10 秒快照回滚与白盒 Helm v3 离线交付。',
+        points: [
+          '交付前自动检测 :latest 标签、探针缺失与 hostPath 风险',
+          'Prod 晋级强制触发飞书/钉钉/企微红灯审批，发布后自动锁定只读',
+          '内置 10 秒回滚 + 独立 `kubeberth deliver` 离线 Helm 安装模式',
+        ],
+        link: '/guide/releases',
+        linkText: '深入阅读：多环境发布晋级与 Helm 交付 →',
+        lines: [
+          { cls: 'kb-term-dim', text: '# 1. 交付前执行空间合规自检' },
+          { cls: 'kb-term-cmd', text: '$ curl -H "Authorization: Bearer $KB_TOKEN" https://kb.example.com/openapi/v1/readiness' },
+          { cls: 'kb-term-ok', text: '{"score":100,"passed":true,"checks":{"noLatestTag":"ok","probesConfigured":"ok","noHostPath":"ok"}}' },
+          { cls: 'kb-term-dim', text: '# 2. 定版锁定镜像 Digest 并按轨道推进' },
+          { cls: 'kb-term-ok', text: '[RELEASE] 已从 crm-dev 定版 v1.0.0  (镜像锁定 @sha256:9f82c1...e4b1)' },
+          { cls: 'kb-term-ok', text: '[PROMOTE] crm-dev → crm-test       (自动应用测试密钥覆写 · 已验收 ✓)' },
+          { cls: 'kb-term-warn', text: '[GATE]    crm-test → crm-prod      (🔴 飞书审批单 #APR-1042 已由 @运维负责人 批准)' },
+          { cls: 'kb-term-ok', text: '[FROZEN]  crm-prod 已上线 v1.0.0   (生产锁已开启 · 快照 #18 已留存 · Helm .tgz 就绪)' },
+        ],
+      },
+    ],
     metrics: [
       { val: '< 0.5s', lbl: '单二进制极速启动' },
-      { val: 'Zero-DB', lbl: '内嵌 SQLite · 可选 PG' },
-      { val: '100%', lbl: '原生 Gateway API' },
-      { val: 'Apache 2.0', lbl: '开源内核 · 声明式插件' },
+      { val: 'Zero-DB', lbl: '内嵌 SQLite · 可选 PG/MySQL' },
+      { val: '100%', lbl: '原生 Gateway API (HTTP/TCP)' },
+      { val: 'Apache 2.0', lbl: 'Open Core 插件生态' },
     ],
-    bentoKicker: 'CORE CAPABILITIES',
-    bentoTitle: '面向 AI 辅助交付的新一代 Kubernetes 治理底座',
-    bentoSub: '研发与产品团队继续使用熟悉的 AI 编程工具；平台在底层统一完成权限隔离、资源审批、凭据保护与多环境晋级。',
-    cards: [
+    compareKicker: '直击核心顾虑',
+    compareTitle: '原生 kubectl、重型 PaaS 与 KubeBerth 怎么选？',
+    compareSub: '通过 7 个真实落地维度，一眼判断 KubeBerth 是否能解决你当前最关心的问题。',
+    compareCols: ['团队真实关注点', '直接分发 kubectl / RBAC', '传统重型 PaaS 平台', 'KubeBerth'],
+    compareRows: [
       {
-        wide: true,
-        tag: 'GUARDRAIL PROXY',
-        title: '透明 K8s API 护栏代理与自纠错协议',
-        desc: '基于原生 Impersonation 实现按 Token 细粒度隔离。自动拦截越权存储卷、外部暴露、hostPath 挂载与误删有状态服务，并返回结构化 OpenAPI 指引，驱动 AI 自主提交合规申请。',
+        concern: 'Cursor / Claude Code / MCP 原生部署体验',
+        raw: '可直连，但缺少护栏引导与标准化资源申请接口',
+        paas: '以人工点选表单为主，应用抽象模型割裂 AI 编程工作流',
+        kb: '原生提供受控 kubeconfig + OpenAPI v1 + Streamable HTTP MCP',
       },
       {
-        wide: true,
-        tag: 'TRI-COLOR APPROVALS',
-        title: '三色分级审批与限时租约治理',
-        desc: '绿灯规则在开发配额内自动审批并下发资源；黄灯临时预览路由按 TTL 到期自动回收；红灯变更（测试/生产与超额请求）推送飞书、钉钉、企业微信审批，兼顾效率与安全。',
+        concern: '防止数据库密码 / API Key 泄露给外部大模型',
+        raw: 'AI 可读 Secret 或崩溃日志，极易将明文带入模型上下文',
+        paas: '密钥托管在控制台内，缺少面向 AI 的盲引用与日志脱敏机制',
+        kb: '禁止明文读取 Secret，仅暴露键名供 secretKeyRef 挂载，排障日志自动脱敏',
       },
       {
-        wide: false,
-        tag: 'SECRET VAULT',
-        title: '密钥保险箱盲引用与日志脱敏',
-        desc: '敏感凭据集中托管于空间保险箱，AI 仅可见密钥名称与字段键名，通过 secretKeyRef 安全注入容器；Pod 日志与诊断输出自动脱敏，防止凭据泄露至外部模型上下文。',
+        concern: '管控私建 PVC、公网暴露与误删有状态服务',
+        raw: '生硬的 403 会卡死 AI；每次申请都要人工提工单',
+        paas: '依赖重型 Web 流程管控，难以保留标准 Kubernetes 原生资源',
+        kb: '4 项独立护栏 + 403 自纠错引导，Dev 绿灯 0 秒自动批复',
       },
       {
-        wide: false,
-        tag: 'GATEWAY API',
-        title: '原生 Kubernetes Gateway API',
-        desc: '严格遵循 GatewayClass → Gateway → HTTPRoute v1 / TCPRoute v1alpha2 新一代路由规范，支持 Envoy Gateway 等主流控制器自动探测、引导部署与 TCP Listener 同步。',
+        concern: '新一代 Kubernetes Gateway API 路由规范',
+        raw: '需团队自行维护 CRD、Envoy 控制器与各命名空间权限',
+        paas: '多数仍绑定历史 Ingress 控制器或私有网关实现',
+        kb: '100% 原生 GatewayClass → Gateway → HTTPRoute v1 / TCPRoute v1alpha2',
       },
       {
-        wide: false,
-        tag: 'RELEASE PROMOTION',
-        title: '多环境不可变晋级与 Helm 导出',
-        desc: '开发空间自由迭代，一键定版锁定容器镜像 Digest，经测试验收与生产审批安全晋级上线；内置生产只读锁、秒级快照回滚，并兼容一键导出标准 Helm Chart。',
-      },
-    ],
-    stepsKicker: 'HOW IT WORKS',
-    stepsTitle: '三步完成团队级 AI 开发治理落地',
-    steps: [
-      {
-        num: '01 / 基础设施',
-        title: '接入已有集群或一键初始化主机',
-        desc: '支持直接导入现有 Kubernetes 集群；在空白 Linux 主机上，可通过 `kubeberth init-cluster` 自动部署 k3s、Gateway API CRD 与 Envoy Gateway。',
+        concern: '平台自身资源占用与部署维护成本',
+        raw: '无额外组件，但缺少统一审计、配额治理与审批闭环',
+        paas: '通常需部署十余个控制面组件、独立数据库与消息队列',
+        kb: '单个 Go 静态二进制（< 0.5s 启动）+ 内置 SQLite（生产可切 PG/MySQL）',
       },
       {
-        num: '02 / 规模接入',
-        title: '自助领包门户与空间模板',
-        desc: '管理员预设空间模板与团队邀请码后，成员通过 `/portal` 或 `kubeberth login` 自助开通沙箱并获取专属 AI 接入包（`kubeconfig + SKILL.md + MCP`），支持离职一键吊销。',
+        concern: 'Dev 高频试错与 Test/Prod 稳定发布的隔离',
+        raw: '依赖手工拷贝 YAML，极易出现环境配置漂移与误操作',
+        paas: '多采用私有应用包格式，难以无缝对接标准 Helm / GitOps',
+        kb: '不可变 Digest 锁定晋级、生产只读锁、10 秒回滚与白盒 Helm v3 导出',
       },
       {
-        num: '03 / 稳健发布',
-        title: '多环境晋级与算力治理',
-        desc: '通过 Dev → Test → Prod 泳道完成版本定版与跨环境发布；结合定时自动休眠（Auto-Sleep）回收闲置工作负载，显著降低测试集群算力成本。',
+        concern: '百人团队自助接入与成员离职权限回收',
+        raw: '管理员逐一签发/回收 kubeconfig，维护成本随人数线性增长',
+        paas: '账号与权限模型复杂，新成员上手周期长',
+        kb: '空间模板 + 自助门户 / `kubeberth login` + 离职一键秒级吊销全部 Token',
       },
     ],
-    bottomTitle: '几分钟内启动你的 AI 管控 Kubernetes 平台',
-    bottomSub: '单个纯 Go 静态二进制即可运行，默认内嵌 SQLite，开箱体验完整的 AI 开发治理闭环。',
-    bottomPrimary: '查看快速开始',
-    bottomSecondary: '探索官方插件生态',
-    bottomSecondaryLink: '/guide/plugins',
+    rolesKicker: '按角色切入',
+    rolesTitle: '带着你的问题，直接进入对应文档',
+    rolesSub: '参考国际开源基础设施文档标准（Diátaxis），将原理机制、实操指南与协议参考清晰拆解。',
+    roles: [
+      {
+        tag: '集群管理员 / SRE',
+        title: '建立集群护栏与百人团队自助接入',
+        q: '“如何在不交出 cluster-admin 的前提下，让几十名研发和产品安全用 AI 部署，且不担心删库或失控扩容？”',
+        cta: '查看集群治理与接入指南 →',
+        link: '/guide/admin-handbook',
+      },
+      {
+        tag: 'AI 研发 / 产品经理',
+        title: '接入 Cursor / Claude Code 快速交付',
+        q: '“如何自助领取沙箱与接入包、配置 MCP、在没有本地 Docker 时完成构建并拿到可访问域名？”',
+        cta: '查看 AI 助手接入实战 →',
+        link: '/guide/ai-workflow',
+      },
+      {
+        tag: '技术负责人 / 架构师',
+        title: '审查安全边界与生产级发布链路',
+        q: '“护栏代理和密钥盲引用底层如何实现？如何确保开发试错不污染生产，并支持向私有化客户交付 Helm 包？”',
+        cta: '深入阅读安全机制与发布体系 →',
+        link: '/guide/guardrail-proxy',
+      },
+    ],
+    bottomTitle: '用单个静态二进制验证完整的 AI 部署治理闭环',
+    bottomSub: '支持秒级接入现有 Kubernetes 集群，或在空白 Linux 主机一键初始化 k3s + Gateway API + Envoy Gateway。',
+    bottomPrimary: '开始安装部署',
+    bottomSecondary: '查看 OpenAPI & MCP 规范',
+    bottomSecondaryLink: '/reference/openapi-mcp',
   }
+})
+
+const currentTab = computed(() => {
+  return content.value.proofTabs.find((t) => t.id === activeTab.value) || content.value.proofTabs[0]
 })
 </script>
 
@@ -200,166 +385,124 @@ const content = computed(() => {
         <p class="kb-lead">{{ content.lead }}</p>
 
         <div class="kb-cta-row">
-          <a :href="content.ctaPrimaryLink" class="kb-btn-primary">
-            {{ content.ctaPrimary }} →
-          </a>
-          <a :href="content.ctaSecondaryLink" class="kb-btn-secondary">
-            {{ content.ctaSecondary }}
+          <a class="kb-btn-primary" :href="content.ctaPrimaryLink">{{ content.ctaPrimary }} →</a>
+          <a class="kb-btn-secondary" :href="content.ctaSecondaryLink">{{ content.ctaSecondary }}</a>
+          <a class="kb-btn-secondary" href="https://github.com/kubeberth/kubeberth" target="_blank" rel="noopener">
+            GitHub ↗
           </a>
         </div>
 
-        <div>
-          <div class="kb-install-bar">
-            <span style="color: var(--vp-c-brand-1); font-weight: 700;">$</span>
-            <code class="kb-install-code">{{ installCmd }}</code>
-            <button class="kb-copy-btn" @click="copyCmd">
-              {{ copied ? content.copiedLabel : content.copyLabel }}
+        <div class="kb-install-bar">
+          <span style="color: var(--vp-c-brand-1); font-weight: 700;">$</span>
+          <code class="kb-install-code">{{ installCmd }}</code>
+          <button class="kb-copy-btn" type="button" @click="copyCmd">
+            {{ copied ? content.copiedLabel : content.copyLabel }}
+          </button>
+        </div>
+
+        <!-- INTERACTIVE 3-TAB PROTOCOL PROOF -->
+        <div class="kb-proof-panel">
+          <div class="kb-proof-tabs" role="tablist">
+            <button
+              v-for="tab in content.proofTabs"
+              :key="tab.id"
+              type="button"
+              role="tab"
+              :aria-selected="activeTab === tab.id"
+              :class="['kb-proof-tab', { active: activeTab === tab.id }]"
+              @click="activeTab = tab.id"
+            >
+              <span>{{ tab.label }}</span>
+              <span class="kb-proof-badge">{{ tab.badge }}</span>
             </button>
           </div>
-        </div>
 
-        <!-- Animated SVG Governance Flow Panel -->
-        <div class="kb-arch-panel">
-          <div class="kb-arch-header">
-            <span class="kb-window-dots">
-              <span style="background:#f87171"></span>
-              <span style="background:#fbbf24"></span>
-              <span style="background:#34d399"></span>
-            </span>
-            <span>{{ content.archTitle }}</span>
-            <span style="color: var(--vp-c-brand-1); font-weight: 600;">{{ content.archTag }}</span>
+          <div class="kb-proof-body">
+            <div class="kb-proof-explain">
+              <div>
+                <h3>{{ currentTab.title }}</h3>
+                <p>{{ currentTab.desc }}</p>
+                <ul class="kb-proof-points">
+                  <li v-for="(pt, idx) in currentTab.points" :key="idx">{{ pt }}</li>
+                </ul>
+              </div>
+              <a class="kb-proof-link" :href="currentTab.link">{{ currentTab.linkText }}</a>
+            </div>
+
+            <div class="kb-terminal" aria-label="Protocol execution trace">
+              <div v-for="(line, idx) in currentTab.lines" :key="idx" :class="['kb-term-line', line.cls]">{{ line.text }}</div>
+            </div>
           </div>
-
-          <svg viewBox="0 0 1080 230" style="width: 100%; height: auto; display: block;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KubeBerth Governance Architecture Flow">
-            <defs>
-              <linearGradient id="kbBeamIndigo" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#4f46e5" />
-                <stop offset="100%" stop-color="#06b6d4" />
-              </linearGradient>
-              <linearGradient id="kbBeamGreen" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#06b6d4" />
-                <stop offset="100%" stop-color="#10b981" />
-              </linearGradient>
-              <linearGradient id="kbBeamAmber" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#f59e0b" />
-                <stop offset="100%" stop-color="#4f46e5" />
-              </linearGradient>
-            </defs>
-
-            <!-- Connectors -->
-            <path id="p1" d="M 206 105 C 245 105, 255 105, 294 105" fill="none" stroke="url(#kbBeamIndigo)" stroke-width="2.2" stroke-opacity="0.65" />
-            <path id="p2" d="M 490 85 C 535 85, 545 62, 588 62" fill="none" stroke="url(#kbBeamGreen)" stroke-width="2.2" stroke-opacity="0.7" />
-            <path id="p3" d="M 490 125 C 535 125, 545 162, 588 162" fill="none" stroke="url(#kbBeamAmber)" stroke-width="2" stroke-dasharray="5 5" stroke-opacity="0.75" />
-            <path id="p4" d="M 794 62 C 835 62, 845 105, 884 105" fill="none" stroke="url(#kbBeamGreen)" stroke-width="2.2" stroke-opacity="0.7" />
-            <path id="p5" d="M 794 162 C 835 162, 845 125, 884 125" fill="none" stroke="url(#kbBeamIndigo)" stroke-width="2" stroke-opacity="0.65" />
-
-            <!-- Moving Glowing Particles -->
-            <circle r="4" fill="#4f46e5"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#p1" /></animateMotion></circle>
-            <circle r="4" fill="#10b981"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p2" /></animateMotion></circle>
-            <circle r="3.5" fill="#f59e0b"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#p3" /></animateMotion></circle>
-            <circle r="4" fill="#06b6d4"><animateMotion dur="2.3s" repeatCount="indefinite"><mpath href="#p4" /></animateMotion></circle>
-            <circle r="3.5" fill="#6366f1"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p5" /></animateMotion></circle>
-
-            <!-- Node 1: AI Coding Agents -->
-            <g transform="translate(16,58)">
-              <rect width="190" height="94" rx="14" fill="var(--vp-c-bg)" stroke="var(--kb-border-hover)" stroke-width="1.4" />
-              <text x="16" y="28" fill="#4f46e5" font-size="11" font-family="monospace" font-weight="700">AI ACCESS PACK</text>
-              <text x="16" y="52" fill="var(--vp-c-text-1)" font-size="14.5" font-weight="700">Cursor / Claude / CLI</text>
-              <text x="16" y="75" fill="var(--kb-muted)" font-size="11" font-family="monospace">kubeconfig · SKILL · MCP</text>
-            </g>
-
-            <!-- Node 2: KubeBerth Guardrail Proxy -->
-            <g transform="translate(294,48)">
-              <rect width="196" height="114" rx="16" fill="var(--vp-c-bg)" stroke="#4f46e5" stroke-width="1.8" />
-              <text x="16" y="28" fill="#06b6d4" font-size="11" font-family="monospace" font-weight="700">KUBEBERTH CORE</text>
-              <text x="16" y="53" fill="var(--vp-c-text-1)" font-size="15" font-weight="700">Guardrail API Proxy</text>
-              <text x="16" y="76" fill="var(--kb-muted)" font-size="11.5">• Impersonation RBAC</text>
-              <text x="16" y="95" fill="var(--kb-muted)" font-size="11.5">• Blind Vault &amp; Policy Guard</text>
-            </g>
-
-            <!-- Node 3A: Green / Yellow Fast Path -->
-            <g transform="translate(588,20)">
-              <rect width="206" height="84" rx="14" fill="var(--vp-c-bg)" stroke="#10b981" stroke-width="1.4" />
-              <text x="16" y="26" fill="#10b981" font-size="11" font-family="monospace" font-weight="700">AUTO-PROVISION</text>
-              <text x="16" y="49" fill="var(--vp-c-text-1)" font-size="14" font-weight="700">Gateway API &amp; Storage</text>
-              <text x="16" y="69" fill="var(--kb-muted)" font-size="10.5" font-family="monospace">HTTPRoute · TCPRoute · PVC</text>
-            </g>
-
-            <!-- Node 3B: Red Approval Gate -->
-            <g transform="translate(588,122)">
-              <rect width="206" height="84" rx="14" fill="var(--vp-c-bg)" stroke="#f59e0b" stroke-width="1.4" />
-              <text x="16" y="26" fill="#f59e0b" font-size="11" font-family="monospace" font-weight="700">RED-LIGHT GATE</text>
-              <text x="16" y="49" fill="var(--vp-c-text-1)" font-size="14" font-weight="700">Tri-Color Approval</text>
-              <text x="16" y="69" fill="var(--kb-muted)" font-size="11">Feishu · DingTalk · WeCom</text>
-            </g>
-
-            <!-- Node 4: Dev -> Test -> Prod -->
-            <g transform="translate(884,58)">
-              <rect width="180" height="106" rx="14" fill="var(--vp-c-bg)" stroke="#06b6d4" stroke-width="1.6" />
-              <text x="16" y="28" fill="#4f46e5" font-size="11" font-family="monospace" font-weight="700">RELEASE PROMOTION</text>
-              <text x="16" y="52" fill="var(--vp-c-text-1)" font-size="15" font-weight="700">Dev → Test → Prod</text>
-              <text x="16" y="74" fill="var(--kb-muted)" font-size="11.5">Freeze · 10s Rollback</text>
-              <text x="16" y="92" fill="var(--kb-muted)" font-size="11.5">Export Helm Chart .tgz</text>
-            </g>
-          </svg>
         </div>
 
-        <!-- 4 Highlight Metrics -->
+        <!-- METRICS BAR -->
         <div class="kb-metrics-bar">
-          <div v-for="m in content.metrics" :key="m.lbl" class="kb-metric-pill">
+          <div v-for="(m, i) in content.metrics" :key="i" class="kb-metric-pill">
             <div class="kb-metric-val">{{ m.val }}</div>
             <div class="kb-metric-lbl">{{ m.lbl }}</div>
           </div>
         </div>
       </section>
 
-      <!-- BENTO FEATURES -->
+      <!-- COMPARISON MATRIX -->
       <section class="kb-section">
         <div class="kb-section-head">
-          <div class="kb-section-kicker">{{ content.bentoKicker }}</div>
-          <h2 class="kb-section-title">{{ content.bentoTitle }}</h2>
-          <p class="kb-section-sub">{{ content.bentoSub }}</p>
+          <div class="kb-section-kicker">{{ content.compareKicker }}</div>
+          <h2 class="kb-section-title">{{ content.compareTitle }}</h2>
+          <p class="kb-section-sub">{{ content.compareSub }}</p>
         </div>
 
-        <div class="kb-bento">
-          <div
-            v-for="card in content.cards"
-            :key="card.title"
-            class="kb-bento-card"
-            :class="{ wide: card.wide }"
-          >
-            <span class="kb-card-tag">{{ card.tag }}</span>
-            <h3 class="kb-card-title" style="margin-top: 4px; padding-right: 118px;">{{ card.title }}</h3>
-            <p class="kb-card-desc">{{ card.desc }}</p>
-          </div>
+        <div class="kb-compare-wrap">
+          <table class="kb-compare-table">
+            <thead>
+              <tr>
+                <th style="width: 22%;">{{ content.compareCols[0] }}</th>
+                <th style="width: 24%;">{{ content.compareCols[1] }}</th>
+                <th style="width: 24%;">{{ content.compareCols[2] }}</th>
+                <th class="kb-col-hl" style="width: 30%;">{{ content.compareCols[3] }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, idx) in content.compareRows" :key="idx">
+                <td style="font-weight: 600; color: var(--vp-c-text-1);">{{ row.concern }}</td>
+                <td style="color: var(--kb-muted);">{{ row.raw }}</td>
+                <td style="color: var(--kb-muted);">{{ row.paas }}</td>
+                <td class="kb-col-hl">{{ row.kb }}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
-      <!-- 3-STEP WORKFLOW -->
+      <!-- ROLE-BASED ENTRY -->
       <section class="kb-section">
         <div class="kb-section-head">
-          <div class="kb-section-kicker">{{ content.stepsKicker }}</div>
-          <h2 class="kb-section-title">{{ content.stepsTitle }}</h2>
+          <div class="kb-section-kicker">{{ content.rolesKicker }}</div>
+          <h2 class="kb-section-title">{{ content.rolesTitle }}</h2>
+          <p class="kb-section-sub">{{ content.rolesSub }}</p>
         </div>
 
         <div class="kb-steps-grid">
-          <div v-for="s in content.steps" :key="s.num" class="kb-step-card">
-            <div class="kb-step-num">{{ s.num }}</div>
-            <h3 class="kb-card-title">{{ s.title }}</h3>
-            <p class="kb-card-desc">{{ s.desc }}</p>
-          </div>
+          <a v-for="(r, idx) in content.roles" :key="idx" :href="r.link" class="kb-role-card">
+            <div>
+              <div class="kb-step-num">{{ r.tag }}</div>
+              <h3 class="kb-card-title">{{ r.title }}</h3>
+              <p class="kb-role-q">{{ r.q }}</p>
+            </div>
+            <span class="kb-proof-link">{{ r.cta }}</span>
+          </a>
         </div>
       </section>
 
       <!-- BOTTOM CTA -->
-      <div class="kb-bottom-cta">
-        <h2 class="kb-section-title">{{ content.bottomTitle }}</h2>
-        <p class="kb-section-sub" style="margin-bottom: 24px;">{{ content.bottomSub }}</p>
+      <section class="kb-bottom-cta">
+        <h2 class="kb-section-title" style="margin-bottom: 10px;">{{ content.bottomTitle }}</h2>
+        <p class="kb-section-sub" style="max-width: 620px; margin: 0 auto 24px;">{{ content.bottomSub }}</p>
         <div class="kb-cta-row" style="margin-bottom: 0;">
-          <a :href="content.ctaPrimaryLink" class="kb-btn-primary">{{ content.bottomPrimary }} →</a>
-          <a :href="content.bottomSecondaryLink" class="kb-btn-secondary">{{ content.bottomSecondary }}</a>
+          <a class="kb-btn-primary" :href="content.ctaPrimaryLink">{{ content.bottomPrimary }} →</a>
+          <a class="kb-btn-secondary" :href="content.bottomSecondaryLink">{{ content.bottomSecondary }}</a>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 </template>
