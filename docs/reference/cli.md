@@ -95,6 +95,27 @@ kubeberth deliver --addr 127.0.0.1:8090 --bundle ./app-v1.0.0.tar.gz --kubeconfi
 
 ---
 
+## `kubeberth backup`
+
+为内置 SQLite 数据库与 AES-256-GCM 加密主密钥（`.kubeberth.key`）生成一致性在线备份归档（权限强制设为 `0600`，基于 `VACUUM INTO` 安全快照，不锁停线上服务）。
+
+```bash
+kubeberth backup \
+  --db-dsn /var/lib/kubeberth/kubeberth.db \
+  -o /backup/kubeberth-20261217.tar.gz
+```
+
+| 参数 | 默认值 | 说明 |
+|---|---|---|
+| `--db-dsn` | `./data/kubeberth.db` | SQLite 数据库文件路径 |
+| `-o`, `--out` | `kubeberth-backup-<timestamp>.tar.gz` | 输出的 `.tar.gz` 备份文件路径（包含 `kubeberth.db`、`.kubeberth.key` 与 `manifest.json`） |
+
+::: warning 妥善保管备份文件
+归档内包含用于解密集群 `kubeconfig` 与密钥保险箱的 `.kubeberth.key` 主密钥，请存放在受控备份存储中；若启动时使用了外部 `--encryption-key`，需单独备份该主密钥。
+:::
+
+---
+
 ## `kubeberth reset-password` & `kubeberth version`
 
 ```bash

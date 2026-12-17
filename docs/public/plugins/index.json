@@ -1,0 +1,336 @@
+{
+  "apiVersion": "kubeberth.io/v1alpha1",
+  "generatedAt": "2026-12-17T03:27:50Z",
+  "repository": "https://github.com/kubeberth/plugins",
+  "plugins": [
+    {
+      "id": "envoy-gateway",
+      "name": "envoy-gateway",
+      "displayName": "Envoy Gateway (Gateway API)",
+      "displayNameZh": "Envoy Gateway 网关控制器",
+      "version": "0.1.0",
+      "category": "gateway",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/kubeberth/plugins/tree/main/plugins/envoy-gateway",
+      "description": "Installs Kubernetes Gateway API v1.2.1 Experimental CRDs (HTTPRoute v1 + TCPRoute v1alpha2), Envoy Gateway controller, and registers GatewayClass `eg` for real HTTP/TCP traffic routing.",
+      "descriptionZh": "一键安装官方 Kubernetes Gateway API v1.2.1 实验版 CRD（HTTPRoute v1 + TCPRoute v1alpha2）、Envoy Gateway 真实控制器并注册 GatewayClass `eg`，打通真实 HTTP/TCP 网关数据面。",
+      "type": "route-provider",
+      "displayTier": "infrastructure",
+      "gatewayKind": "envoy-gateway",
+      "installMode": "k8s-manifest",
+      "targetNamespace": "envoy-gateway-system",
+      "uiSlots": [],
+      "capabilities": [
+        "route-provider",
+        "gateway-api-http",
+        "gateway-api-tcp"
+      ],
+      "aiTools": [],
+      "images": [
+        {
+          "name": "gateway",
+          "upstream": "docker.io/envoyproxy/gateway:v1.2.6",
+          "ghcrMirror": "ghcr.io/kubeberth/envoy-gateway:v1.2.6",
+          "chinaMirror": "crpi-loty91pxotsr1frk.cn-hangzhou.personal.cr.aliyuncs.com/kubeberth/envoy-gateway:v1.2.6",
+          "fallbackMirror": "docker.1ms.run/envoyproxy/gateway:v1.2.6"
+        },
+        {
+          "name": "envoy",
+          "upstream": "docker.io/envoyproxy/envoy:distroless-v1.32.3",
+          "ghcrMirror": "ghcr.io/kubeberth/envoy:distroless-v1.32.3",
+          "chinaMirror": "crpi-loty91pxotsr1frk.cn-hangzhou.personal.cr.aliyuncs.com/kubeberth/envoy:distroless-v1.32.3",
+          "fallbackMirror": "docker.1ms.run/envoyproxy/envoy:distroless-v1.32.3"
+        }
+      ],
+      "manifests": [
+        {
+          "url": "https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.1/experimental-install.yaml",
+          "optional": false
+        },
+        {
+          "url": "https://github.com/envoyproxy/gateway/releases/download/v1.2.6/install.yaml",
+          "optional": false
+        },
+        {
+          "path": "manifests/gatewayclass.yaml",
+          "optional": false
+        }
+      ],
+      "configSchema": [
+        {
+          "key": "gatewayClassName",
+          "label": "GatewayClass Name",
+          "labelZh": "GatewayClass 名称",
+          "type": "string",
+          "default": "eg",
+          "required": true
+        },
+        {
+          "key": "useChinaMirror",
+          "label": "Use China Image Mirror",
+          "labelZh": "启用国内镜像加速",
+          "type": "boolean",
+          "default": true,
+          "required": false
+        }
+      ],
+      "packageUrl": "https://kubeberth.github.io/plugins/envoy-gateway-0.1.0.tgz",
+      "sha256": "1f5f0d876bc75671e99883477807163b10db1cecf26955356b68ec50de8aa596",
+      "sizeBytes": 1403
+    },
+    {
+      "id": "helm-delivery",
+      "name": "helm-delivery",
+      "displayName": "White-Box Helm Chart & Air-Gapped Delivery",
+      "displayNameZh": "白盒 Helm Chart 导出与离线交付插件",
+      "version": "0.1.0",
+      "category": "delivery",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/kubeberth/plugins/tree/main/plugins/helm-delivery",
+      "description": "Captures live workloads, Gateway API routes, and config contracts from any Project Space into standard Helm v3 Charts (.tgz) and self-contained air-gapped OCI bundles for ToB delivery.",
+      "descriptionZh": "将项目空间内 AI 跑通的工作负载、Gateway API 路由与配置契约一键去噪捕获为标准 Helm v3 Chart（.tgz）或全量离线交付包，支持跨集群安装、Diff 对比、回滚与验收。",
+      "type": "delivery-provider",
+      "displayTier": "space",
+      "gatewayKind": "",
+      "installMode": "builtin-capability",
+      "targetNamespace": "",
+      "uiSlots": [
+        "space-tab",
+        "sidebar"
+      ],
+      "capabilities": [
+        "delivery-provider",
+        "chart.published",
+        "release.deployed"
+      ],
+      "aiTools": [
+        {
+          "name": "check_delivery_readiness",
+          "method": "GET",
+          "path": "/openapi/v1/readiness",
+          "description": "Run pre-delivery hygiene checks (:latest tags, missing probes, hostPath, manual exec hazards) before exporting a Helm Chart or cutting a Release."
+        }
+      ],
+      "images": [],
+      "manifests": [],
+      "configSchema": [
+        {
+          "key": "includeOfflineImages",
+          "label": "Enable Offline OCI Image Bundling",
+          "labelZh": "启用离线 OCI 镜像封包导出",
+          "type": "boolean",
+          "default": true,
+          "required": false
+        }
+      ],
+      "packageUrl": "https://kubeberth.github.io/plugins/helm-delivery-0.1.0.tgz",
+      "sha256": "fe823a87ce9b5fdb95a86880794bae7ace3ecf1776d1891ae2f8c21141cb2e6f",
+      "sizeBytes": 1174
+    },
+    {
+      "id": "im-notifier",
+      "name": "im-notifier",
+      "displayName": "IM Approval Notifier (Feishu / DingTalk / WeCom)",
+      "displayNameZh": "飞书 / 钉钉 / 企业微信审批通知插件",
+      "version": "0.1.0",
+      "category": "notification",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/kubeberth/plugins/tree/main/plugins/im-notifier",
+      "description": "Delivers real-time approval, auto-approval, lease expiration, and release promotion notifications to Feishu, DingTalk, or WeCom group bots with HMAC-SHA256 signing support.",
+      "descriptionZh": "实时将红灯人工审批、绿灯自动放行、限时租约到期与版本发布晋级消息推送至飞书、钉钉或企业微信群机器人（支持 HMAC-SHA256 签名校验）。",
+      "type": "approval-notifier",
+      "displayTier": "infrastructure",
+      "gatewayKind": "",
+      "installMode": "webhook-config",
+      "targetNamespace": "",
+      "uiSlots": [],
+      "capabilities": [
+        "request.created",
+        "request.auto_approved",
+        "request.approved",
+        "request.rejected",
+        "request.expired",
+        "release.deployed"
+      ],
+      "aiTools": [],
+      "images": [],
+      "manifests": [],
+      "configSchema": [
+        {
+          "key": "provider",
+          "label": "IM Channel",
+          "labelZh": "通知渠道",
+          "type": "select",
+          "options": [
+            "feishu",
+            "dingtalk",
+            "wecom"
+          ],
+          "default": "feishu",
+          "required": true
+        },
+        {
+          "key": "webhookUrl",
+          "label": "Bot Webhook URL",
+          "labelZh": "机器人 Webhook 地址",
+          "type": "string",
+          "required": true
+        },
+        {
+          "key": "secretToken",
+          "label": "Signing Secret (Optional)",
+          "labelZh": "加签密钥（选填）",
+          "type": "secret",
+          "required": false
+        }
+      ],
+      "packageUrl": "https://kubeberth.github.io/plugins/im-notifier-0.1.0.tgz",
+      "sha256": "b34be015962d5122fae6784a4969d82dfa3d20384a099abf439a2d5679f74583",
+      "sizeBytes": 1103
+    },
+    {
+      "id": "kaniko-builder",
+      "name": "kaniko-builder",
+      "displayName": "In-Cluster Source Builder (Kaniko)",
+      "displayNameZh": "免本地 Docker 集群内源码构建 (Kaniko)",
+      "version": "0.1.0",
+      "category": "builder",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/kubeberth/plugins/tree/main/plugins/kaniko-builder",
+      "description": "Adds an in-cluster Dockerfile/Git source build engine to every Project Space so PMs and AI agents can build amd64/arm64 images and push to bound registries without installing Docker locally.",
+      "descriptionZh": "为项目空间启用免本地 Docker 的集群内源码构建引擎，产品经理和 AI 助手无需本机装 Docker 即可直接从 Git 编译匹配集群架构的镜像并推入仓库。",
+      "type": "builder-provider",
+      "displayTier": "space",
+      "gatewayKind": "",
+      "installMode": "builtin-capability",
+      "targetNamespace": "",
+      "uiSlots": [
+        "space-tab"
+      ],
+      "capabilities": [
+        "builder-provider",
+        "build.started"
+      ],
+      "aiTools": [
+        {
+          "name": "start_source_build",
+          "method": "POST",
+          "path": "/openapi/v1/builds",
+          "description": "Trigger an in-cluster Kaniko container image build from a Git URL and Dockerfile into the Space's bound container registry."
+        },
+        {
+          "name": "list_source_builds",
+          "method": "GET",
+          "path": "/openapi/v1/builds",
+          "description": "Query status and output image tags of recent in-cluster source builds in this Project Space."
+        }
+      ],
+      "images": [
+        {
+          "name": "executor",
+          "upstream": "gcr.io/kaniko-project/executor:v1.23.2",
+          "ghcrMirror": "ghcr.io/kubeberth/kaniko-executor:v1.23.2",
+          "chinaMirror": "crpi-loty91pxotsr1frk.cn-hangzhou.personal.cr.aliyuncs.com/kubeberth/kaniko-executor:v1.23.2",
+          "fallbackMirror": "m.daocloud.io/gcr.io/kaniko-project/executor:v1.23.2"
+        }
+      ],
+      "manifests": [],
+      "configSchema": [
+        {
+          "key": "executorImage",
+          "label": "Kaniko Executor Image",
+          "labelZh": "Kaniko 构建镜像",
+          "type": "string",
+          "default": "m.daocloud.io/gcr.io/kaniko-project/executor:v1.23.2",
+          "required": true
+        },
+        {
+          "key": "cpuLimit",
+          "label": "Build CPU Limit",
+          "labelZh": "单次构建 CPU 上限",
+          "type": "string",
+          "default": "2",
+          "required": false
+        },
+        {
+          "key": "memoryLimit",
+          "label": "Build Memory Limit",
+          "labelZh": "单次构建内存上限",
+          "type": "string",
+          "default": "2Gi",
+          "required": false
+        }
+      ],
+      "packageUrl": "https://kubeberth.github.io/plugins/kaniko-builder-0.1.0.tgz",
+      "sha256": "dca6bf7593ec10996484765ad2e7286d00590e9dc6c9c218c643f24317985393",
+      "sizeBytes": 1287
+    },
+    {
+      "id": "local-registry",
+      "name": "local-registry",
+      "displayName": "In-Cluster OCI Registry (Zot)",
+      "displayNameZh": "集群内轻量私有镜像仓 (Zot)",
+      "version": "0.1.0",
+      "category": "registry",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/kubeberth/plugins/tree/main/plugins/local-registry",
+      "description": "Deploys a lightweight CNCF Zot OCI container registry inside the cluster with persistent storage so in-cluster Kaniko builds and spaces work out of the box without external Harbor/ACR.",
+      "descriptionZh": "一键在集群内部署轻量 CNCF Zot OCI 私有镜像仓库（挂载持久化存储卷），开箱即可承接集群内免 Docker 构建与业务镜像推送，无需先买外部 Harbor/ACR。",
+      "type": "registry-provider",
+      "displayTier": "infrastructure",
+      "gatewayKind": "",
+      "installMode": "k8s-manifest",
+      "targetNamespace": "kubeberth-system",
+      "uiSlots": [],
+      "capabilities": [
+        "registry-provider",
+        "oci-push"
+      ],
+      "aiTools": [],
+      "images": [
+        {
+          "name": "zot",
+          "upstream": "ghcr.io/project-zot/zot-linux-amd64:v2.1.2",
+          "ghcrMirror": "ghcr.io/kubeberth/zot-linux-amd64:v2.1.2",
+          "chinaMirror": "crpi-loty91pxotsr1frk.cn-hangzhou.personal.cr.aliyuncs.com/kubeberth/zot-linux-amd64:v2.1.2",
+          "fallbackMirror": "m.daocloud.io/ghcr.io/project-zot/zot-linux-amd64:v2.1.2"
+        }
+      ],
+      "manifests": [
+        {
+          "path": "manifests/install.yaml",
+          "optional": false
+        }
+      ],
+      "configSchema": [
+        {
+          "key": "storageSize",
+          "label": "Storage Size",
+          "labelZh": "存储容量",
+          "type": "string",
+          "default": "20Gi",
+          "required": true
+        },
+        {
+          "key": "servicePort",
+          "label": "Registry Port",
+          "labelZh": "服务端口",
+          "type": "number",
+          "default": 5000,
+          "required": true
+        },
+        {
+          "key": "useChinaMirror",
+          "label": "Use China Image Mirror",
+          "labelZh": "启用国内镜像加速",
+          "type": "boolean",
+          "default": true,
+          "required": false
+        }
+      ],
+      "packageUrl": "https://kubeberth.github.io/plugins/local-registry-0.1.0.tgz",
+      "sha256": "9948be9e90b82b571cf0a0936c091dac5712b893f659578738664eda96ae17ed",
+      "sizeBytes": 1929
+    }
+  ]
+}

@@ -95,6 +95,27 @@ kubeberth deliver --addr 127.0.0.1:8090 --bundle ./app-v1.0.0.tar.gz --kubeconfi
 
 ---
 
+## `kubeberth backup`
+
+Create a consistent `0600` backup archive of the embedded SQLite database (via `VACUUM INTO` without downtime) bundled with the AES-256-GCM encryption key (`.kubeberth.key`).
+
+```bash
+kubeberth backup \
+  --db-dsn /var/lib/kubeberth/kubeberth.db \
+  -o /backup/kubeberth-20261217.tar.gz
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `--db-dsn` | `./data/kubeberth.db` | Path to the SQLite database file |
+| `-o`, `--out` | `kubeberth-backup-<timestamp>.tar.gz` | Output `.tar.gz` archive path (includes `kubeberth.db`, `.kubeberth.key`, and `manifest.json`) |
+
+::: warning Store Backup Archives Securely
+The archive contains `.kubeberth.key` (used to decrypt cluster kubeconfigs and Secret Vault entries). If you start `kubeberth serve` with an external `--encryption-key`, back up that key separately.
+:::
+
+---
+
 ## `kubeberth reset-password` & `kubeberth version`
 
 ```bash
