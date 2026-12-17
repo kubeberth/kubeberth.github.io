@@ -23,7 +23,7 @@ const content = computed(() => {
   if (props.locale === 'en') {
     return {
       badge: 'v1.0 GA · Apache 2.0 Open Source · Single Static Binary',
-      h1Prefix: 'Give AI Agents Kubernetes Access — ',
+      h1Prefix: 'Give AI Agents Kubernetes Access',
       h1Highlight: 'Without Giving Up Control',
       lead: 'Let teams deploy directly from Cursor, Claude Code, and MCP while KubeBerth enforces per-token RBAC guardrails, blind Secret Vault injection, native Gateway API routing, and immutable Dev → Test → Prod releases.',
       ctaPrimary: 'Quickstart',
@@ -88,7 +88,7 @@ const content = computed(() => {
           points: [
             'Pre-delivery audit flags :latest tags, missing probes, and hostPath risks',
             'Prod promotions require red-tier Feishu/DingTalk/WeCom approval & auto-freeze',
-            '10-second snapshot rollback + standalone `kubeberth deliver` offline Helm installer',
+            '10-second snapshot rollback + standalone kubeberth deliver offline Helm installer',
           ],
           link: '/en/guide/releases',
           linkText: 'Read Release Promotions & Helm Delivery →',
@@ -129,7 +129,7 @@ const content = computed(() => {
         },
         {
           concern: 'Stop rogue PVCs, NodePorts & stateful DELETEs',
-          raw: 'Hard `403` stalls AI; manual tickets slow down every iteration',
+          raw: 'Hard 403 stalls AI; manual tickets slow down every iteration',
           paas: 'Controlled via heavy UI workflows; disconnects from standard K8s YAML',
           kb: '4 toggleable guardrails + structured 403 → 0s Green auto-approval in Dev',
         },
@@ -155,7 +155,7 @@ const content = computed(() => {
           concern: 'Onboarding 100+ developers & offboarding',
           raw: 'Manual kubeconfig/RBAC generation & tedious revocation',
           paas: 'Admin-managed user provisioning inside complex RBAC trees',
-          kb: 'Space Templates + /portal / `kubeberth login` + 1-click offboarding revocation',
+          kb: 'Space Templates + /portal & kubeberth login + 1-click offboarding revocation',
         },
       ],
       rolesKicker: 'START BY ROLE',
@@ -194,7 +194,7 @@ const content = computed(() => {
 
   return {
     badge: 'v1.0 GA · Apache 2.0 开源 · 单二进制轻量架构',
-    h1Prefix: '把 Kubernetes 交给 AI 部署，',
+    h1Prefix: '把 Kubernetes 交给 AI 部署',
     h1Highlight: '把安全边界牢牢握在手里',
     lead: '研发与产品团队继续在 Cursor、Claude Code 与 MCP 中高效交付；KubeBerth 在底层提供按 Token 隔离的透明护栏代理、密钥盲引用与日志脱敏、原生 Gateway API 路由以及不可变 Dev → Test → Prod 发布晋级。',
     ctaPrimary: '快速开始',
@@ -259,7 +259,7 @@ const content = computed(() => {
         points: [
           '交付前自动检测 :latest 标签、探针缺失与 hostPath 风险',
           'Prod 晋级强制触发飞书/钉钉/企微红灯审批，发布后自动锁定只读',
-          '内置 10 秒回滚 + 独立 `kubeberth deliver` 离线 Helm 安装模式',
+          '内置 10 秒回滚 + 独立 kubeberth deliver 离线 Helm 安装模式',
         ],
         link: '/guide/releases',
         linkText: '深入阅读：多环境发布晋级与 Helm 交付 →',
@@ -326,7 +326,7 @@ const content = computed(() => {
         concern: '百人团队自助接入与成员离职权限回收',
         raw: '管理员逐一签发/回收 kubeconfig，维护成本随人数线性增长',
         paas: '账号与权限模型复杂，新成员上手周期长',
-        kb: '空间模板 + 自助门户 / `kubeberth login` + 离职一键秒级吊销全部 Token',
+        kb: '空间模板 + 自助门户 / kubeberth login + 离职一键秒级吊销全部 Token',
       },
     ],
     rolesKicker: '按角色切入',
@@ -379,7 +379,8 @@ const currentTab = computed(() => {
         </div>
 
         <h1 class="kb-h1">
-          {{ content.h1Prefix }}<span class="kb-gradient-text">{{ content.h1Highlight }}</span>
+          {{ content.h1Prefix }}<br />
+          <span class="kb-gradient-text">{{ content.h1Highlight }}</span>
         </h1>
 
         <p class="kb-lead">{{ content.lead }}</p>
