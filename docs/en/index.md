@@ -2,7 +2,7 @@
 layout: page
 sidebar: false
 aside: false
-title: Kubernetes Governance for Coding Agents
+title: Control and audit AI coding assistants’ Kubernetes operations
 ---
 
 <HomeLanding locale="en" />

@@ -69,7 +69,7 @@ export default defineConfig({
     root: {
       label: '简体中文',
       lang: 'zh-CN',
-      description: '统一管理编程智能体在 Kubernetes 中的操作权限、资源申请与应用部署。通过安全护栏、审批机制和操作审计，帮助团队掌握智能体的部署行为与资源使用情况。',
+      description: '开发者用 Claude Code 或 Cursor 发起部署。KubeBerth 检查这次接入的 Kubernetes 权限，拦下越权请求，并提供资源申请、审批和操作审计查询。',
       themeConfig: {
         ...navigation(false),
         sidebarMenuLabel: '菜单',
@@ -84,7 +84,7 @@ export default defineConfig({
     en: {
       label: 'English',
       lang: 'en-US',
-      description: 'Manage coding agents’ permissions, resource requests and application deployments in Kubernetes from one place. Guardrails, approvals and operation audits help teams understand how agents deploy applications and use resources.',
+      description: 'Developers deploy from Claude Code or Cursor. KubeBerth checks Kubernetes permissions for that connection, blocks unauthorized requests, and provides resource-request, approval and operation audit records.',
       themeConfig: navigation(true),
     },
   },

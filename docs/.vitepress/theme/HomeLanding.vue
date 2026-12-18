@@ -11,26 +11,26 @@ const link = (path: string) => (en.value ? '/en/' : '/') + path
 const features = computed(() => [
   {
     title: t('权限管控', 'Access control'),
-    text: t('限定编程智能体能访问哪些项目空间、能执行哪些操作。', 'Define which project spaces coding agents can access and which operations they can perform.'),
-    path: 'guardrail-proxy',
+    text: t('允许更新测试环境的应用，拦下直接把服务开放到公网的请求。', 'Allow application updates in test and block requests that directly expose a service to the public internet.'),
+    path: t('guardrail-proxy#代理检查什么', 'guardrail-proxy#what-the-proxy-checks'),
     icon: 'M12 2 3.5 5v6c0 5 3.5 8.5 8.5 11 5-2.5 8.5-6 8.5-11V5L12 2Zm-4 9.5 2.8 2.8L16 9',
   },
   {
     title: t('资源管理', 'Resource management'),
-    text: t('管理资源配额和申请，对照 CPU、内存的申请量与实际用量。', 'Manage resource quotas and requests, and compare requested CPU and memory with actual usage.'),
-    path: 'tri-color-approvals',
+    text: t('查看项目空间的 CPU、内存申请量与实际用量，增加配额前先提交申请。', 'Compare requested CPU and memory with actual usage for the project space, and request approval before increasing its quota.'),
+    path: t('control-scope#资源用量与闲置排查', 'control-scope#resource-usage-and-idle-investigation'),
     icon: 'M8 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M8 3h8v4H8zM8 14l3 3 5-6',
   },
   {
     title: t('操作审计', 'Audit trail'),
-    text: t('按任务标识查看谁发起了操作、谁批准了申请，以及变更结果。', 'Use task labels to see who initiated operations, who approved requests, and the results of changes.'),
-    path: 'control-scope',
+    text: t('给部署任务加上标识，回看谁提交了申请、谁批准、哪些操作被拦下。', 'Add a task ID to a deployment, then inspect recorded requests, approvals and blocked operations.'),
+    path: t('control-scope#显式任务与审批记录', 'control-scope#explicit-tasks-and-approval-records'),
     icon: 'M12 3a9 9 0 1 1-6.36 2.64M3 3v5h5M12 7v5l3 2',
   },
   {
     title: t('应用交付', 'Application delivery'),
-    text: t('把应用从开发环境发布到测试和生产，或导出 Helm 包交付给客户。', 'Release applications from development to test and production, or export Helm charts for customer delivery.'),
-    path: 'releases',
+    text: t('订单服务通过测试后，先核对版本差异，再申请上线。', 'After the order service passes testing, review version differences before requesting a production release.'),
+    path: t('releases#验收并申请上生产', 'releases#verify-in-test-and-request-production-approval'),
     icon: 'M3 8l9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5',
   },
 ])
@@ -49,9 +49,9 @@ function chooseSize(value: number) {
     <div class="kb-intro">
       <section class="kb-width kb-hero">
         <div class="kb-pitch">
-          <p class="kb-label">{{ t('KubeBerth · 开源 · Apache 2.0', 'KubeBerth · Open source · Apache 2.0') }}</p>
-          <h1><span class="kb-title-intro">{{ t('面向编程智能体的', 'Kubernetes Governance') }}</span><span class="kb-title-focus">{{ t('Kubernetes 管控平台', 'for Coding Agents') }}</span></h1>
-          <p class="kb-lead">{{ t('统一管理编程智能体在 Kubernetes 中的操作权限、资源申请与应用部署。通过安全护栏、审批机制和操作审计，帮助团队掌握智能体的部署行为与资源使用情况。', 'Manage coding agents’ permissions, resource requests and application deployments in Kubernetes from one place. Guardrails, approvals and operation audits help teams understand how agents deploy applications and use resources.') }}</p>
+          <p class="kb-label">{{ t('KubeBerth · Kubernetes 权限管控与审计', 'KubeBerth · Kubernetes access & audit') }}</p>
+          <h1><span class="kb-title-intro">{{ t('AI 助手能改什么？', 'What can your AI change?') }}</span><span class="kb-title-focus">{{ t('它实际改了什么？', 'What did it change?') }}</span></h1>
+          <p class="kb-lead">{{ t('开发者让 Claude Code 更新订单服务。你可以只给它测试环境的权限。如果它尝试修改生产环境，KubeBerth 会拦下请求，并在审计日志里记下谁发起了操作、涉及哪些资源。', 'A developer asks Claude Code to update the orders service. Give it access to the test environment only. If it tries to change production, KubeBerth blocks the request and logs who made it and which resources it targeted.') }}</p>
           <div class="kb-actions">
             <a class="kb-button kb-primary" :href="link('guide/quickstart')">{{ t('快速开始', 'Get started') }} <span aria-hidden="true">→</span></a>
             <a v-if="demoFilm.ready" class="kb-button" :href="link('experience#demo-film')">{{ t('观看演示', 'Watch demo') }} <span aria-hidden="true">→</span></a>
@@ -115,17 +115,16 @@ function chooseSize(value: number) {
       <section class="kb-section kb-start">
         <div>
           <p class="kb-label">Apache 2.0</p>
-          <h2>{{ t('接入团队的 Kubernetes 集群', 'Connect your team’s Kubernetes cluster') }}</h2>
-          <p>{{ t('管理员接入集群并创建项目空间，开发者领取接入包后，就能从熟悉的 AI 助手开始部署。已有集群可以继续沿用。', 'An administrator connects a cluster and creates project spaces. Developers claim an access pack and deploy from the AI tools they already use. Keep your existing cluster.') }}</p>
-          <a class="kb-button kb-primary" :href="link('guide/quickstart')">{{ t('查看安装步骤', 'Install KubeBerth') }} →</a>
+          <h2>{{ t('从开发环境开始', 'Start in development') }}</h2>
+          <p>{{ t('先接入开发集群，再邀请团队成员使用各自的项目空间。', 'Connect a development cluster, then invite team members to their own project spaces.') }}</p>
+          <p><a class="kb-link" :href="link('guide/china-install')">{{ t('国内下载与离线安装', 'Domestic downloads and offline installation') }} →</a></p>
         </div>
         <div class="kb-paths">
-          <a :href="link('guide/admin-handbook')">{{ t('管理员 · 邀请团队并设置规则', 'Invite your team and set policies') }} <span>→</span></a>
-          <a :href="link('guide/ai-workflow')">{{ t('已收到邀请 · 接入 AI 助手', 'Join a team and connect your AI agent') }} <span>→</span></a>
-          <a :href="link('guide/control-scope')">{{ t('了解权限范围与使用限制', 'Understand access and limits') }} <span>→</span></a>
+          <a :href="link('guide/admin-handbook')">{{ t('管理员 · 接入集群与邀请成员', 'Administrators · Connect a cluster and invite members') }} <span>→</span></a>
+          <a :href="link('guide/ai-workflow')">{{ t('开发者 · 领取空间并连接工具', 'Developers · Claim a space and connect your tools') }} <span>→</span></a>
+          <a :href="link('guide/control-scope')">{{ t('管控范围', 'Control scope') }} <span>→</span></a>
           <a :href="link('reference/openapi-mcp')">OpenAPI &amp; MCP <span>→</span></a>
-          <a :href="link('guide/china-install')">{{ t('国内网络 · 下载与离线安装', 'Restricted networks · Downloads and offline setup') }} <span>→</span></a>
-          <a :href="link('guide/plugins')">{{ t('插件目录与离线安装', 'Plugins and offline installation') }} <span>→</span></a>
+          <a :href="link('guide/plugins')">{{ t('插件文档', 'Plugin documentation') }} <span>→</span></a>
         </div>
       </section>
     </div>

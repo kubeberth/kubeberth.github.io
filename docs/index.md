@@ -2,7 +2,7 @@
 layout: page
 sidebar: false
 aside: false
-title: 面向编程智能体的 Kubernetes 管控平台
+title: 限制并审计 AI 编程助手对 Kubernetes 的操作
 ---
 
 <HomeLanding locale="zh" />

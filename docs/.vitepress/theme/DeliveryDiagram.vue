@@ -3,9 +3,9 @@ defineProps<{ english: boolean }>()
 </script>
 
 <template>
-  <svg class="kb-diagram" viewBox="0 0 640 412" role="img" :aria-label="english
-      ? 'AI agent requests pass through KubeBerth policies before reaching Kubernetes.'
-      : 'AI 助手的部署请求经过 KubeBerth 权限检查后，到达 Kubernetes 集群。'">
+  <svg class="kb-diagram" viewBox="0 0 640 446" role="img" :aria-label="english
+      ? 'A coding assistant on the developer’s computer sends deployment requests to KubeBerth. KubeBerth checks permissions and records operations. In this example, the orders service runs in the target Kubernetes cluster.'
+      : '开发者电脑上的编程助手向 KubeBerth 发起部署请求；KubeBerth 检查权限并记录操作；本示例中，订单服务运行在目标 Kubernetes 集群中。'">
     <defs>
       <linearGradient id="kb-face" x2="1" y2=".7">
         <stop stop-color="#9f99ff"/><stop offset=".32" stop-color="#6f70fa"/>
@@ -92,10 +92,25 @@ defineProps<{ english: boolean }>()
     <path d="M320 80q29 21 60 26v14l-113 65q-7-14-7-35v-44q31-5 60-26Z" fill="white" opacity=".09"/>
     <path d="m286 157 24 24 46-51" fill="none" stroke="#2929ac" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" opacity=".4"/>
     <path d="m286 153 24 24 46-51" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-    <g text-anchor="middle" fill="currentColor" font-size="19" font-weight="600">
-      <text x="92" y="234">{{ english ? 'AI agent' : 'AI 助手' }}</text>
-      <text x="548" y="234">Kubernetes</text>
-      <text x="320" y="391" font-size="23" font-weight="750">KubeBerth</text>
+    <g text-anchor="middle" class="kb-diagram-captions">
+      <text x="108" y="226" :font-size="english ? 22 : 24" class="kb-caption-title">{{ english ? 'Coding agent' : '本地编程助手' }}</text>
+      <text x="108" y="257" :font-size="english ? 21 : 22" class="kb-caption-detail">{{ english ? 'From your computer' : '发起部署请求' }}</text>
+      <text x="532" y="226" font-size="24" class="kb-caption-title">Kubernetes</text>
+      <text x="532" y="257" :font-size="english ? 20 : 22" class="kb-caption-detail">{{ english ? 'Runs orders-api' : '运行订单服务' }}</text>
+      <text x="320" y="390" font-size="26" class="kb-caption-title">KubeBerth</text>
+      <text x="320" y="424" :font-size="english ? 21 : 23" class="kb-caption-detail">{{ english ? 'Checks permissions · Records operations' : '检查权限，记录操作' }}</text>
     </g>
   </svg>
 </template>
+
+<style scoped>
+.kb-diagram-captions text {
+  /* A background halo keeps labels readable over the decorative grid. */
+  paint-order: stroke fill;
+  stroke: var(--vp-c-bg, #fff);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.kb-caption-title { fill: var(--kb-ink, #111934); font-weight: 700; }
+.kb-caption-detail { fill: var(--kb-body, #475574); font-weight: 500; }
+</style>
