@@ -1,6 +1,6 @@
 # Control scope
 
-This page describes **v1.1.0**. Administrators configure clusters, teams, spaces and access grants. Developers and agents use controlled entry points to deploy workloads and request resources.
+This page describes **v1.1.1**. Administrators configure clusters, teams, spaces and access grants. Developers and agents use controlled entry points to deploy workloads and request resources.
 
 ## Which operations are controlled
 

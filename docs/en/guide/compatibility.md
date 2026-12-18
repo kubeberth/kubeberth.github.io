@@ -1,11 +1,17 @@
 # Compatibility and upgrades
 
-This page lists tested combinations and deployment constraints as of **2026-12-18**. The current stable release is [v1.1.0](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.0). Assets cover Linux / macOS × AMD64 / ARM64; an available binary does not establish runtime testing for every combination.
+This page lists tested combinations and deployment constraints as of **2026-12-18**. The current stable release is [v1.1.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.1). Assets cover Linux / macOS × AMD64 / ARM64; an available binary does not establish runtime testing for every combination.
+
+## v1.1.1
+
+v1.1.1 updates console/CLI branding, guidance and localized sign-in feedback. GitHub and CNB provide the release assets. The table below records installation and initialization checks separately from cluster and database tests. Earlier results, including the v1.1.0 recording, retain their tested versions.
 
 ## Tested environments {#integration-evidence}
 
 | Version and environment | Verified behavior | Limits |
 | --- | --- | --- |
+| v1.1.1, macOS ARM64, CNB source, non-privileged installation | Six public release assets verified; the final guide command installed v1.1.1 without GitHub requests | This installation path only; not all OS/architecture combinations or upgrades |
+| Original v1.1.1 binary, local empty database, default startup | First visit creates the first platform administrator; editable prefilled username, no built-in shared password, direct console entry after creation | Only this local empty-database initialization flow; not upgrade, external-database, cluster or recovery validation |
 | v1.0.2, Ubuntu 24.04 AMD64, single-node k3s v1.37.4+k3s1, local-path | Dev storage approval, PVC mounts and Service HTTP; Test → QA → Prod promotion within one cluster and frozen-write rejection | See the [original field tutorial](./field-test.md). Other distributions and multi-node topologies were not covered |
 | v1.0.2, same single-host environment | Loopback self-signed TLS, reading restored backups and systemd restarts | No external-domain certificate, HA or general cross-version upgrade validation |
 | v1.0.2 assets, packaged on macOS and transferred into Linux AMD64 `unshare --net` | Offline binary installation with matching SHA-256 | Binary packaging/install only, not offline k3s, images or application delivery |

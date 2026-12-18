@@ -3,7 +3,7 @@
 Claim a space with your team invitation, check the AI assistant’s permissions, then deploy. An administrator must [create a space template](./admin-handbook.md) first. If you already have an access pack, skip to step 2.
 
 ::: tip Access files
-Use the v1.1.0 CLI with a v1.1.0 server. Keep kubeconfig and MCP configuration outside AI-readable files and version control. An operator configures trusted tools privately; the assistant uses them without reading their configuration. For older packs, see [migration](#skill-safety).
+Use matching CLI and server versions. v1.1.1 is the current stable release. Keep kubeconfig and MCP configuration outside AI-readable files and version control. An operator configures trusted tools privately; the assistant uses them without reading their configuration. For older packs, see [migration](#skill-safety).
 :::
 
 ## 1. Get an access pack

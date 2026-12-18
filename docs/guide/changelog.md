@@ -1,14 +1,23 @@
 # 版本更新日志
 
-当前稳定版为 **v1.1.0**，发布于 **2026-12-18**。本页记录平台版本；[应用发布晋级](./releases.md)管理的是业务应用版本。
+当前稳定版为 **v1.1.1**。本页记录平台版本；[应用发布晋级](./releases.md)管理的是业务应用版本。
+
+## v1.1.1
+
+控制台和 CLI 统一了编程智能体相关品牌与功能名称，引导步骤更清晰。登录与初始化失败时，界面会按所选语言区分连接问题、登录信息错误和服务暂时不可用；切换语言后，提示也会更新。主题名称简化为浅色模式和深色模式。
+
+全新安装从创建首个平台管理员开始；已有管理员的实例显示登录页。首次使用见[快速开始](./quickstart.md)，国内下载可按[CNB 安装指南](./china-install.md)操作。
+
+[完整变更：v1.1.0…v1.1.1](https://github.com/kubeberth/kubeberth/compare/v1.1.0...v1.1.1)
 
 ## 选择版本
 
-GitHub 的 `latest` 当前指向 v1.1.0。安装器不指定 `KUBEBERTH_VERSION` 时跟随稳定版；生产部署或复现安装时建议固定版本。国内安装使用 [CNB v1.1.0 指南](./china-install.md)，其中同时指定下载源和版本。
+GitHub 的 `latest` 当前指向 v1.1.1。安装器不指定 `KUBEBERTH_VERSION` 时跟随稳定版；生产部署或复现安装时建议固定版本。国内安装可按[CNB v1.1.1 指南](./china-install.md)操作。
 
 | 版本 | 状态与主要变化 |
 | --- | --- |
-| [v1.1.0](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.0) | 当前稳定版；空间工作负载约束、任务审计、资源治理与接入安全改进 |
+| [v1.1.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.1) | 当前稳定版；控制台品牌、引导和错误提示本地化改进；GitHub/CNB 附件可用 |
+| [v1.1.0](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.0) | 历史稳定版；空间工作负载约束、任务审计、资源治理与接入安全改进 |
 | [v1.1.0-rc.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.0-rc.1) | 历史预发布版；已有安装应评估切换至稳定版 |
 | [v1.0.2](https://github.com/kubeberth/kubeberth/releases/tag/v1.0.2) | 2026-12-17；改进代理日志脱敏、诊断、TCP 地址、空间唤醒、网关端口、PVC 与临时路由处理，扩展 MCP 工具 |
 | [v1.0.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.0.1) | 2026-12-17；增加容器逃逸防护、schema 版本检查、迁移前 SQLite 备份与 backup 命令 |

@@ -1,14 +1,23 @@
 # Changelog
 
-The current stable release is **v1.1.0**, published on **2026-12-18**. This page tracks the platform; [release promotion](./releases.md) manages application versions separately.
+The current stable release is **v1.1.1**. This page tracks the platform; [release promotion](./releases.md) manages application versions separately.
+
+## v1.1.1
+
+The console and CLI now use consistent coding-agent branding and clearer onboarding text. Sign-in and initialization failures distinguish connection problems, invalid sign-in details and temporary service unavailability in the selected language; messages also update when switching languages. Theme labels are now Light Mode and Dark Mode.
+
+Fresh installations start by creating the first platform administrator. Instances with an existing administrator show sign-in instead. See the [quickstart](./quickstart.md) for the first-launch flow, or use the [CNB installation guide](./china-install.md) for domestic downloads.
+
+[Full changes: v1.1.0…v1.1.1](https://github.com/kubeberth/kubeberth/compare/v1.1.0...v1.1.1)
 
 ## Choose a version
 
-GitHub `latest` currently points to v1.1.0. Without `KUBEBERTH_VERSION`, the installer follows stable releases. Pin a version for production or reproducible installation. The [CNB installation guide](./china-install.md) specifies both the domestic source and v1.1.0.
+GitHub `latest` currently points to v1.1.1. Without `KUBEBERTH_VERSION`, the installer follows stable releases. Pin a version for production or reproducible installation. For domestic downloads, follow the [CNB v1.1.1 installation guide](./china-install.md).
 
 | Version | Status and changes |
 | --- | --- |
-| [v1.1.0](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.0) | Current stable release: workload constraints, task audit, resource governance and safer onboarding |
+| [v1.1.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.1) | Current stable release: console branding, guidance and localized error feedback; GitHub/CNB assets available |
+| [v1.1.0](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.0) | Historical stable release: workload constraints, task audit, resource governance and safer onboarding |
 | [v1.1.0-rc.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.0-rc.1) | Historical prerelease; evaluate moving existing installations to stable |
 | [v1.0.2](https://github.com/kubeberth/kubeberth/releases/tag/v1.0.2) | 2026-12-17: improved proxy redaction, diagnostics, TCP addresses, wake-up, gateway ports, PVC and temporary routes; expanded MCP tools |
 | [v1.0.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.0.1) | 2026-12-17: container escape checks, schema version checks, pre-migration SQLite backups and the backup command |

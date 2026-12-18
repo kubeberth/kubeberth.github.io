@@ -1,6 +1,6 @@
 # CLI reference
 
-This reference describes v1.1.0 unless another version is stated.
+This reference describes v1.1.1.
 
 Administrators start the platform with `serve` and diagnose it with `doctor`. Team members use `login` to request a development space. See the [quick start](../guide/quickstart.md) for installation.
 

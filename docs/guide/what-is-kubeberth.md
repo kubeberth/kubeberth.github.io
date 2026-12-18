@@ -4,7 +4,7 @@
 
 统一管理编程智能体在 Kubernetes 中的操作权限、资源申请与应用部署。通过安全护栏、审批机制和操作审计，帮助团队掌握智能体的部署行为与资源使用情况。
 
-当前正式版为 **v1.1.0**。开发者可在 Cursor 或 Claude Code 中配置 MCP，或通过已授权的 kubectl / API 接入项目空间。
+当前正式版为 **v1.1.1**。开发者可在 Cursor 或 Claude Code 中配置 MCP，或通过已授权的 kubectl / API 接入项目空间。
 
 <DemoFilm locale="zh" />
 

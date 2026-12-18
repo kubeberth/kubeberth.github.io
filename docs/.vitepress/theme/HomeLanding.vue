@@ -56,7 +56,7 @@ function chooseSize(value: number) {
             <a class="kb-button kb-primary" :href="link('guide/quickstart')">{{ t('快速开始', 'Get started') }} <span aria-hidden="true">→</span></a>
             <a v-if="demoFilm.ready" class="kb-button" :href="link('experience#demo-film')">{{ t('观看演示', 'Watch demo') }} <span aria-hidden="true">→</span></a>
           </div>
-          <p class="kb-version"><a class="kb-link" href="https://github.com/kubeberth/kubeberth">GitHub</a><span aria-hidden="true"> · </span><a class="kb-link" :href="link('guide/changelog')">{{ t('v1.1.0 正式版 · 查看版本说明', 'v1.1.0 stable · Release notes') }} →</a></p>
+          <p class="kb-version"><a class="kb-link" href="https://github.com/kubeberth/kubeberth">GitHub</a><span aria-hidden="true"> · </span><a class="kb-link" :href="link('guide/changelog')">{{ t('v1.1.1 正式版 · 查看版本说明', 'v1.1.1 stable · Release notes') }} →</a></p>
         </div>
         <div class="kb-hero-visual">
           <DeliveryDiagram :english="en" />

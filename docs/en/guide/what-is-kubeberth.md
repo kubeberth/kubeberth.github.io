@@ -4,7 +4,7 @@
 
 Manage coding agents’ permissions, resource requests and application deployments in Kubernetes from one place. Guardrails, approvals and operation audits help teams understand how agents deploy applications and use resources.
 
-**v1.1.0** is the current stable release. Developers can configure MCP in Cursor or Claude Code, or use authorized kubectl and API access to a project space.
+**v1.1.1** is the current stable release. Developers can configure MCP in Cursor or Claude Code, or use authorized kubectl and API access to a project space.
 
 <DemoFilm locale="en" />
 

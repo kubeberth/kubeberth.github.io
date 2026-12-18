@@ -1,5 +1,11 @@
 # Quickstart
 
+::: tip First launch: create the first platform administrator
+With a fresh empty database and default startup settings, the first page is **Create First Platform Admin**. `admin` is an editable prefilled username, and there is **no built-in shared password**. Create the administrator to enter the console directly; use that existing account on later visits. If the connected database already contains an administrator, a sign-in page is expected; do not create another first administrator. Keep the console accessible only locally or through restricted access until initialization is complete.
+:::
+
+**v1.1.1 is published on GitHub and is the latest stable release.** Domestic v1.1.1 assets are available; follow the pinned-version [CNB installation guide](./china-install.md).
+
 ## Choose your path
 
 | Role / environment | Start here |
@@ -10,19 +16,19 @@
 | Restricted mainland China network | [Download, registry and offline preparation](./china-install.md) |
 | Reviewer | [Control scope](./control-scope.md) |
 
-This guide uses **v1.1.0**. Invited members can go straight to [AI onboarding](./ai-workflow.md).
+This guide uses **v1.1.1**. Invited members can go straight to [AI onboarding](./ai-workflow.md).
 
 ## 1. Install KubeBerth
 
-Choose one option on the control plane host. The installer selects a binary for your operating system and CPU architecture and installs it in `/usr/local/bin` by default. SQLite is built in. For mainland China, start with the [domestic download and offline guide](./china-install.md), which uses the CNB source. The examples below use GitHub; the optional proxy must be supplied by your organization.
+Choose one option on the control plane host. The installer selects a binary for your operating system and CPU architecture and installs it in `/usr/local/bin` by default. SQLite is built in. For mainland China, start with the [domestic download and offline guide](./china-install.md), using the source and version verified there. The examples below use GitHub; the optional proxy must be supplied by your organization.
 
 ::: code-group
 ```bash [Online]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.1.0 sh
+curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.1.1 sh
 ```
 
 ```bash [Optional GitHub proxy]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.1.0 GH_PROXY="${TRUSTED_GH_PROXY:?Set a trusted HTTPS proxy base}" sh
+curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.1.1 GH_PROXY="${TRUSTED_GH_PROXY:?Set a trusted HTTPS proxy base}" sh
 ```
 
 ```bash [Offline · Linux AMD64]
@@ -32,7 +38,7 @@ sudo install -m 0755 ./kubeberth-linux-amd64 /usr/local/bin/kubeberth
 
 The mirror uses a third-party proxy for GitHub downloads. For offline installation, download the matching Linux or macOS binary for AMD64 or ARM64 from [GitHub Releases](https://github.com/kubeberth/kubeberth/releases), verify it against `sha256sums.txt` and transfer it to the host. To build from source, `make build-linux` produces `bin/kubeberth-linux-amd64`.
 
-Run `kubeberth version`; a pinned installation should report `v1.1.0`. Omitting `KUBEBERTH_VERSION` follows future stable releases through GitHub `latest`. For slow or restricted downloads, use the [domestic or offline guide](./china-install.md). Existing installations should follow the [upgrade steps](./changelog.md#upgrades-and-recovery).
+Run `kubeberth version`; a pinned installation should report `v1.1.1`. Omitting `KUBEBERTH_VERSION` follows future stable releases through GitHub `latest`. For slow or restricted downloads, use the [domestic or offline guide](./china-install.md). Existing installations should follow the [upgrade steps](./changelog.md#upgrades-and-recovery).
 
 Then choose **2A or 2B**.
 
