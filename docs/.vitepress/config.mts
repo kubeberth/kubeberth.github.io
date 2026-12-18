@@ -11,7 +11,7 @@ function navigation(en: boolean) {
   const plugins = page('插件', 'Plugins', 'guide/plugins')
   const reference = page('API 与 CLI', 'API & CLI', 'reference/openapi-mcp')
   return {
-    nav: [page('在线体验', 'Try it', 'experience'), quickstart, guide, plugins, reference],
+    nav: [page('在线体验', 'Try it', 'experience#walkthrough'), quickstart, guide, plugins, reference],
     sidebar: [
       {
         text: t('开始使用', 'Get started'),
@@ -19,7 +19,7 @@ function navigation(en: boolean) {
           { ...guide, text: t('认识 KubeBerth', 'About KubeBerth') },
           quickstart,
           page('国内网络安装', 'Installation in China', 'guide/china-install'),
-          page('浏览器体验', 'Browser walkthrough', 'experience'),
+          page('浏览器体验', 'Browser walkthrough', 'experience#walkthrough'),
           page('实测交付教程', 'Field tutorial', 'guide/field-test'),
           page('管理员配置', 'Administrator setup', 'guide/admin-handbook'),
           page('接入 AI 助手', 'Connect an AI agent', 'guide/ai-workflow'),
@@ -69,7 +69,7 @@ export default defineConfig({
     root: {
       label: '简体中文',
       lang: 'zh-CN',
-      description: 'KubeBerth 是开源 Kubernetes 部署管控平台。开发者用 AI 更新应用，管理员限制资源用量，审核存储申请和生产发布。',
+      description: '统一管理编程智能体在 Kubernetes 中的操作权限、资源申请与应用部署。通过安全护栏、审批机制和操作审计，帮助团队掌握智能体的部署行为与资源使用情况。',
       themeConfig: {
         ...navigation(false),
         sidebarMenuLabel: '菜单',
@@ -84,7 +84,7 @@ export default defineConfig({
     en: {
       label: 'English',
       lang: 'en-US',
-      description: 'Open source Kubernetes deployment control. Let AI update applications without cluster-admin access. Administrators limit resources and review storage requests and production releases.',
+      description: 'Manage coding agents’ permissions, resource requests and application deployments in Kubernetes from one place. Guardrails, approvals and operation audits help teams understand how agents deploy applications and use resources.',
       themeConfig: navigation(true),
     },
   },

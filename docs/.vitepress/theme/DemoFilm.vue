@@ -21,8 +21,8 @@ const page = (slug: string) => withBase(`${en.value ? '/en' : ''}/${slug}`)
 
 <template>
   <section v-if="demoFilm.ready" id="demo-film" class="kb-film" aria-labelledby="demo-film-title">
-    <h2 id="demo-film-title">{{ t('从部署到审计，跟踪一次 AI 交付', 'Follow an AI delivery from deployment to audit') }}</h2>
-    <p id="demo-film-description">{{ t('查看应用部署在哪个空间、申请由谁批准，以及应用运行后的资源用量和操作记录。演示中的操作通过 KubeBerth 受控接口发起。', 'See where an application is deployed, who approves its requests, and its resource usage and operation history. Operations in the recording are initiated through KubeBerth’s controlled API.') }}</p>
+    <h2 id="demo-film-title">{{ t('订单服务的权限、审批与用量', 'Permissions, approvals and usage for an order service') }}</h2>
+    <p id="demo-film-description">{{ t('这段实机录屏展示了管理员如何审核订单服务的 CPU 和内存配额申请、追踪操作并核对用量。演示在独立的 k3s 环境中完成。', 'This live recording shows an administrator reviewing CPU and memory quota requests for the order service, following operations and checking usage in an independent k3s environment.') }}</p>
     <div v-if="!started" class="kb-film-cover">
       <img :src="withBase(demoFilm.poster)" :alt="t('KubeBerth 操作演示封面', 'KubeBerth demo cover')" loading="lazy" decoding="async" width="1920" height="1080">
       <button type="button" @click="startPlayback">{{ t('播放演示', 'Play demo') }} <span aria-hidden="true">▷</span></button>

@@ -10,7 +10,7 @@ title: 免费在线体验 KubeBerth
 
 # 免费体验一次应用交付
 
-<p class="kb-experience-intro">无需安装或登录。用示例项目走一遍资源申请、部署检查和生产审批；页面内的操作不会连接真实集群。</p>
+<p class="kb-experience-intro">观看独立 k3s 演示服务的真实控制台录屏，再用下方的浏览器交互示例了解申请与审批。</p>
 
 <DemoFilm locale="zh" />
 

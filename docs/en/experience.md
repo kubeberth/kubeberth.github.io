@@ -10,7 +10,7 @@ title: Try KubeBerth online for free
 
 # Try an application delivery workflow
 
-<p class="kb-experience-intro">No installation or sign-in required. Walk through resource requests, deployment checks and production review with an example project. Actions on this page do not connect to a live cluster.</p>
+<p class="kb-experience-intro">Watch the real console recording from an independent k3s demo service, then explore requests and approvals with the browser example below.</p>
 
 <DemoFilm locale="en" />
 

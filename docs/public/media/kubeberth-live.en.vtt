@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.500
+Open the development space for the order service.
+
+00:00:05.500 --> 00:00:11.900
+Space guardrails restrict direct storage creation, external exposure, and other operations.
+
+00:00:11.900 --> 00:00:18.700
+An administrator confirms the CPU and memory quota change.
+
+00:00:18.700 --> 00:00:22.300
+The order service is ready. Its related resources are visible.
+
+00:00:22.300 --> 00:00:28.100
+Refresh the orders; the original record is still available.
+
+00:00:28.100 --> 00:00:33.500
+Select this deployment task to review its operations.
+
+00:00:33.500 --> 00:00:39.400
+The timeline records what was blocked and what was approved.
+
+00:00:39.400 --> 00:00:43.200
+View by space: 100m CPU and 64 MiB memory requested.
+
+00:00:43.200 --> 00:00:47.700
+This sample: 1m CPU and 13 MiB memory, covering 1 of 1 Pod.

@@ -2,7 +2,7 @@
 layout: page
 sidebar: false
 aside: false
-title: Let AI deploy to Kubernetes without cluster-admin access
+title: Kubernetes Governance for Coding Agents
 ---
 
 <HomeLanding locale="en" />

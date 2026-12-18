@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import DeliveryDiagram from './DeliveryDiagram.vue'
+import { demoFilm } from './demoFilm'
 
 const props = defineProps<{ locale: 'zh' | 'en' }>()
 const en = computed(() => props.locale === 'en')
@@ -9,28 +10,28 @@ const link = (path: string) => (en.value ? '/en/' : '/') + path
 
 const features = computed(() => [
   {
-    title: t('限定部署范围', 'Set deployment boundaries'),
-    text: t('按项目分配资源，限制应用能使用的密钥和服务账号，控制网络出口。', 'Allocate resources per project, restrict which secrets and service accounts applications can use, and control outbound connections.'),
+    title: t('权限管控', 'Access control'),
+    text: t('限定编程智能体能访问哪些项目空间、能执行哪些操作。', 'Define which project spaces coding agents can access and which operations they can perform.'),
     path: 'guardrail-proxy',
     icon: 'M12 2 3.5 5v6c0 5 3.5 8.5 8.5 11 5-2.5 8.5-6 8.5-11V5L12 2Zm-4 9.5 2.8 2.8L16 9',
   },
   {
-    title: t('审批资源申请', 'Review resource requests'),
-    text: t('开发者申请存储或公网访问。配额内的小额申请可自动批准，超过自动审批额度则需人工确认。', 'Developers request storage or public access. Small requests within quota can be approved automatically; requests above the automatic approval threshold need a reviewer.'),
+    title: t('资源管理', 'Resource management'),
+    text: t('管理资源配额和申请，对照 CPU、内存的申请量与实际用量。', 'Manage resource quotas and requests, and compare requested CPU and memory with actual usage.'),
     path: 'tri-color-approvals',
     icon: 'M8 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M8 3h8v4H8zM8 14l3 3 5-6',
   },
   {
-    title: t('追踪每次变更', 'Follow changes'),
-    text: t('按任务查看 AI 做了什么、哪些操作被拦下、谁批准了申请。', 'See what AI did for a task, which operations were blocked, and who approved each request.'),
+    title: t('操作审计', 'Audit trail'),
+    text: t('按任务标识查看谁发起了操作、谁批准了申请，以及变更结果。', 'Use task labels to see who initiated operations, who approved requests, and the results of changes.'),
     path: 'control-scope',
     icon: 'M12 3a9 9 0 1 1-6.36 2.64M3 3v5h5M12 7v5l3 2',
   },
   {
-    title: t('查看资源用量', 'Understand resource usage'),
-    text: t('按团队、空间和负责人查看 CPU、内存及申请的存储容量，找到需要检查的闲置资源。', 'Review CPU, memory and requested storage by team, space and owner. Find idle resources that need a closer look.'),
-    path: 'control-scope#resource-round3',
-    icon: 'M4 3v18h17M8 16v-4M13 16V8M18 16V5',
+    title: t('应用交付', 'Application delivery'),
+    text: t('把应用从开发环境发布到测试和生产，或导出 Helm 包交付给客户。', 'Release applications from development to test and production, or export Helm charts for customer delivery.'),
+    path: 'releases',
+    icon: 'M3 8l9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5',
   },
 ])
 
@@ -48,16 +49,18 @@ function chooseSize(value: number) {
     <div class="kb-intro">
       <section class="kb-width kb-hero">
         <div class="kb-pitch">
-          <p class="kb-label">{{ t('开源 Kubernetes 部署管控平台', 'Open source Kubernetes deployment control') }}</p>
-          <h1><span class="kb-title-intro"><span class="kb-title-full">{{ t('让 AI 部署到 Kubernetes', 'Let AI deploy to Kubernetes') }}</span><span class="kb-title-short">{{ t('让 AI 部署到 K8s', 'Let AI deploy to K8s') }}</span></span><span class="kb-title-focus">{{ t('不必给它集群管理员权限', 'without cluster-admin access.') }}</span></h1>
-          <p class="kb-lead">{{ t('开发者在 Cursor 或 Claude Code 里发起部署。管理员用 KubeBerth 指定 AI 能在哪些环境部署、能用多少资源、哪些操作需要审批。', 'Developers start deployments in Cursor or Claude Code. Administrators use KubeBerth to choose where AI can deploy, set resource limits, and decide which operations need approval.') }}</p>
+          <p class="kb-label">{{ t('KubeBerth · 开源 · Apache 2.0', 'KubeBerth · Open source · Apache 2.0') }}</p>
+          <h1><span class="kb-title-intro">{{ t('面向编程智能体的', 'Kubernetes Governance') }}</span><span class="kb-title-focus">{{ t('Kubernetes 管控平台', 'for Coding Agents') }}</span></h1>
+          <p class="kb-lead">{{ t('统一管理编程智能体在 Kubernetes 中的操作权限、资源申请与应用部署。通过安全护栏、审批机制和操作审计，帮助团队掌握智能体的部署行为与资源使用情况。', 'Manage coding agents’ permissions, resource requests and application deployments in Kubernetes from one place. Guardrails, approvals and operation audits help teams understand how agents deploy applications and use resources.') }}</p>
           <div class="kb-actions">
             <a class="kb-button kb-primary" :href="link('guide/quickstart')">{{ t('快速开始', 'Get started') }} <span aria-hidden="true">→</span></a>
-            <a class="kb-button" :href="link('experience')">{{ t('在线体验', 'Try it online') }} <span aria-hidden="true">→</span></a>
+            <a v-if="demoFilm.ready" class="kb-button" :href="link('experience#demo-film')">{{ t('观看演示', 'Watch demo') }} <span aria-hidden="true">→</span></a>
           </div>
-          <p class="kb-version"><a class="kb-link" :href="link('guide/changelog')">{{ t('v1.1.0 正式版 · 查看版本说明', 'v1.1.0 stable · Release notes') }} →</a></p>
+          <p class="kb-version"><a class="kb-link" href="https://github.com/kubeberth/kubeberth">GitHub</a><span aria-hidden="true"> · </span><a class="kb-link" :href="link('guide/changelog')">{{ t('v1.1.0 正式版 · 查看版本说明', 'v1.1.0 stable · Release notes') }} →</a></p>
         </div>
-        <DeliveryDiagram :english="en" />
+        <div class="kb-hero-visual">
+          <DeliveryDiagram :english="en" />
+        </div>
       </section>
     </div>
 
