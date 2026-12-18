@@ -1,12 +1,31 @@
-# Architecture & AI Guardrails
+# Architecture
 
-KubeBerth sits cleanly in front of your Kubernetes clusters as a **zero-bloat governance plane**:
+One Go binary serves the console, guardrail proxy, OpenAPI and MCP. KubeBerth stores platform data in SQLite by default and also supports PostgreSQL and MySQL. Applications run in the target Kubernetes cluster.
 
-1. **Transparent K8s Guardrail API Proxy**: Every developer / AI agent receives a scoped `kubeconfig` pointing at KubeBerth's proxy using native Kubernetes Impersonation and per-token RBAC. Risky direct mutations (`PVC`, `Ingress`, `HTTPRoute`, `NodePort`, `hostPath`, `DELETE PVC/StatefulSet`) are intercepted with structured `403` responses guiding the AI agent to call KubeBerth's OpenAPI.
-2. **Tri-Color Approval Engine**:
-   - **Green (Auto-Approve)**: Compliant Dev requests within Space quota provision in 0 seconds.
-   - **Yellow (TTL Lease)**: Temporary preview exposures auto-expire and clean up listeners.
-   - **Red (Manual Gate)**: Non-Dev environments, TCP routes, or over-quota requests notify Feishu / DingTalk / WeCom approvers.
-3. **Blind Secret Vault & Log Redaction**: Vaulted secrets are injected via `secretKeyRef` without ever exposing plaintext values to AI context windows; pod logs and diagnostics automatically redact vaulted secret strings (`***REDACTED***`).
-4. **Pure Kubernetes Gateway API**: Native `GatewayClass → Gateway → HTTPRoute v1 / TCPRoute v1alpha2` with zero legacy Ingress fallback.
-5. **Immutable Release Promotions (`Dev → Test → Prod`)**: Confine AI experimentation to Dev; promote digest-locked immutable releases across environments with per-env Vault overlays, Production Freeze lock, 10s snapshot rollback, and standard Helm Chart export.
+## How requests reach the cluster
+
+| Caller | KubeBerth | Cluster result |
+| --- | --- | --- |
+| Agent using kubectl | Check identity, permissions and guardrails | Run workloads in the assigned space |
+| Agent using MCP or OpenAPI | Evaluate risk and request review when needed | Provision approved storage or routes |
+| Administrator using the console | Review changes and approve production | Apply manifests to the target space |
+
+**Deploying workloads.** The access pack points kubectl at the proxy. It checks authorization, production lock and guardrails, then forwards the operation under the assigned identity. Kubernetes evaluates the Role and RoleBinding for that identity. See [Guardrails](./guardrail-proxy.md).
+
+**Requesting resources.** Agents use MCP or OpenAPI to request resources such as storage and routes. KubeBerth applies the approval policy and returns a request and reviewer when manual review is needed. After approval, the agent uses the claim name or access URL and checks application status. See [Approvals](./tri-color-approvals.md).
+
+## Where administrators configure rules
+
+| Object | Responsibility |
+| --- | --- |
+| Cluster | Environment, storage, gateway settings and automatic approval conditions |
+| Team | Members, team quotas, reviewers and space templates |
+| Project space | Namespace in a cluster, quotas, guardrails, secrets and production lock |
+| Access grant | Allowed operations for a member, individually revocable |
+| Release track | Development, test and production spaces, versions, overrides and production review |
+
+## What moves between environments
+
+Capture workloads and related manifests from development as a release. Override replicas, resource limits, registry, hostnames and secret references in test or production. Check image digests and target secrets before promotion. Move persistent data separately. See [Releases and rollback scope](./releases.md).
+
+[Optional plugins](./plugins.md) provide gateways, registries and source builds. These components may add workloads to your cluster.

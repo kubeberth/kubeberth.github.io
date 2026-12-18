@@ -1,0 +1,57 @@
+# Example manifest. Use a NEW dedicated empty trial PVC. Replace trial-content with its approved claimName.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storage-trial
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: storage-trial
+  template:
+    metadata:
+      labels:
+        app: storage-trial
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+          command:
+            - /bin/sh
+            - -c
+            - |
+              if [ ! -e /usr/share/nginx/html/index.html ]; then
+                printf '%s\n' 'KubeBerth storage trial v1' > /usr/share/nginx/html/index.html
+              fi
+              exec nginx -g 'daemon off;'
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          readinessProbe:
+            tcpSocket:
+              port: 80
+          volumeMounts:
+            - name: content
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: content
+          persistentVolumeClaim:
+            claimName: trial-content
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: storage-trial
+spec:
+  selector:
+    app: storage-trial
+  ports:
+    - port: 80
+      targetPort: 80
+  type: ClusterIP

@@ -1,63 +1,70 @@
-# Release Promotions & Helm Delivery
+# Release promotion and Helm delivery
 
-AI-assisted development thrives on rapid experimentation. KubeBerth isolates that velocity inside **Dev**, while enforcing deterministic, digest-locked **`Dev → Test → Prod` Release Promotions** and **white-box Helm v3 delivery** for production and customer environments.
+Save a version of the manifests in Dev, verify it in Test, then ask an approver to deploy it to Prod. This walkthrough uses version `v1.0.0` on the `crm` track.
 
----
+**Cut in Dev → Verify in Test → Approve in Prod → Check the rollout**
 
-## 1. Immutable Promotion Pipeline
+## Set up a release track
 
-```text
-[ Dev Sandbox ]  ──(1. Audit & Cut v1.0.0)──▶  [ Test Space ]  ──(2. QA Verified)──▶  [ Prod Space ]
-  AI Iteration                                  Digest-Locked                          🔴 IM Red-Tier Approval
-  Green Auto-Approve                            Test Vault Overlay                     + Auto Snapshot + Freeze
-                                                No Direct AI Writes                    + 10s Rollback
-```
+In **Release Promotion → New Release Track**, bind the Dev, Test and Prod spaces. Keep the default QA requirement and automatic production freeze for this walkthrough. The freeze restricts writes through the KubeBerth proxy.
 
-### Step 1: Pre-Delivery Readiness Audit
+You can apply different settings to the same release in each space. Create the target Secrets and check their keys before mapping names.
 
-Run `GET /openapi/v1/readiness` (or MCP tool `check_delivery_readiness`) before cutting a release to catch:
-- Mutable `:latest` container image tags;
-- Prohibited `hostPath` volumes;
-- Missing `livenessProbe` / `readinessProbe` definitions;
-- Stateful workloads missing persistent storage.
+| Example setting | Test | Prod |
+|---|---|---|
+| Replicas | 1 | 3 |
+| HTTPRoute hostname | `crm-test.example.com` | `crm.example.com` |
+| Secret name mapping | `crm-dev=crm-test` | `crm-dev=crm-prod` |
 
-### Step 2: Cut an Immutable Release
+In Prod you can also set container CPU and memory limits and a registry prefix. Changing the prefix rewrites image references. Make sure the target registry already contains the images.
 
-Click **Cut Release from Dev** (e.g. `v1.0.0`):
-- Captures sanitized Deployments, StatefulSets, Services, ConfigMaps, Gateway API routes, and migration hooks;
-- Pins every container image to its immutable **`sha256` digest** so Test and Prod run byte-for-byte identical binaries.
+## Check and cut a release
 
-### Step 3: Per-Environment Overlays
+1. Inspect `hazards` from `GET /openapi/v1/readiness` or the MCP tool `check_delivery_readiness`. Look for `hostPath` volumes, `latest` tags, missing probes, suspected middleware without persistent storage and manual changes to capture in migration scripts. Run this check separately before cutting a release.
+2. In Dev, select **Cut Release** and enter `v1.0.0`. The release captures Deployments, StatefulSets, Services, application ConfigMaps, referenced PVC definitions, migration hook Jobs and non-temporary HTTPRoutes. Request temporary preview routes and TCPRoutes separately in the target environment.
+3. Select **View Diff** to inspect the target manifests. KubeBerth tries to resolve image digests from Pod status. Unresolved references retain their original tags. If Test and Prod must use the same images, verify that every container and init container has an `@sha256:` reference. Fix missing digests in Dev and cut a new version.
 
-Maintain clean per-environment differences for `Test` and `Prod` without duplicating manifests:
-- Replica counts and CPU/memory resource limits;
-- Environment-specific Gateway API hostnames;
-- Isolated **Secret Vault** bindings and PVCs per environment;
-- Ordered execution of database migration `InitContainer` / `Pre-Upgrade Job` hooks.
+::: tip How PVCs are handled
+KubeBerth reuses an existing claim with the same name in the target space or tries to create it from the captured definition. Volume data stays in Dev. Check the target storage class, capacity and data initialization plan before promotion.
+:::
 
-### Step 4: Red-Tier Prod Approval, Freeze & 10s Rollback
+## Verify in Test and request production approval
 
-- **Dev → Test**: Review manifest diffs and promote in one click; mark **Verified** once QA signs off.
-- **Test → Prod**: Automatically triggers a **Red-tier approval** sent to Feishu/DingTalk/WeCom. Upon approval, KubeBerth snapshots the running Prod state, rolls out the release, and enables **Production Lock (`Freeze`)**.
-- **Instant Rollback**: Click **Rollback** on any prior snapshot to restore Production in seconds.
+1. Select **Promote to Test**. Migration Jobs marked `pre-install` or `pre-upgrade` run before other manifests. KubeBerth waits up to 90 seconds per Job. Prepare any required configuration, Secrets and volumes in advance.
+2. Check the Pods and services in Test. After acceptance testing, select **QA Verify**. A track with a Test space and the QA requirement enabled blocks production requests until verification.
+3. Review **Prod Diff** and select **Request Prod Deploy (Red)**. Production requests require manual approval in [Approvals](./tri-color-approvals.md). Configured notification channels can alert reviewers.
+4. After approval, KubeBerth attempts to save a pre-deployment snapshot, applies the production manifests and enables the freeze if configured. Check application readiness after the manifests are applied.
 
----
-
-## 2. White-Box Helm v3 Export & Air-Gapped Delivery (`kubeberth deliver`)
-
-KubeBerth never traps applications inside proprietary packaging:
-
-1. **White-Box Helm v3 Chart (`.tgz`)**: Export clean, standard `Chart.yaml`, `values.yaml`, and `templates/` compatible with `helm install`, Argo CD, or Flux.
-2. **Air-Gapped OCI Delivery Bundle (`.tar.gz`)**: Package the Helm Chart together with all pinned container images for offline private-cloud deployments.
-3. **Zero-Login Standalone Installer (`kubeberth deliver`)**: Launch a temporary local delivery wizard directly on a customer jump host:
+For a Deployment named `crm`, set `$PROD_KUBECONFIG` to a file with read access to the target space and `$PROD_NAMESPACE` to the production namespace.
 
 ```bash
-kubeberth deliver \
-  --addr 127.0.0.1:8090 \
-  --bundle ./crm-v1.0.0-offline.tar.gz \
-  --kubeconfig ~/.kube/config
+kubectl --kubeconfig "$PROD_KUBECONFIG" -n "$PROD_NAMESPACE" rollout status deployment/crm --timeout=2m
 ```
 
-Open `http://127.0.0.1:8090` to import offline images, configure target namespace values, and install via Helm in one guided flow.
+Look for `successfully rolled out`, then test a key operation through the application's public or internal endpoint.
 
-Next: [Official Plugin Catalog](./plugins.md)
+## What rollback restores
+
+The Prod column offers rollback for **deployed releases with a saved pre-deployment snapshot**. It reapplies the saved Deployments, StatefulSets, Services and ConfigMaps. Recovery time depends on scheduling, image pulls and application startup.
+
+::: warning Prepare a separate data recovery plan
+A snapshot excludes PVC data, database migrations, Secrets and gateway routes. Rollback leaves newly created resources in place. Deployment can continue if snapshot creation fails. Test database backups and migration reversal before promotion. If deployment fails, inspect the resources already applied and the migration results.
+:::
+
+## Export a Helm chart or offline bundle
+
+Select **Export Helm .tgz** on the release card. For example, inspect `crm-1.0.0.tgz` and render the manifests locally with Helm 3.
+
+```bash
+helm show chart ./crm-1.0.0.tgz
+helm template crm ./crm-1.0.0.tgz --namespace crm-test
+```
+
+The first command shows the chart name and version. The second prints the rendered manifests. The chart contains image references. Supply the images separately.
+
+For an air-gapped installation, use the console API `POST /api/v1/charts/{id}/offline-bundle` in an environment with registry access to package a chart from the catalog. Check the image list and target architecture, then load the bundle with [`kubeberth deliver`](../reference/cli.md#kubeberth-deliver).
+
+Continue to [plugin installation and offline import](./plugins.md).
+
+
+Continue reading: [platform changelog](./changelog.md) · [compatibility and upgrades](./compatibility.md) · [browser walkthrough](../experience.md)

@@ -1,54 +1,74 @@
-# 三色分级审批与原生 Gateway API
+# 三色审批与 Gateway API
 
-在多团队共享集群中，审批流最怕陷入两个极端：要么“全人工审批”拖垮研发迭代效率，要么“全自动放行”导致公网入口与生产环境失控。
+同一个开发空间里，申请 5Gi 存储和申请 20Gi 存储，结果可能不同。假设集群自动审批上限是 10Gi，空间剩余容量充足，前者可以自动创建 PVC，后者需要审批人确认。
 
-KubeBerth 内置**三色分级审批引擎（Tri-Color Approvals）**，并严格基于 **Kubernetes 原生 Gateway API** 落地所有 HTTP 与 TCP 外部流量治理。
+**提交申请 → 匹配集群策略 → 自动创建或等待审批 → 验证资源**
 
----
+## 哪些申请需要人工审批
 
-## 1. 三色分级审批决策矩阵
+通过 `POST /openapi/v1/requests` 申请资源时，请使用具有写权限的接入包，并确认空间未冻结。默认策略要求非 Dev **集群**的资源申请走人工审批，管理员可调整这项策略。下表以 Dev 集群为例。
 
-每当 AI 通过 `POST /openapi/v1/requests` 提交存储（`storage`）、路由（`route`）或配额（`quota`）申请时，审批引擎按以下规则实时判定风险等级：
+| 风险等级 | 典型申请 | 处理方式 |
+|---|---|---|
+| 绿灯 `green` | 存储不超过单次自动审批上限且空间配额充足，或开启 HTTP 自动审批后，服务健康且使用普通子域名 | 尝试直接创建资源 |
+| 黄灯 `yellow` | 普通子域名的 HTTP 预览申请指定了正数 `leaseHours`，或开启 HTTP 自动审批后服务未就绪且配置了默认租期 | 尝试创建临时路由，到期后后台定期清理 |
+| 红灯 `red` | 大额存储、配额调整、TCP 路由、带点的自定义域名、允许申请的应急 NodePort | 进入审批中心，等待人工决定 |
 
-| 风险等级 | 典型触发条件 | 执行动作 | 响应延迟 |
-|---|---|---|---|
-| 🟢 **绿灯（自动放行）** | `Dev` 开发空间内，存储容量 ≤ 管理员设定的自动审批上限（如 `10Gi`）且未超出空间总配额；或 `Dev` 空间内健康 Service 的标准 HTTP 路由申请。 | 引擎即时批准并自动在集群创建 `PVC` 或 `HTTPRoute`，直接返回 `claimName` / `accessUrl`。 | **< 100ms（0 人工等待）** |
-| 🟡 **黄灯（限时租约）** | 开发与演示阶段的临时外部访问路由（HTTP 预览或限时暴露）。 | 自动放行并签发带 TTL 租约（默认 24 小时）的资源；到期后由后台 `LeaseSweeper` 自动回收路由与端口，防止公网入口永久残留。 | **自动放行 + 到期自回收** |
-| 🔴 **红灯（人工审批）** | 1. 任何非 `Dev` 环境（`Test` / `Staging` / `Prod`）的变更；<br>2. TCP 端口暴露（`TCPRoute`）；<br>3. 超出绿灯上限的大容量存储或空间扩容（`quota`）申请。 | 申请单进入待审批队列，并即时向飞书、钉钉或企业微信发送带 HMAC 加签的审批通知卡片；同时向 AI 返回申请单号与团队审批人联系方式。 | **人工确认后自动下发** |
+自动创建失败时，申请会转为红灯。即使审批人同意，集群仍需具备足够配额、可用存储或网关资源。[生产发布](./releases.md)通过发布通道单独发起，始终需要人工审批。
 
-::: tip 空间配额与健康前置检查
-即使命中绿灯规则，路由自动放行仍会实时校验目标 `Service` 是否已有就绪的 `Endpoints`（防止对空服务或崩溃服务盲目暴露路由）；存储申请会实时校验空间剩余容量配额。
-:::
+## 示例一 · 跟踪一笔存储申请 {#storage-example}
 
----
+假设上限为 10Gi，AI 通过 MCP 工具 `request_storage` 申请 20Gi。对应的 OpenAPI 请求体如下。
 
-## 2. 100% 原生 Kubernetes Gateway API
-
-Kubernetes 社区已明确将传统 `Ingress` 冻结并演进至 **Gateway API**。KubeBerth 从底层架构上完全拥抱原生 Gateway API 标准，不回退至历史 Ingress 兼容层：
-
-```text
-GatewayClass (例如 eg / Envoy Gateway)
-   └── Gateway (由集群管理员统一托管，挂载 80/443 与受控 TCP 端口池)
-         ├── HTTPRoute (gateway.networking.k8s.io/v1)        → 域名级 HTTP/HTTPS 流量分发
-         └── TCPRoute  (gateway.networking.k8s.io/v1alpha2)  → 受控端口段 TCP 流量转发
+```json
+{
+  "type": "storage",
+  "volumeName": "pg-data",
+  "size": "20Gi",
+  "reason": "PostgreSQL development database"
+}
 ```
 
-### 核心自动化能力
+首次提交成功后，响应中会包含以下字段。`riskTier` 说明审批方式，`status` 才表示当前结果。
 
-1. **自动维护 TCP Listener**：管理员审批通过一条 `TCPRoute` 请求后，KubeBerth 自动从受控端口池分配端口、同步更新 `Gateway` 的 `listeners` 声明并创建对应 `TCPRoute` 资源；租约到期或路由回收时同步清理监听端口。
-2. **零 DNS 测试域名支持**：测试集群若暂未配置企业泛域名，可在集群策略将基础域名（`Base Domain`）设为 `<服务器公网IP>.nip.io`，批准后的 HTTP 路由将自动生成可立即访问的二级域名（如 `crm-dev.<公网IP>.nip.io`）。
-3. **实时路由状态回显**：工作台四层拓扑直接解析底层 `HTTPRoute` / `TCPRoute` 的 `status.parents[].conditions`，直观反馈路由是否已被 Envoy Gateway 真实 `Accepted` 与 `ResolvedRefs`。
+```json
+{
+  "riskTier": "red",
+  "status": "pending",
+  "nextAction": "wait_for_approval",
+  "request": { "id": "req-0123456789" }
+}
+```
 
----
+下图是本地控制台的审批中心，使用与上文相同的示例数据。审批前核对空间、卷名和容量。
 
-## 3. 企业 IM 审批通知集成
+![审批中心待人工审批列表中的 pg-data 存储申请，容量为 20Gi，可选择通过并下发或驳回](./review-zh.webp)
 
-在控制台 **审批中心 → 通知渠道**（或安装 `im-notifier` 插件）配置群机器人 Webhook 后，以下事件将实时推送结构化卡片：
+1. 按返回的 `approver` 信息联系审批人。审批人可在 **审批中心 → 待人工审批** 查看用途并批准或驳回。
+2. 使用实际的 `request.id` 调用 `get_request_status`，或者查询 `GET /openapi/v1/requests/{id}`。等待期间无需重复提交。
+3. 状态变为 `approved` 后，在工作负载中引用 `request.claimName`，再检查 PVC 绑定和 Pod 就绪情况。若为 `rejected`，查看 `request.rejectReason`。
 
-- 🔴 红灯资源申请待审批（附申请人、空间、申请理由、目标服务状态与审批直链）；
-- 🚀 `Test → Prod` 生产发布审批请求；
-- ⚠️ 审批通过 / 驳回结果回执。
+绿灯申请的完整命令和挂载步骤见[护栏代理示例](./guardrail-proxy.md)。
 
-支持 **飞书（Feishu/Lark）**、**钉钉（DingTalk）** 与 **企业微信（WeCom）**，内置 HMAC-SHA256 加签校验与一键测试发送。
+## 示例二 · 开放两小时的 HTTP 预览
 
-下一步：[接入 Cursor / Claude Code / MCP 实战](./ai-workflow.md)
+先启用网关插件，确保 `crm` Service 在端口 `80` 提供可公开预览的内容，并将测试域名指向网关。在本地设置 `KB_API`（平台地址加 `/openapi/v1`）和 `KB_TOKEN`（接入包授权）。
+
+**运行以下命令会提交外部访问申请，获批后服务可能从公网访问。**
+
+```bash
+curl -sS "$KB_API/requests" \
+  -H "Authorization: Bearer $KB_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"type":"route","protocol":"http","serviceName":"crm","servicePort":80,"subdomain":"crm-preview","leaseHours":2,"reason":"QA preview"}'
+```
+
+命中黄灯并创建成功后，检查 `request.accessUrl` 与 `request.expiresAt`。默认租期为 24 小时，显式申请的时长可能受策略限制。平台每 5 分钟扫描一次过期租约，请在到期后确认外部入口已关闭。
+
+## 检查网关与通知
+
+- **HTTP** 使用 `HTTPRoute`（`v1`）按域名转发。检查 DNS、网关端口和路由的 `Accepted`、`ResolvedRefs` 状态，再实际访问返回的地址。创建路由成功时，后端服务仍可能尚未就绪。
+- **TCP** 使用 `TCPRoute`（`v1alpha2`）。审批通过时，平台默认从端口池分配端口并同步网关监听配置。上面的 HTTP 预览租期规则只适用于 HTTP。
+- **通知** 可在 **审批中心 → 通知渠道** 配置飞书、钉钉或企业微信群机器人，测试发送后再依赖群通知。申请状态可随时在审批中心查询。
+
+继续阅读 [Cursor、Claude Code 与 MCP 实战](./ai-workflow.md)。

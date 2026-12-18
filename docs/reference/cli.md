@@ -1,127 +1,171 @@
 # CLI 命令行参考
 
-KubeBerth 以单个静态二进制 `kubeberth` 提供控制平面启动、空白主机初始化、成员自助登录、健康诊断与离线交付全部能力。
+管理员用 `serve` 启动平台，用 `doctor` 检查环境。团队成员可通过 `login` 领取开发空间。第一次安装请先看[快速开始](../guide/quickstart.md)。
 
----
+## `kubeberth version`
+
+查看本地二进制版本，使用 `--help` 确认当前版本支持的命令和参数。
+
+```bash
+kubeberth version
+kubeberth --help
+kubeberth serve --help
+```
 
 ## `kubeberth serve`
 
-启动 KubeBerth 控制平面 Web 控制台、K8s 护栏代理、OpenAPI v1 与 MCP 服务。
+启动控制台、Kubernetes 护栏代理、OpenAPI 和 MCP 服务。以下示例仅在本机监听，使用当前目录下的 SQLite 数据库。
 
 ```bash
-kubeberth serve [flags]
+kubeberth serve --addr 127.0.0.1:8080 --public-url http://127.0.0.1:8080
 ```
 
-| 参数 | 默认值 | 说明 |
-|---|---|---|
-| `--addr` | `:8080` | HTTP / HTTPS 监听地址 |
-| `--public-url` | `""` | 平台对外访问地址（自动写入签发的 `kubeconfig.yaml`、`SKILL.md` 与 IM 审批卡片） |
-| `--kubeconfig` | 自动探测 | 宿主集群 `kubeconfig` 路径（未指定时依次探测 in-cluster、`KUBECONFIG` 与 `~/.kube/config`） |
-| `--db-driver` | `sqlite` | 元数据库驱动：`sqlite`（默认内置纯 Go）/ `postgres` / `mysql` |
-| `--db-dsn` | `./data/kubeberth.db` | SQLite 文件路径或 PostgreSQL / MySQL 连接串 |
-| `--encryption-key` | 自动管理 | AES-256-GCM 落盘加密主密钥（默认读取 `KUBEBERTH_ENCRYPTION_KEY` 或数据目录 `.kubeberth.key`） |
-| `--tls-cert` | `""` | 原生 HTTPS 证书 PEM 路径 |
-| `--tls-key` | `""` | 原生 HTTPS 私钥 PEM 路径 |
-| `--tls-self-signed` | `false` | 自动生成自签名 ECDSA 证书并启用 HTTPS |
-| `--admin-user` | `admin` | 初始管理员用户名（仅配合 `--admin-password` 使用） |
-| `--admin-password` | `""` | 初始管理员密码（留空则在首次打开 Web UI 时引导注册） |
-| `--memory` | `false` | 使用纯内存临时存储（仅用于本地快速测试） |
+另开终端检查服务。返回 `"status":"ok"` 和 `"mode":"control"` 后，打开 `http://127.0.0.1:8080`。全新实例可在网页创建首位管理员。
 
----
+```bash
+curl -fsS http://127.0.0.1:8080/api/v1/health
+```
+
+| 参数 | 默认值 | 作用 |
+|---|---|---|
+| `--addr` | `:8080` | 监听地址。仅本地使用时请像示例一样指定回环地址 |
+| `--public-url` | 空 | 写入接入包和通知的外部地址。团队使用时填写成员能访问的 HTTPS 地址 |
+| `--kubeconfig` | 自动探测 | 读取宿主集群配置并尝试注册该集群 |
+| `--db-driver` | `sqlite` | 支持 `sqlite`、`postgres`、`mysql` |
+| `--db-dsn` | `./data/kubeberth.db` | SQLite 文件路径或外部数据库连接串 |
+| `--encryption-key` | 自动管理 | 数据库敏感字段的加密主密钥。未指定时先读取 `KUBEBERTH_ENCRYPTION_KEY`，再使用本地 `.kubeberth.key` |
+| `--tls-cert`、`--tls-key` | 空 | 成对提供 PEM 证书和私钥路径以启用 HTTPS |
+| `--tls-self-signed` | `false` | 自动生成自签名证书，适合本地验证 |
+| `--memory` | `false` | 临时内存存储，退出后丢失平台数据 |
+| `--admin-user`、`--admin-password` | `admin`、空 | 仅设置初始密码时使用。建议在首次打开控制台时创建管理员 |
+
+`serve`、`doctor` 和 `deliver` 未指定 `--kubeconfig` 时，依次尝试集群内配置、`KUBECONFIG` 指定的单个文件、`~/.kube/config`。启动前请确认目标集群，`--memory` 只影响平台存储。
 
 ## `kubeberth init-cluster`
 
-在空白 Linux 主机一键初始化 `k3s`（禁用内置 Traefik）、官方 Gateway API v1.2.1 Experimental CRD、Envoy Gateway 控制器与 `systemd` 守护单元。
+在 Linux 主机预览初始化计划。默认安装 k3s（禁用 Traefik）、Gateway API v1.2.1 实验版 CRD 和 Envoy Gateway。若已检测到 k3s 或 RKE2 配置文件，会跳过 k3s 安装，仍会计划网关相关变更。
 
 ```bash
-sudo kubeberth init-cluster [flags]
+kubeberth init-cluster --dry-run
 ```
 
-| 参数 | 默认值 | 说明 |
-|---|---|---|
-| `--china-mirror` | `false` | 配置中国大陆 containerd 镜像加速与 Rancher 国内 k3s 源 |
-| `--with-envoy-gateway` | `true` | 安装 Envoy Gateway 控制器并注册 `GatewayClass: eg` |
-| `--install-systemd` | `false` | 创建并启用 `/etc/systemd/system/kubeberth.service` |
-| `--public-host` | `""` | 宿主机公网 IP 或域名（用于生成 `--public-url` 与 `.nip.io` 提示） |
-| `--addr` | `:8080` | 写入 systemd 单元的监听地址 |
-| `--dry-run` | `false` | 仅打印完整 6 步初始化计划，不执行任何变更 |
+看到 `no commands executed` 表示只输出计划。确认目标主机与计划后，再以管理员权限去掉 `--dry-run` 执行。
 
----
+| 参数 | 默认值 | 作用 |
+|---|---|---|
+| `--dry-run` | `false` | 预览计划 |
+| `--china-mirror` | `false` | 使用国内安装源并写入 containerd 镜像加速配置 |
+| `--with-envoy-gateway` | `true` | 安装 Envoy Gateway 并注册 `GatewayClass` 对象 `eg` |
+| `--install-systemd` | `false` | 写入并启动 `kubeberth.service`，要求二进制位于 `/usr/local/bin/kubeberth` |
+| `--public-host` | 空 | 主机 IP 或域名，用于生成服务对外地址 |
+| `--addr` | `:8080` | 写入 systemd 服务的监听地址 |
+
+### 引导下载源（v1.1.0-rc.1，候选版）
+
+| 参数 | 默认值 | 作用 |
+| --- | --- | --- |
+| `--github-release-proxy` | 空 | 完整 GitHub Release URL 的显式 HTTP(S) 前缀，不自动切换第三方 |
+| `--gateway-api-source` | 空 | 可信 Gateway API 清单 HTTP(S) 地址或目标主机绝对文件路径，优先于代理 |
+| `--envoy-gateway-source` | 空 | 可信 Envoy 清单 HTTP(S) 地址或目标主机绝对文件路径，优先于代理 |
+
+这些参数拒绝 URL 内嵌凭据、查询和片段。`--china-mirror` 配置 k3s/仓库源，不代理这些 GitHub 清单。候选版 `--addr` 默认为 `127.0.0.1:8080`，上表旧值 `:8080` 描述 v1.0.2。初始化前先看[已有 Gateway 风险和下载源说明](../guide/quickstart.md)。本地清单不包含容器镜像，也不证明控制器/CNI 兼容。
 
 ## `kubeberth login`
 
-面向百人团队的零手工 CLI 自助入职命令：凭团队邀请码加入团队、按模板创建受控开发沙箱，并在本地自动生成 `kubeconfig.yaml`、`SKILL.md` 与 `mcp.json`。
+让管理员先配置团队邀请码和空间模板。将平台根地址、邀请码、用户名分别放入本地环境变量。命令会加入团队、申请开发空间，并写入接入文件。
 
 ```bash
-kubeberth login --server <URL> --invite <CODE> --username <USER> [flags]
+kubeberth login --server "$KB_SERVER" --invite "$KB_INVITE" --username "$KB_USERNAME"
 ```
 
-| 参数 | 默认值 | 说明 |
-|---|---|---|
-| `--server` | 必填 | KubeBerth 控制台地址 |
-| `--invite` | 必填 | 管理员下发的团队邀请码（如 `kb-inv-...`） |
-| `--username` | 必填 | 成员用户名 |
-| `--display-name` | `""` | 可选显示名称 |
-| `--password` | `""` | 可选门户登录密码（至少 6 位） |
-| `--template` | 自动选首项 | 指定空间模板 ID |
-| `--space` | `<username>-dev` | 新建开发沙箱名称 |
-| `--output-dir` | `./.kubeberth` | 导出 `kubeconfig.yaml`、`SKILL.md` 与 `mcp.json` 的本地目录 |
+看到 `Dev Sandbox Ready` 后，用以下命令检查空间访问权限。新空间返回空列表也正常。若看到 `No Space Templates configured yet`，请先联系管理员配置模板。
 
----
+```bash
+kubectl --kubeconfig ./.kubeberth/kubeconfig.yaml get pods
+```
+
+| 参数 | 默认值 | 作用 |
+|---|---|---|
+| `--server`、`--invite`、`--username` | 必填 | 平台根地址、团队邀请码与用户名 |
+| `--display-name` | 空 | 可选显示名 |
+| `--password` | 空 | 可选的门户登录密码，设置时至少 6 个字符 |
+| `--template` | 首个可用模板 | 空间模板 ID |
+| `--space` | `<username>-dev` | 开发空间名称 |
+| `--output-dir` | `./.kubeberth` | 写入 `kubeconfig.yaml`、`SKILL.md` 和 `mcp.json`，已有同名文件会被覆盖 |
+
+::: warning 保护接入包
+将 `.kubeberth/` 加到 `.gitignore`，避免上传或粘贴接入包内容。命令行参数可能出现在进程列表中，共享环境可改用自助门户。
+:::
 
 ## `kubeberth doctor`
 
-执行前置环境诊断，一次性检查数据库、Kubernetes API 连通性、默认 `StorageClass`、`metrics-server` 与 Gateway API `HTTPRoute`/`TCPRoute` CRD 及控制器状态。
+使用与 `serve` 相同的数据库和集群配置。以下是 k3s 与 systemd 安装示例。
 
 ```bash
-kubeberth doctor --kubeconfig /etc/rancher/k3s/k3s.yaml --db-dsn /var/lib/kubeberth/kubeberth.db
+kubeberth doctor --kubeconfig /etc/rancher/k3s/k3s.yaml \
+  --db-driver sqlite --db-dsn /var/lib/kubeberth/kubeberth.db
 ```
 
----
+检查输出中的 `[FAIL]` 和 `[WARN]`。诊断涵盖数据库、Kubernetes API、默认存储类、metrics-server、Gateway API 资源和控制器探测。部分失败仍返回零退出码。分享诊断信息前请移除连接串和内部地址。
 
 ## `kubeberth deliver`
 
-启动**零登录离线交付模式**，用于向私有化客户集群一键导入离线 OCI 镜像并部署标准 Helm Chart。
+使用目标集群配置加载 [Helm Chart 或离线包](../guide/releases.md)。这是免登录的临时服务，请保持本机监听，用完按 `Ctrl+C` 停止。
 
 ```bash
-kubeberth deliver --addr 127.0.0.1:8090 --bundle ./app-v1.0.0.tar.gz --kubeconfig ~/.kube/config
+kubeberth deliver --addr 127.0.0.1:8090 \
+  --bundle ./crm-1.0.0-offline.tar.gz --kubeconfig "$TARGET_KUBECONFIG"
 ```
 
-| 参数 | 默认值 | 说明 |
-|---|---|---|
-| `--addr` | `127.0.0.1:8090` | 临时本地 Web 交付台监听地址 |
-| `--bundle` | `""` | KubeBerth 离线交付包（`.tar.gz`）或标准 Helm Chart（`.tgz`）路径 |
-| `--kubeconfig` | 自动探测 | 目标 Kubernetes 集群 `kubeconfig` 路径 |
+在另一终端运行以下命令。`"mode":"delivery"` 表示交付服务已启动。加载文件后，仍需单独导入所需镜像、部署 Chart 并验证工作负载。
 
----
+```bash
+curl -fsS http://127.0.0.1:8090/api/v1/health
+```
+
+| 参数 | 默认值 | 作用 |
+|---|---|---|
+| `--addr` | `127.0.0.1:8090` | 临时服务监听地址 |
+| `--bundle` | 空 | KubeBerth 离线包（`.tar.gz`）或 Helm Chart（`.tgz`）路径 |
+| `--kubeconfig` | 自动探测 | 目标集群配置文件路径 |
 
 ## `kubeberth backup`
 
-为内置 SQLite 数据库与 AES-256-GCM 加密主密钥（`.kubeberth.key`）生成一致性在线备份归档（权限强制设为 `0600`，基于 `VACUUM INTO` 安全快照，不锁停线上服务）。
+使用 `VACUUM INTO` 为 SQLite 元数据库生成一致性快照。请确认 `--db-dsn` 指向运行实例的数据库，输出路径使用新文件名。
 
 ```bash
-kubeberth backup \
-  --db-dsn /var/lib/kubeberth/kubeberth.db \
-  -o /backup/kubeberth-20261217.tar.gz
+kubeberth backup --db-dsn /var/lib/kubeberth/kubeberth.db
 ```
 
-| 参数 | 默认值 | 说明 |
-|---|---|---|
-| `--db-dsn` | `./data/kubeberth.db` | SQLite 数据库文件路径 |
-| `-o`, `--out` | `kubeberth-backup-<timestamp>.tar.gz` | 输出的 `.tar.gz` 备份文件路径（包含 `kubeberth.db`、`.kubeberth.key` 与 `manifest.json`） |
+默认从 `./data/kubeberth.db` 读取数据，写入 `kubeberth-backup-<timestamp>.tar.gz`。可用 `-o` 或 `--out` 指定输出路径。成功后会打印 `Backup created` 和归档内容。
 
-::: warning 妥善保管备份文件
-归档内包含用于解密集群 `kubeconfig` 与密钥保险箱的 `.kubeberth.key` 主密钥，请存放在受控备份存储中；若启动时使用了外部 `--encryption-key`，需单独备份该主密钥。
+::: warning 单独保护备份
+归档含 `kubeberth.db` 与 `manifest.json`，数据库旁存在 `.kubeberth.key` 时也会打包该文件。使用外部主密钥时需单独备份。平台元数据备份不含应用数据库和 PVC 数据。
 :::
 
----
+## `kubeberth reset-password`
 
-## `kubeberth reset-password` & `kubeberth version`
+该命令直接更新数据库中的账户并启用登录。先核对数据库路径、目标用户名与备份。已发布 v1.0.2 只支持 `--password` 参数，至少 6 个字符；参数可能进入进程列表，不要把实际密码写入命令、历史或脚本文件。
 
-```bash
-# 重置管理员控制台密码
-kubeberth reset-password --db-dsn /var/lib/kubeberth/kubeberth.db --username admin --password '<新密码>'
+**v1.1.0-rc.1 候选版：** 新增 `--password-stdin`，从标准输入读取到 EOF，接收纯文本并允许末尾 LF/CRLF，不是 JSON。与 `--password` 同用或空白输入会被拒绝。重置成功后撤销该目标用户先前的控制台会话，不影响其他用户。
 
-# 查看当前二进制版本
-kubeberth version
+推荐由可信提示程序或凭据管理器通过进程管道输入。以下示例使用内存传值，不通过 shell；先将 `ISOLATED_DB` 设为隔离恢复数据库路径、`ADMIN_USERNAME` 设为目标账户。密码不会作为命令行参数、文件或输出保存。
+
+```python
+import getpass
+import os
+import subprocess
+
+password = getpass.getpass("New password: ")
+subprocess.run([
+    "kubeberth", "reset-password",
+    "--db-driver", "sqlite",
+    "--db-dsn", os.environ["ISOLATED_DB"],
+    "--username", os.environ["ADMIN_USERNAME"],
+    "--password-stdin",
+], input=(password + "\n").encode(), check=True)
 ```
+
+正式旧版恢复必须先在隔离备份验证数据库兼容性。开发 CLI 仅用于已验证的操作，不替换正式服务，也不应以启动开发服务的方式尝试升级原数据库。实测中的临时开发构建与正式 v1.0.2 服务分开，详见[实测教程](../guide/field-test.md)。
+
+[接入资料与v1.1.0-rc.1 技能说明](../guide/ai-workflow.md#skill-safety)

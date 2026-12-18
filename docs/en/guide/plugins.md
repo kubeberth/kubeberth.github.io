@@ -1,50 +1,60 @@
-# Plugin Catalog & Air-Gapped Install
+# Choose, install and verify plugins
 
-KubeBerth uses a **lightweight core + 3-tier declarative plugin architecture**, decoupling infrastructure controllers, Space-level developer tools, and global extensions without bloating the control plane.
+Start with the services already in your cluster. If `init-cluster` installed Envoy Gateway, [configure the default Gateway](./admin-handbook.md) directly. If you already have an image registry, connect it in **Clusters**.
 
----
+## Choose a plugin
 
-## 1. Three-Tier Plugin Display Model
+The links below download the v0.1.0 packages hosted on this site. Check the [catalog index](/plugins/index.json) for versions, image dependencies and SHA-256 checksums.
 
-| Tier | UI Placement | Examples |
-|---|---|---|
-| **Tier 1 · Infrastructure** | Configured once in Plugin Center; runs silently in the background without cluttering main navigation | Gateway controllers, private OCI registries, IM approval channels |
-| **Tier 2 · Space Capability** | Injects a dedicated tab inside the Project Space workbench when enabled | In-cluster Kaniko source builder, white-box Helm export |
-| **Tier 3 · Global Extension** | Mounted under the left sidebar's **Extensions** group (auto-collapses past 4 items) | Global artifact catalog, enterprise extensions |
+| Goal | Download | Verify the installation |
+| --- | --- | --- |
+| Expose HTTP or TCP routes | <a href="/plugins/envoy-gateway-0.1.0.tgz" download>envoy-gateway</a> | Check for a `GatewayClass` (default `eg`) in Plugins, bootstrap the default Gateway and request a test route. Verify that it works. |
+| Run a Zot registry in the cluster | <a href="/plugins/local-registry-0.1.0.tgz" download>local-registry</a> | Check the volume and Deployment below and bind the registered registry to a space. |
+| Build images from Git | <a href="/plugins/kaniko-builder-0.1.0.tgz" download>kaniko-builder</a> | Run a test build in **Spaces → Source Builds**. Confirm the image reached the selected registry. |
+| Send approval notifications to Feishu, DingTalk or WeCom | <a href="/plugins/im-notifier-0.1.0.tgz" download>im-notifier</a> | Select **Approvals → Notification Channels → Send Test** and check the destination chat. |
+| Export a Helm v3 Chart | <a href="/plugins/helm-delivery-0.1.0.tgz" download>helm-delivery</a> | Open Helm delivery in the sidebar, select a space with workloads, export a Chart and inspect its templates and image references. |
 
----
+## Install from the online catalog
 
-## 2. Official Starter Plugins (Apache 2.0)
+1. As an administrator, open **Plugins → Official Plugin Marketplace**. If the list is empty, check that the control plane can reach `https://kubeberth.github.io/plugins/index.json`. Use **Catalog Source** to specify an internal index.
+2. Click **Install** or **Configure** for an existing plugin. Check the target cluster, parameters and image sources, then click **Install Now**. China image acceleration rewrites matching manifest image references using package mappings.
+3. After **Installed** appears, verify the actual capability using the table above. Pods may still be waiting for volumes or images after Kubernetes accepts a manifest.
 
-All official starter plugins live in **[kubeberth/plugins](https://github.com/kubeberth/plugins)**, with static catalog indexing published alongside these docs and container images dual-mirrored to **GHCR (`ghcr.io/kubeberth/*`)** (global) and **Aliyun ACR** (mainland China acceleration):
+### Example — verify Zot
 
-| Plugin ID | Tier | Offline Package | Capabilities |
-|---|---|---|---|
-| `envoy-gateway` | Tier 1 | `envoy-gateway-0.1.0.tgz` | Kubernetes Gateway API v1.2.1 Experimental CRDs + Envoy Gateway controller + `GatewayClass: eg` |
-| `local-registry` | Tier 1 | `local-registry-0.1.0.tgz` | Lightweight in-cluster CNCF Zot OCI registry backed by PVC with automatic platform registration |
-| `im-notifier` | Tier 1 | `im-notifier-0.1.0.tgz` | Feishu, DingTalk, and WeCom webhook cards with HMAC-SHA256 signing |
-| `kaniko-builder` | Tier 2 | `kaniko-builder-0.1.0.tgz` | Zero-local-Docker in-cluster Kaniko container builds from Git |
-| `helm-delivery` | Tier 2/3 | `helm-delivery-0.1.0.tgz` | White-box Helm v3 Chart capture, diff, and air-gapped OCI delivery bundles |
+The official package uses an AMD64 image and requests a `20Gi` persistent volume by default. Check node architecture and storage provisioning first. Keep the default port `5000`. Run these read-only checks with an administrator context for the target cluster.
 
----
+```bash
+kubectl -n kubeberth-system get pvc kubeberth-registry-data
+kubectl -n kubeberth-system rollout status deployment/kubeberth-registry --timeout=2m
+kubectl -n kubeberth-system get service kubeberth-registry
+```
 
-## 3. Online Catalog vs. Air-Gapped `.tgz` Upload
+Look for a `Bound` PVC, a successful Deployment rollout and a Service exposing `5000/TCP`. Bind the registry in **Spaces → Guardrails & Quota** and check `defaultRegistry` with `get_space_context`. Keep PVC deletion unchecked during uninstall to retain image data.
 
-### Option 1: Online 1-Click Install
+## Install on a private network
 
-1. Open **Plugin Center → Online Catalog** (defaults to `https://kubeberth.github.io/plugins/index.json`; also supports custom private catalog URLs and auth tokens).
-2. Select a plugin, fill in the generated form (enable **Use China Image Mirror** for clusters in mainland China), and click **Install**.
+1. Download the package and index on a connected machine. For Zot, run `shasum -a 256 local-registry-0.1.0.tgz` and compare the result with the plugin’s `sha256` field before transferring the archive.
+2. Review the dependencies below. The control plane must reach installation manifests and nodes must be able to pull workload images. Plugin archives do not include container images.
+3. Open **Plugins → Import .tgz**, choose the file and cluster, adjust storage and mirror settings if needed, then click **Upload & Install**. Verify the result using the table above.
 
-### Option 2: Air-Gapped Offline `.tgz` Upload
+::: warning Before disconnecting the network
+- **Envoy Gateway** still fetches the experimental Gateway API v1.2.1 CRDs and the Envoy Gateway v1.2.6 installation manifest from GitHub. For an isolated cluster, deploy these dependencies internally and register a `GatewayClass` first, or mirror the manifests internally, update the plugin declaration and rebuild the package.
+- **Zot and Kaniko** need reachable image sources. Builds also require access to Git, base images and the destination registry. Check that mirror settings preserve your internal image URLs.
+- **Approval notifications** require a webhook URL. The upload dialog currently lacks this field. Configure the channel through **Approvals → Notification Channels** and verify connectivity.
+:::
 
-For isolated private networks without GitHub access:
+## Develop and publish a plugin
 
-1. Obtain the plugin `.tgz` archive (e.g., `local-registry-0.1.0.tgz`) or build `dist/*.tgz` locally from the plugins repo via `python3 scripts/build-index.py`.
-2. Mirror required dependency images (`envoy-gateway:v1.2.6`, `envoy:distroless-v1.32.3`, `zot-linux-amd64:v2.1.2`, `kaniko-executor:v1.23.2`) into your internal registry.
-3. Open **Plugin Center → Offline Import (`.tgz`)** and upload the archive to validate `plugin.yaml` and install cleanly.
+Start with [kubeberth/plugins](https://github.com/kubeberth/plugins), the [schema](https://github.com/kubeberth/plugins/blob/main/SCHEMA.md) and the [Zot example](https://github.com/kubeberth/plugins/tree/main/plugins/local-registry). In `plugin.yaml`, `installMode` selects how to install the plugin. Use `k8s-manifest` to apply manifests, `webhook-config` to configure notifications and `builtin-capability` to enable a built-in feature. Use `displayTier` and `uiSlots` to place entries in Plugins, a space or the sidebar.
 
----
+From the plugin repository root, use Python 3 with PyYAML. Set `KB_PLUGIN_BASE_URL` to the URL of the directory that will host your packages and run the packaging script.
 
-## 4. Authoring Custom Plugins
+```bash
+python3 scripts/build-index.py --base-url "${KB_PLUGIN_BASE_URL:?Set KB_PLUGIN_BASE_URL first}"
+```
 
-Plugins are purely declarative (`plugin.yaml`, standard Kubernetes manifests, and optional webhooks) — no Go recompilation required. See [SCHEMA.md](https://github.com/kubeberth/plugins/blob/main/SCHEMA.md) for the full specification.
+The script updates the root `index.json` and generates `dist/index.json` and `dist/*.tgz`. Publish the generated files together, point Catalog Source at the new index and verify that the control plane can reach each `packageUrl`.
+
+
+Continue reading: [platform changelog](./changelog.md) · [compatibility and upgrades](./compatibility.md) · [browser walkthrough](../experience.md)

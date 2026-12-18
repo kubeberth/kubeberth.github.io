@@ -1,55 +1,41 @@
-# 透明护栏代理与 AI 自纠错协议
+# 护栏代理与 403 处理
 
-让 AI 编程助手直接操作 Kubernetes 集群时，最大的工程矛盾在于：**只给只读权限无法交付，给常规读写权限又挡不住高危资源操作。**
+**v1.1.0-rc.1 候选版** 的工作负载引用、ServiceAccount 与出口策略见[管控范围和验收清单](./control-scope.md)。代理检查不替代集群级准入控制，策略下发也不证明 CNI 已执行隔离。
 
-KubeBerth 通过一层零侵入的 **透明 K8s 护栏代理（Guardrail API Proxy）** 彻底解决这一矛盾：所有 AI 工具依然使用标准 `kubectl` 与原生 Kubernetes YAML，但每一个请求都必须经过 KubeBerth 代理的权限隔离、载荷审查、生产锁校验与自纠错引导。
+AI 可以用接入包里的 `kubeconfig.yaml` 部署应用。遇到受管资源时，代理会说明哪一步被拒绝，以及可以走哪条申请路径。
 
----
+**以申请存储为例**
 
-## 1. 请求链路与按 Token 独立 RBAC 隔离
+直接创建 PVC → 代理返回 403 → AI 提交存储申请 → 策略自动批准或管理员审批 → 工作负载引用获批的卷
 
-每个 AI 接入包中的 `kubeconfig.yaml` 都将集群入口指向 KubeBerth 代理路径：
+## 代理检查什么
 
-```text
-/k8s-proxy/{clusterID}/t/{token}/*
-```
+使用接入包时，`kubectl` 访问 KubeBerth 的 `/k8s-proxy/{clusterID}`，由代理转发到 Kubernetes API Server。独立签发的集群凭据不经过这条链路。
 
-当 `kubectl` 发出请求时，代理层执行五步纵深校验：
+1. **身份与范围**。检查授权是否有效、过期或撤销，核对集群和空间命名空间。写入、删除、容器执行、端口转发和 Secret 访问分别授权。
+2. **生产锁与资源规则**。冻结的空间拒绝创建、更新、补丁、删除和 `exec`。代理按资源类型和操作应用护栏，对 JSON、YAML 请求体检查相关字段。
+3. **集群授权**。代理通过 Kubernetes Impersonation 以每份授权对应的身份访问集群，使用命名空间内独立的 `Role` 和 `RoleBinding`。
 
-1. **Token 有效性校验**：验证 Token 哈希是否合法、未被吊销（离职秒级失效）且未过期。
-2. **命名空间硬隔离**：拒绝任何跨 Space Namespace 的访问（含集群级 `namespaces` 列表探测）。
-3. **生产只读锁（Production Lock）**：若目标空间已开启 `Frozen`，拦截全部 `create / update / patch / delete / exec` 写入请求。
-4. **载荷深度审查（Guardrail Inspection）**：解析 JSON / YAML / Protobuf 请求体，校验 4 项安全护栏。
-5. **Per-Token Kubernetes Impersonation**：为当前 Token 动态确保独立的命名空间 `Role` / `RoleBinding`，并以独立主体身份（`Impersonate-User`）转发至上游 Kubernetes API Server，确保同一空间内多个成员的权限互不覆盖。
+::: tip 保护接入包
+优先使用 HTTPS 并核对证书验证设置。HTTP 兼容模式会在代理 URL 中包含凭据，切勿分享完整地址、配置文件或未脱敏的访问日志。
+:::
 
----
+## 空间护栏
 
-## 2. 四项可独立开关的空间护栏
+以下四项默认开启。通过 `GET /openapi/v1/space` 的 `space.guardrails` 查看当前设置。
 
-管理员可在任意项目空间内按需开启或关闭以下四项护栏（默认全部启用）：
+| 开关 | 触发条件 | 推荐操作 |
+| --- | --- | --- |
+| `blockDirectPvc` | 直接创建或修改 PVC | 申请存储，使用返回的卷名 |
+| `blockDirectExposure` | 直接创建或修改 Ingress、Gateway、HTTPRoute、TCPRoute、TLSRoute，或将 Service 设为 NodePort、LoadBalancer | 使用 ClusterIP 服务，按需申请路由 |
+| `blockHostPath` | Pod 或常见工作负载挂载宿主机目录 | 使用受管存储 |
+| `blockStatefulDelete` | 删除 PVC 或 StatefulSet | 请管理员核实影响和备份 |
 
-| 护栏开关 | 拦截目标 | 解决的风险 |
-|---|---|---|
-| **禁止直建 PVC** (`BlockDirectPVC`) | `POST/PUT/PATCH persistentvolumeclaims` | 防止 AI 在无审批、无配额约束下无限创建存储卷打满磁盘或产生云盘账单。 |
-| **禁止直建外部暴露** (`BlockDirectExposure`) | `Ingress`、`Gateway`、`HTTPRoute`、`TCPRoute`、`TLSRoute`，以及 `type: NodePort / LoadBalancer` 的 `Service` | 防止 AI 绕过统一网关私开公网端口、抢占冲突域名或触发云厂商公网 LB 计费。 |
-| **禁止挂载 `hostPath`** (`BlockHostPath`) | `Pod`、`Deployment`、`StatefulSet`、`DaemonSet`、`Job`、`CronJob` 中包含 `hostPath` 卷定义 | 阻断容器逃逸与宿主机敏感目录（如 `/etc`、`/var/run/docker.sock`）挂载风险。 |
-| **禁止删除有状态资源** (`BlockStatefulDelete`) | `DELETE persistentvolumeclaims` 与 `DELETE statefulsets` | 防止 AI 在排查故障“重置环境”时误删数据库持久化卷导致不可逆数据丢失。 |
+代理还检查 Pod 和常见工作负载中的 `privileged`、`hostNetwork`、`hostPID`、`hostIPC` 等高风险设置。
 
----
+## 示例一 · 申请存储 {#storage-example}
 
-## 3. 核心特色：结构化 403 自纠错协议
-
-普通 Kubernetes RBAC 拒绝请求时，只返回冰冷的 `User cannot create resource "persistentvolumeclaims"`，AI 往往会陷入死循环或直接报错放弃。
-
-KubeBerth 代理在拦截请求时，会返回标准 Kubernetes `Status` 对象（`HTTP 403`），并在 `message` 中嵌入**可直接执行的 OpenAPI 端点与 JSON 请求模板**：
-
-### 场景 A：AI 尝试直接创建 PVC
-
-```bash
-$ kubectl apply -f postgres-pvc.yaml
-```
-
-KubeBerth 代理真实返回：
+假设开发空间允许写入，禁止直接创建 PVC。通过接入包提交 PVC 清单后，代理返回 HTTP 403。以下是 Kubernetes `Status` 响应示例，域名仅供示意。
 
 ```json
 {
@@ -57,55 +43,50 @@ KubeBerth 代理真实返回：
   "apiVersion": "v1",
   "status": "Failure",
   "code": 403,
-  "message": "KubeBerth guardrail: direct PersistentVolumeClaim creation is disabled in this Space. Request managed storage via POST https://kb.yourcompany.com/openapi/v1/requests with {\"type\":\"storage\",\"volumeName\":\"<name>\",\"size\":\"20Gi\",\"reason\":\"...\"} and mount the approved claimName."
+  "message": "KubeBerth guardrail: direct PersistentVolumeClaim creation is disabled in this Space. Request managed storage via POST https://kb.example.com/openapi/v1/requests with {\"type\":\"storage\",\"volumeName\":\"<name>\",\"size\":\"20Gi\",\"reason\":\"...\"} and mount the approved claimName."
 }
 ```
 
-Cursor / Claude Code 读取上述 `kubectl` 标准错误输出后，会**自动执行第二步**：
+先读 `message`。如果提示权限不足或空间冻结，应联系管理员。若提示改走存储申请，可让 AI 调用 `request_storage`，也可按实际需求使用以下命令。两者选一种即可。
+
+在本地设置 `KB_API`（平台地址加 `/openapi/v1`）和 `KB_TOKEN`（接入包授权）。**这条命令会提交申请，获批后会创建存储卷。**
 
 ```bash
-$ curl -X POST https://kb.yourcompany.com/openapi/v1/requests \
-  -H "Authorization: Bearer $KUBEBERTH_TOKEN" \
+curl -sS "$KB_API/requests" \
+  -H "Authorization: Bearer $KB_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{
-    "type": "storage",
-    "volumeName": "pg-data",
-    "size": "10Gi",
-    "reason": "PostgreSQL data persistence for crm-dev"
-  }'
+  -d '{"type":"storage","volumeName":"pg-data","size":"5Gi","reason":"PostgreSQL data for development"}'
 ```
 
-命中开发环境绿灯规则时，接口在数十毫秒内返回：
+如果容量符合自动审批规则、空间配额充足且卷创建成功，响应包含以下字段。
 
 ```json
 {
-  "id": "req-8f2a9c",
-  "status": "auto_approved",
-  "tier": "green",
-  "claimName": "kb-crm-dev-pg-data"
+  "status": "approved",
+  "riskTier": "green",
+  "nextAction": "ready_to_use",
+  "request": {
+    "id": "req-0123456789",
+    "autoApproved": true,
+    "claimName": "pg-data"
+  }
 }
 ```
 
-AI 随即把 `claimName: kb-crm-dev-pg-data` 写入 `StatefulSet` 完成挂载，全程无需人工介入，且该存储卷已自动登记在平台的空间配额与资源台账中。
+- **已批准**。将实际返回的 `request.claimName` 填入 Pod 规格的 `volumes[].persistentVolumeClaim.claimName`。提交工作负载后，用 `inspect_space_resources` 检查 PVC 绑定状态和 Pod 就绪情况。
+- **待审批**。如果 `status` 是 `pending`，用 `request.id` 调用 `get_request_status` 或查询 `GET /openapi/v1/requests/{id}`。等待批准，避免重复提交。
+- **已驳回**。查看 `request.rejectReason`，按原因调整需求。
 
-### 场景 B：AI 尝试直建 `NodePort` 或 `HTTPRoute`
+## 示例二 · 申请外部路由
 
-当 AI 试图创建 `type: NodePort` 的 Service 时，代理返回：
+如果 `NodePort` 或 `HTTPRoute` 被拦截，先保留 `ClusterIP` 服务。有转发权限时，可用 `kubectl port-forward` 做本地验证。对外提供 HTTP 服务时，确认集群已启用网关，再用 `request_route` 提交服务名、服务端口、子域名和用途。
 
-```text
-Error from server (Forbidden): KubeBerth guardrail: direct NodePort/LoadBalancer Service creation is disabled in this Space. Create a ClusterIP Service, use `kubectl port-forward` for local self-testing, and request managed external exposure via POST https://kb.yourcompany.com/openapi/v1/requests with {"type":"route","protocol":"http|tcp","serviceName":"<svc>","servicePort":80,"reason":"..."}.
-```
+获批后查看 `request.accessUrl`，实际访问并验证应用响应。具体参数见 [OpenAPI 与 MCP 参考](../reference/openapi-mcp.md)。
 
-AI 会自动把 Service 修正为 `ClusterIP`，再通过 `/openapi/v1/requests` 申请受控 Gateway API 路由。
+## 审计与资源归属
 
----
+在「项目空间 → 操作审计」中查看写入、删除、容器执行、端口转发及被拒绝的操作。记录包含成员、授权标识、资源、动作、响应状态和耗时，代理拦截时还包含原因。
 
-## 4. 全链路审计与资源归因（Attribution）
+成功创建或更新的具名资源可追溯到操作人。控制台支持导出 CSV，扩展可通过 `ProxyMiddleware` 和 `AuditSink` 接入自定义策略与审计系统。
 
-每一次经由护栏代理的写入、删除、`exec`、`port-forward` 以及被拦截的 `403` 请求，都会在侧信道异步落库：
-
-- **操作人归因**：记录是哪位成员的哪一张 Token 创建或修改了具体某一个 Deployment / Service（支持在控制台直接查看与导出 CSV 审计报表）。
-- **零性能损耗**：审计与归因记录在异步上下文执行，不阻塞 `kubectl` 正常响应与 `exec` / `logs` 流式连接。
-- **Webhook 扩展点**：支持通过插件注册 `ProxyMiddleware` 与 `AuditSink`，将企业自定义准入策略或 SIEM 审计流无缝挂载至代理层。
-
-下一步：[密钥盲引用与日志脱敏](./secret-vault.md)
+继续阅读 [密钥盲引用与日志脱敏](./secret-vault.md)。

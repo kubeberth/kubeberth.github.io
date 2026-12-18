@@ -1,6 +1,8 @@
 ---
 layout: page
-title: KubeBerth — AI 管控的 Kubernetes 轻量化部署平台
+sidebar: false
+aside: false
+title: 面向 AI 的 Kubernetes 应用交付与治理
 ---
 
 <HomeLanding locale="zh" />

@@ -1,57 +1,51 @@
-# Administrator & Team-Scale Onboarding Guide
+# Administrator guide
 
-This guide explains how platform engineers and SREs configure cluster policies, install core plugins, onboard 50–200+ team members via self-service templates, and manage day-2 governance.
+The **v1.1.0-rc.1 release candidate** workload reference, ServiceAccount and egress policies have a separate [scope and acceptance checklist](./control-scope.md). These proxy checks do not replace cluster-wide admission control or prove CNI enforcement.
 
----
+Help your first teammate claim a development space and verify its permissions. Complete the [quickstart](./quickstart.md) first, then configure storage, gateways and registries as needed.
 
-## 1. Configure Gateway & Tri-Color Approval Policy (`Clusters` / `Resources & Gateway`)
+## 1. Verify the cluster and platform URL
 
-1. Open **Clusters** and confirm your cluster status is `connected`.
-2. Click **Gateway & Tri-Color Approval Policy** on your target cluster and configure:
-   - **Gateway Base Domain Suffix**: Enter your corporate wildcard domain (e.g. `dev.yourcompany.com`). In internal or overseas test clusters without custom DNS, use `<PUBLIC_IP>.nip.io`.
-   - **Tri-Color Auto-Approval Rules**:
-     - 🟢 **Auto-approve Dev PVC limit**: Recommended `10Gi` (enforced within Space quota).
-     - 🟢 **Auto-approve Dev HTTP routes**: Enabled for Services with healthy `Endpoints`.
-     - 🟡 **Preview TTL Lease**: Recommended `24h` with automated background cleanup via `LeaseSweeper`.
-     - 🔴 **Mandatory Manual Approval for Non-Dev**: Keep enabled to protect Test and Prod.
-3. **Initialize Default Gateway**: Confirm the `envoy-gateway` controller is active in **Plugin Center**, then open **Resources & Gateway** to initialize and verify the cluster's default `Gateway` bound to `GatewayClass` (`eg`).
+Open **Clusters** and check that the target cluster is connected and marked `dev`. The automatically registered `host-cluster` defaults to `dev`. For a test or production cluster, use **Connect Cluster** and select its actual environment.
 
-::: warning Mainland China Cloud Port 80 Notice
-On mainland China public clouds (Alibaba Cloud, Tencent Cloud, Volcengine), un-filed domains such as `<PUBLIC_IP>.nip.io` are blocked on ports 80/443. Use an ICP-filed wildcard domain, or test via internal endpoints, non-80 ports, or `kubectl port-forward`.
-:::
+Have a teammate open the console URL from their own computer. If only the server can reach it, adjust the listener, HTTPS and `--public-url` before issuing access packs.
 
----
+## 2. Invite your first teammate
 
-## 2. Install Starter Plugins & IM Approval Channels (`Plugin Center` / `Approvals`)
+Open **Teams & Access** and complete these steps.
 
-- **In-Cluster Private Registry**: If you do not have an external Harbor/ACR registry, install the official `local-registry` plugin (online catalog or offline `local-registry-0.1.0.tgz` upload) to deploy CNCF Zot backed by PVC and register it automatically.
-  - **Bind to a Space**: Open each target Space's **Guardrails & Quota** tab to bind the registered private registry so AI agents discover it via `get_space_context`.
-- **IM Approval Webhooks**: In **Approvals → Notification Channels** (or via `im-notifier`), add your Feishu, DingTalk, or WeCom webhook URL and signing secret, then click **Send Test Message**.
+1. **Teams & Approvers → New Team**. Set quotas, an approver and contact information. Pending resource requests include those contact details.
+2. **Space Templates → New Space Template**. Select a development cluster, set CPU, memory and storage limits, choose a lifetime and limit the number of spaces per member. Keep the required guardrails. Choose `readonly` for inspection or `deploy` for application deployment. Optionally select a registry and sleep schedule.
+3. **Invites & SSO → Generate Team Invite**. Select the team, role (`dev`, `pm` or `qa`), maximum uses and validity period. Use **Copy Portal Link** and share it privately with the member.
+4. Ask the member to [claim a space and verify access](./ai-workflow.md) through `/#/portal` or `kubeberth login`.
 
----
+**Verify the result** · Open **Spaces** and compare the environment, namespace, permissions and guardrails with the member’s `get_space_context` output. If the member sees no templates, check that a template exists and is visible to their team.
 
-## 3. Onboard Teams at Scale (`Teams & Access`)
+## 3. Set resource approval rules
 
-Instead of manually issuing RBAC and kubeconfigs per developer:
+Open **Clusters → Gateway & Policy Settings**. The examples below keep manual approval enabled for non-development clusters.
 
-1. **Create a Team**: Configure team-wide resource quotas and an approver contact (e.g., `Feishu @platform-lead`) shown automatically when an AI hits a Red-tier approval.
-2. **Create Space Templates (`Self-Service Space Templates`)**: Click **New Space Template** and configure:
-   - Template Name, Target Cluster, and Description;
-   - CPU Limit, Memory Limit, and Storage Limit;
-   - TTL (Days), Max Active Spaces per Member, and Default Token Preset (`deploy` / `edit` / `readonly`).
-3. **Issue Team Invite Codes**: Generate invite codes (`kb-inv-...`) scoped by role (`pm` / `dev` / `qa`) and max uses, or connect corporate OIDC/SSO. Members self-vend sandboxes via `/portal` or `kubeberth login`.
-4. **Delegate & Offboard Cleanly**: Assign `lead` roles to team leads to delegate approvals. When a member leaves, click **Offboard & Revoke** to invalidate all of their kubeconfig tokens immediately.
+| Rule | Example for a development cluster | Expected result |
+| --- | --- | --- |
+| Green storage threshold | Set the threshold to `10` Gi and request `5Gi` with enough space quota. | Successful provisioning returns `request.claimName`. |
+| Automatic HTTP approval | Enable the rule for a healthy Service under the base domain. | Successful routing returns `request.accessUrl`. |
+| Yellow preview | Set the default lease to 24 hours. | Temporary routes expire and a background task cleans them up. |
+| Red manual review | Request storage above the threshold, expose TCP or request resources outside Dev. | An administrator reviews the reason in **Approvals → Manual Queue**. |
 
----
+Failed automatic provisioning can also send a request to manual review. Check **Approvals → All Requests** for results and **Resources & Gateway** for actual volumes and routes. See [approval rules](./tri-color-approvals.md).
 
-## 4. Day-2 Space Governance (`Project Spaces`)
+## 4. Enable optional services
 
-Inside any Project Space workbench, the live 4-layer topology visualizes `Gateway Route → Service → Workload → PVC & Secret Vault` in real time:
+- **External access**. Configure the base domain and DNS. In **Plugins**, select the cluster, verify that a Gateway API controller is ready and look for a `GatewayClass` such as `eg`. Activate the adapter, check the HTTP port and click **Bootstrap Default Gateway**. Refresh the `Gateways` list and test the URL after requesting a route.
+- **Image registry**. Connect an existing registry in **Clusters** or install `local-registry` from the plugin catalog or an offline `.tgz` file to deploy Zot. Bind the registry in the template or **Spaces → Guardrails & Quota**. Verify `defaultRegistry` in `get_space_context`. Source builds also need an available builder.
+- **Notifications**. Configure Feishu, DingTalk or WeCom under **Approvals → Notification Channels** and select **Send Test** to verify delivery.
 
-- **Secret Vault**: Store API keys and DB credentials encrypted at rest with AES-256-GCM; AI agents inspect key names only.
-- **Guardrails & Registry Binding**: Inside the Space's **Guardrails & Quota** tab, toggle `BlockDirectPVC`, `BlockDirectExposure`, `BlockHostPath`, and `BlockStatefulDelete` independently and bind the Space's default container registry.
-- **Snapshots & 10s Rollback**: Capture configuration snapshots before risky updates and roll back in one click.
-- **Production Lock (`Freeze`)**: Turn a live Space read-only for all AI tokens immediately.
-- **Auto-Sleep / Wake**: Scale idle Dev workloads down to `0` replicas manually or on schedule to reclaim compute.
+[Install plugins and import offline packages](./plugins.md)
 
-Next: [Release Promotions & Helm Delivery](./releases.md)
+## 5. Maintain existing spaces
+
+- In **Guardrails & Quota**, review the rules for direct storage creation, external exposure, `hostPath` mounts and deleting stateful resources.
+- Enter sensitive values in the vault and reference them in workloads with `secretKeyRef`. See [secret references and log redaction](./secret-vault.md).
+- Capture a configuration snapshot before making changes. Back up databases and persistent volume data separately because configuration rollback only restores configuration. Use Production Lock to restrict writes or put idle development spaces to sleep to free compute resources.
+
+[Explore release promotion](./releases.md)

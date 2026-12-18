@@ -1,53 +1,41 @@
-# Guardrail Proxy & Self-Correction Protocol
+# Guardrail proxy and 403 responses
 
-Giving AI coding assistants direct access to Kubernetes creates an engineering tension: **read-only credentials cannot ship software, while unrestricted write access invites rogue storage, unintended external exposure, and accidental data loss.**
+The **v1.1.0-rc.1 release candidate** workload reference, ServiceAccount and egress policies have a separate [scope and acceptance checklist](./control-scope.md). These proxy checks do not replace cluster-wide admission control or prove CNI enforcement.
 
-KubeBerth resolves this through a zero-intrusion **Guardrail API Proxy**. AI agents keep using standard `kubectl` and native Kubernetes YAML, while every API request passes through per-token isolation, payload inspection, Production Freeze checks, and self-correcting guidance.
+An assistant can deploy workloads with the `kubeconfig.yaml` in its access pack. When a guardrail blocks a managed resource, the proxy explains why and can suggest a request workflow.
 
----
+**A typical storage request**
 
-## 1. Request Pipeline & Per-Token RBAC Isolation
+Direct PVC creation → 403 response → storage request → policy or human approval → workload mounts the approved claim
 
-Every AI Access Pack embeds a scoped `kubeconfig.yaml` routed through KubeBerth:
+## What the proxy checks
 
-```text
-/k8s-proxy/{clusterID}/t/{token}/*
-```
+With an access pack, `kubectl` connects to KubeBerth at `/k8s-proxy/{clusterID}`. The proxy forwards allowed operations to the Kubernetes API server. Independent credentials that connect directly to the cluster are outside this path.
 
-Each incoming request passes through five defense-in-depth checks:
+1. **Identity and scope.** The proxy checks validity, expiry, revocation, cluster and namespace. Writes, deletes, container execution, port forwarding and Secret access have separate permissions.
+2. **Production lock and resource policy.** A frozen space blocks create, update, patch, delete and `exec`. The proxy evaluates resource types and verbs and inspects relevant fields in JSON and YAML bodies.
+3. **Cluster authorization.** Kubernetes Impersonation gives each grant its own identity backed by a separate namespaced `Role` and `RoleBinding`.
 
-1. **Token Verification**: Validates token hash, checks revocation status (1-click offboarding), and enforces expiration timestamps.
-2. **Hard Namespace Boundary**: Rejects any request targeting a namespace outside the token's assigned Space, including cluster-scoped namespace listing.
-3. **Production Lock (`Frozen`)**: When enabled on a Space, blocks all `create`, `update`, `patch`, `delete`, and `exec` mutations immediately.
-4. **Structured Payload Inspection**: Decodes JSON, YAML, or Protobuf payloads to enforce the four toggleable Space Guardrails.
-5. **Per-Token Kubernetes Impersonation**: Provisions an isolated namespace `Role`/`RoleBinding` per token and forwards upstream requests using Kubernetes `Impersonate-User`, preventing permission collisions between teammates sharing a Space.
+::: tip Protect the access pack
+Prefer HTTPS and check certificate verification settings. HTTP compatibility mode includes credentials in the proxy URL. Keep full URLs, configuration files and raw access logs private.
+:::
 
----
+## Space guardrails
 
-## 2. Four Toggleable Space Guardrails
+These four controls are enabled by default. Read `space.guardrails` from `GET /openapi/v1/space` to check the active settings.
 
-All four guardrails are enabled by default and can be toggled independently per Space:
+| Setting | What it blocks | Recommended action |
+| --- | --- | --- |
+| `blockDirectPvc` | Direct PVC creation or updates | Request storage and use the returned claim name |
+| `blockDirectExposure` | Direct changes to Ingress, Gateway, HTTPRoute, TCPRoute or TLSRoute, and NodePort or LoadBalancer Services | Use a ClusterIP Service and request a route |
+| `blockHostPath` | Host directory mounts in Pods and common workloads | Use managed storage |
+| `blockStatefulDelete` | Deleting a PVC or StatefulSet | Ask an administrator to review the impact and backups |
 
-| Guardrail | Blocked Operations | Risk Mitigated |
-|---|---|---|
-| **Block Direct PVC** (`BlockDirectPVC`) | `POST/PUT/PATCH persistentvolumeclaims` | Prevents unapproved volume sprawl, disk exhaustion, and unexpected cloud storage bills. |
-| **Block Direct Exposure** (`BlockDirectExposure`) | `Ingress`, `Gateway`, `HTTPRoute`, `TCPRoute`, `TLSRoute`, plus `NodePort` / `LoadBalancer` Services | Prevents bypassing centralized Gateway API routing, hostname conflicts, or rogue cloud LBs. |
-| **Block `hostPath` Mounts** (`BlockHostPath`) | Any `Pod`, `Deployment`, `StatefulSet`, `DaemonSet`, `Job`, or `CronJob` referencing `hostPath` | Prevents container escapes and mounting sensitive host paths (`/etc`, Docker sockets). |
-| **Block Stateful Deletes** (`BlockStatefulDelete`) | `DELETE persistentvolumeclaims` and `DELETE statefulsets` | Prevents AI agents from wiping databases while trying to "reset" a failing deployment. |
+The proxy also checks Pods and common workloads for high-risk settings such as `privileged`, `hostNetwork`, `hostPID` and `hostIPC`.
 
----
+## Request storage after a 403 {#storage-example}
 
-## 3. Structured `403` Self-Correction Protocol
-
-Standard Kubernetes RBAC returns an opaque denial that leaves AI agents retrying blindly or stalling. KubeBerth returns a standard Kubernetes `Status` payload (`HTTP 403`) embedding the exact OpenAPI endpoint and JSON request schema required to proceed compliantly.
-
-### Example A: AI Attempts Direct PVC Creation
-
-```bash
-$ kubectl apply -f postgres-pvc.yaml
-```
-
-Actual response returned by the KubeBerth proxy:
+Suppose a development space grants write access and blocks direct PVC creation. Applying a PVC manifest through the proxy returns HTTP 403. This example shows the Kubernetes `Status` response with an illustrative domain.
 
 ```json
 {
@@ -55,51 +43,50 @@ Actual response returned by the KubeBerth proxy:
   "apiVersion": "v1",
   "status": "Failure",
   "code": 403,
-  "message": "KubeBerth guardrail: direct PersistentVolumeClaim creation is disabled in this Space. Request managed storage via POST https://kb.yourcompany.com/openapi/v1/requests with {\"type\":\"storage\",\"volumeName\":\"<name>\",\"size\":\"20Gi\",\"reason\":\"...\"} and mount the approved claimName."
+  "message": "KubeBerth guardrail: direct PersistentVolumeClaim creation is disabled in this Space. Request managed storage via POST https://kb.example.com/openapi/v1/requests with {\"type\":\"storage\",\"volumeName\":\"<name>\",\"size\":\"20Gi\",\"reason\":\"...\"} and mount the approved claimName."
 }
 ```
 
-Cursor or Claude Code reads the `kubectl` stderr message and automatically issues the compliant OpenAPI request:
+Read `message` first. Contact the administrator if the grant lacks permission or the space is frozen. If the message suggests a storage request, use either the `request_storage` tool or the command below. Adjust the size to the workload.
+
+Set `KB_API` to your platform URL followed by `/openapi/v1` and supply `KB_TOKEN` locally from the access pack. **This command submits a request and provisions storage on approval.**
 
 ```bash
-$ curl -X POST https://kb.yourcompany.com/openapi/v1/requests \
-  -H "Authorization: Bearer $KUBEBERTH_TOKEN" \
+curl -sS "$KB_API/requests" \
+  -H "Authorization: Bearer $KB_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{
-    "type": "storage",
-    "volumeName": "pg-data",
-    "size": "10Gi",
-    "reason": "PostgreSQL persistence for crm-dev"
-  }'
+  -d '{"type":"storage","volumeName":"pg-data","size":"5Gi","reason":"PostgreSQL data for development"}'
 ```
 
-When the request satisfies Dev green-tier rules, KubeBerth provisions the PVC in milliseconds:
+When the size satisfies the policy, quota is available and provisioning succeeds, an auto-approved response includes these fields.
 
 ```json
 {
-  "id": "req-8f2a9c",
-  "status": "auto_approved",
-  "tier": "green",
-  "claimName": "kb-crm-dev-pg-data"
+  "status": "approved",
+  "riskTier": "green",
+  "nextAction": "ready_to_use",
+  "request": {
+    "id": "req-0123456789",
+    "autoApproved": true,
+    "claimName": "pg-data"
+  }
 }
 ```
 
-The AI agent mounts `claimName: kb-crm-dev-pg-data` in its `StatefulSet` without human intervention, while the platform tracks quota consumption and resource ownership automatically.
+- **Approved.** Set `volumes[].persistentVolumeClaim.claimName` in the Pod spec to the returned `request.claimName`. Apply the workload and use `inspect_space_resources` to verify PVC binding and Pod readiness.
+- **Pending.** Pass `request.id` to `get_request_status` or query `GET /openapi/v1/requests/{id}`. Wait for approval and avoid duplicate submissions.
+- **Rejected.** Read `request.rejectReason` before revising the request.
 
-### Example B: AI Attempts Direct `NodePort` Service Creation
+## Request an external route
 
-```text
-Error from server (Forbidden): KubeBerth guardrail: direct NodePort/LoadBalancer Service creation is disabled in this Space. Create a ClusterIP Service, use `kubectl port-forward` for local self-testing, and request managed external exposure via POST https://kb.yourcompany.com/openapi/v1/requests with {"type":"route","protocol":"http|tcp","serviceName":"<svc>","servicePort":80,"reason":"..."}.
-```
+If the proxy blocks a `NodePort` or `HTTPRoute`, keep the `ClusterIP` Service. Use `kubectl port-forward` for local testing if permitted. For public HTTP traffic, check that a gateway is enabled and use `request_route` with the Service name, port, subdomain and reason.
 
----
+After approval, test the application at `request.accessUrl`. See the [OpenAPI and MCP reference](../reference/openapi-mcp.md) for parameters.
 
-## 4. Audit Trail & Resource Attribution
+## Auditing and resource ownership
 
-Every mutating call, `exec`, `port-forward`, and blocked `403` passes through an asynchronous side-channel recorder:
+Open the space audit view to inspect writes, deletes, container execution, port forwarding and denied operations. Events identify the member, grant, resource, action, response status and duration. Proxy denials also record the reason.
 
-- **Per-Resource Attribution**: Tracks exactly which member and token created or last updated every Deployment, Service, and ConfigMap (searchable in the Console and exportable to CSV).
-- **Zero Latency Impact**: Audit logging runs out-of-band without blocking `kubectl` streams.
-- **Extensible Hooks**: Supports webhook-based `ProxyMiddleware` and `AuditSink` plugins for custom enterprise admission policies and SIEM streaming.
+KubeBerth attributes successful creates and updates of named resources to the acting member. The console supports CSV export. Extensions can integrate custom policies and audit systems through `ProxyMiddleware` and `AuditSink`.
 
-Next: [Blind Secret Vault & Log Redaction](./secret-vault.md)
+Continue to [Secret references and log redaction](./secret-vault.md).
