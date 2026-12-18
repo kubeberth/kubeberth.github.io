@@ -1,6 +1,6 @@
 # CLI reference
 
-This reference describes v1.1.1.
+This reference describes v1.2.0.
 
 Administrators start the platform with `serve` and diagnose it with `doctor`. Team members use `login` to request a development space. See the [quick start](../guide/quickstart.md) for installation.
 
@@ -96,7 +96,7 @@ kubectl --kubeconfig ./.kubeberth/kubeconfig.yaml get pods
 | `--output-dir` | `./.kubeberth` | Writes `kubeconfig.yaml`, `SKILL.md` and `mcp.json`, replacing existing files of the same names |
 
 ::: warning Protect the access pack
-Add `.kubeberth/` to `.gitignore` and keep its contents private. Command arguments may appear in process listings. Consider the self-service portal on shared systems.
+Add `.kubeberth/` to `.gitignore` and keep its contents private. Command arguments may appear in process listings. On shared systems, consider using **Employee Portal**.
 :::
 
 ## `kubeberth doctor`

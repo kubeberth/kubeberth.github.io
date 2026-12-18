@@ -4,7 +4,7 @@
 With a fresh empty database and default startup settings, the first page is **Create First Platform Admin**. `admin` is an editable prefilled username, and there is **no built-in shared password**. Create the administrator to enter the console directly; use that existing account on later visits. If the connected database already contains an administrator, a sign-in page is expected; do not create another first administrator. Keep the console accessible only locally or through restricted access until initialization is complete.
 :::
 
-**v1.1.1 is published on GitHub and is the latest stable release.** Domestic v1.1.1 assets are available; follow the pinned-version [CNB installation guide](./china-install.md).
+The installation commands pin **v1.2.0**. Before downloading, check that the required files are available on [GitHub Releases](https://github.com/kubeberth/kubeberth/releases) or [CNB](https://cnb.cool/kubeberth/releases).
 
 ## Choose your path
 
@@ -16,19 +16,19 @@ With a fresh empty database and default startup settings, the first page is **Cr
 | Restricted mainland China network | [Download, registry and offline preparation](./china-install.md) |
 | Reviewer | [Control scope](./control-scope.md) |
 
-This guide uses **v1.1.1**. Invited members can go straight to [AI onboarding](./ai-workflow.md).
+Invited members can go straight to [AI onboarding](./ai-workflow.md).
 
 ## 1. Install KubeBerth
 
-Choose one option on the control plane host. The installer selects a binary for your operating system and CPU architecture and installs it in `/usr/local/bin` by default. SQLite is built in. For mainland China, start with the [domestic download and offline guide](./china-install.md), using the source and version verified there. The examples below use GitHub; the optional proxy must be supplied by your organization.
+Choose one option on the control plane host. The installer selects a binary for your operating system and CPU architecture and installs it in `/usr/local/bin` by default. SQLite is built in. For mainland China, start with the [domestic download and offline guide](./china-install.md). The examples below use GitHub; the optional proxy must be supplied by your organization.
 
 ::: code-group
 ```bash [Online]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.1.1 sh
+curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.2.0 sh
 ```
 
 ```bash [Optional GitHub proxy]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.1.1 GH_PROXY="${TRUSTED_GH_PROXY:?Set a trusted HTTPS proxy base}" sh
+curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.2.0 GH_PROXY="${TRUSTED_GH_PROXY:?Set a trusted HTTPS proxy base}" sh
 ```
 
 ```bash [Offline · Linux AMD64]
@@ -38,7 +38,7 @@ sudo install -m 0755 ./kubeberth-linux-amd64 /usr/local/bin/kubeberth
 
 The mirror uses a third-party proxy for GitHub downloads. For offline installation, download the matching Linux or macOS binary for AMD64 or ARM64 from [GitHub Releases](https://github.com/kubeberth/kubeberth/releases), verify it against `sha256sums.txt` and transfer it to the host. To build from source, `make build-linux` produces `bin/kubeberth-linux-amd64`.
 
-Run `kubeberth version`; a pinned installation should report `v1.1.1`. Omitting `KUBEBERTH_VERSION` follows future stable releases through GitHub `latest`. For slow or restricted downloads, use the [domestic or offline guide](./china-install.md). Existing installations should follow the [upgrade steps](./changelog.md#upgrades-and-recovery).
+Run `kubeberth version`; a pinned installation should report `v1.2.0`. Omitting `KUBEBERTH_VERSION` follows future stable releases through GitHub `latest`. For slow or restricted downloads, use the [domestic or offline guide](./china-install.md). Existing installations should follow the [upgrade steps](./changelog.md#upgrades-and-recovery).
 
 Then choose **2A or 2B**.
 
@@ -111,7 +111,7 @@ Local manifests do not include k3s installation materials or controller, plugin 
 1. On a new instance, complete **Create First Platform Admin**. Keep the console private during setup.
 2. Look for `[ OK ] Database` and `[ OK ] Kubernetes API` in the `doctor` output. Open **Clusters** and verify the cluster and environment. The console can start even if the cluster connection fails.
 3. If the default `StorageClass` is missing, configure storage before requesting dynamic volumes. Check the Gateway API and controller before requesting external routes.
-4. [Create a team and a space template, then send an invitation](./admin-handbook.md). Members can now [check AI permissions in their space](./ai-workflow.md).
+4. Open **Teams & Access** to [create a team and a space template, then send an invitation](./admin-handbook.md). Members can now [check AI permissions in their space](./ai-workflow.md).
 
 ::: tip Troubleshooting routes
 When testing with a domain such as `nip.io` in mainland China, check domain requirements, cloud port restrictions and Gateway listener settings. Use a private network or `kubectl port-forward` to test the application separately.

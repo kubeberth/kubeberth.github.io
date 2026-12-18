@@ -1,6 +1,6 @@
 # 国内网络与离线安装
 
-推荐从 [CNB 国内发行仓库](https://cnb.cool/kubeberth/releases) 安装正式版 **v1.1.1**。安装程序、二进制和校验清单均使用国内地址，无需登录，不访问 GitHub 或 GitHub API。
+先在 [CNB 国内发行仓库](https://cnb.cool/kubeberth/releases) 确认 **v1.2.0** 的安装脚本、目标平台二进制和校验清单均已同步，再运行下方命令。命令从国内地址下载这三项文件，不访问 GitHub 或 GitHub API。
 
 支持 Linux/macOS、AMD64/ARM64，需要 `curl` 和 `sha256sum` 或 `shasum`。完整复制下面一块命令即可；它在独立 shell 和全新临时目录中下载、校验、安装，退出时仅清理本次临时目录，不会覆盖当前目录的文件或改变终端设置。
 
@@ -14,7 +14,7 @@ cd "$work_dir"
 
 # 1. Download the pinned installer from CNB.
 export KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download
-export KUBEBERTH_VERSION=v1.1.1
+export KUBEBERTH_VERSION=v1.2.0
 export KUBEBERTH_INSTALL_DIR="${KUBEBERTH_INSTALL_DIR:-$HOME/.local/bin}"
 unset KUBEBERTH_OFFLINE_DIR KUBEBERTH_DOWNLOAD_DIR
 curl -q -fLs --proto '=https' --proto-redir '=https' \
@@ -39,7 +39,7 @@ sh ./install.sh
 KUBEBERTH_INSTALL
 ```
 
-看到 `kubeberth v1.1.1` 即完成。默认安装到 `$HOME/.local/bin`，可预先设置 `KUBEBERTH_INSTALL_DIR` 指定其他可写目录；将安装目录加入 `PATH` 后可直接运行 `kubeberth`。安装程序还会校验二进制的 SHA256 和程序头，下载或校验失败保留旧安装。
+看到 `kubeberth v1.2.0` 即完成。默认安装到 `$HOME/.local/bin`，可预先设置 `KUBEBERTH_INSTALL_DIR` 指定其他可写目录；将安装目录加入 `PATH` 后可直接运行 `kubeberth`。安装程序还会校验二进制的 SHA256 和程序头，下载或校验失败保留旧安装。
 
 这里只安装平台本体，不初始化集群或启动服务。k3s、网关、容器镜像和插件依赖需要单独准备，国内发行基址不会自动配置这些下载。
 
@@ -74,14 +74,14 @@ KUBEBERTH_INSTALL
 以下高级示例假定你另行保存并校验了 `install.sh`；推荐代码块的临时副本会在退出时清理。无需搭建新服务；已有静态 HTTPS 站点或内网文件服务即可。基址契约如下，二进制和 `sha256sums.txt` 必须取自同一次官方 Release：
 
 ```text
-<基址>/v1.1.1/kubeberth-linux-amd64
-<基址>/v1.1.1/kubeberth-linux-arm64
-<基址>/v1.1.1/sha256sums.txt
+<基址>/v1.2.0/kubeberth-linux-amd64
+<基址>/v1.2.0/kubeberth-linux-arm64
+<基址>/v1.2.0/sha256sums.txt
 ```
 
 ```sh
 KUBEBERTH_RELEASE_BASE="${RELEASE_BASE:?设置可信 HTTPS 发行目录}" \
-KUBEBERTH_VERSION=v1.1.1 \
+KUBEBERTH_VERSION=v1.2.0 \
 KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
 ```
 
@@ -93,7 +93,7 @@ GitHub 代理是 URL 前缀：`<代理>/https://github.com/<仓库>/releases/dow
 
 ```sh
 GH_PROXY="${TRUSTED_GH_PROXY:?设置可信 HTTPS 代理基址}" \
-KUBEBERTH_VERSION=v1.1.1 \
+KUBEBERTH_VERSION=v1.2.0 \
 KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
 ```
 
@@ -104,7 +104,7 @@ KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
 ```sh
 : "${HTTPS_PROXY:?先按组织规范配置 HTTPS_PROXY}"
 export HTTPS_PROXY
-KUBEBERTH_VERSION=v1.1.1 sh ./install.sh
+KUBEBERTH_VERSION=v1.2.0 sh ./install.sh
 ```
 
 curl 同样遵循 `NO_PROXY`。企业 CA 可通过 `CURL_CA_BUNDLE` 指向管理员提供的证书文件，不要使用 `-k`。`curl -q` 禁止读取用户 `.curlrc`，避免其调试输出泄露地址。不要用 `sh -x` 调试含敏感环境的安装过程；sudo 也可能清理代理环境，优先下载到用户可写目录后再做管理员安装。
@@ -121,7 +121,7 @@ cd kubeberth-download
 随后一条命令获取并校验完整安装包：
 
 ```sh
-sh scripts/package-offline.sh linux amd64 v1.1.1 ./kubeberth-linux-amd64-offline.tar.gz
+sh scripts/package-offline.sh linux amd64 v1.2.0 ./kubeberth-linux-amd64-offline.tar.gz
 ```
 
 ARM64 主机把 `amd64` 改为 `arm64`。同样支持 `darwin`。可以在命令前传入上述镜像、代理或 `KUBEBERTH_DOWNLOAD_MODE=api`。输出已存在会拒绝覆盖。也支持 `latest`：直连或代理成功时记录选择器 `latest`，API 回退成功时记录解析出的固定版本；文件哈希固定包内实际字节。需要明确版本审计时直接指定版本。
@@ -139,7 +139,7 @@ KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./kubeberth-offline/install-offline.
 
 ```sh
 KUBEBERTH_OFFLINE_DIR=./kubeberth-offline \
-KUBEBERTH_VERSION=v1.1.1 \
+KUBEBERTH_VERSION=v1.2.0 \
 KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
 ```
 

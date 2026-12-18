@@ -1,6 +1,6 @@
 # CLI 命令行参考
 
-本文适用于正式版 v1.1.1。
+本文适用于 v1.2.0。
 
 管理员用 `serve` 启动平台，用 `doctor` 检查环境。团队成员可通过 `login` 领取开发空间。第一次安装请先看[快速开始](../guide/quickstart.md)。
 
@@ -96,7 +96,7 @@ kubectl --kubeconfig ./.kubeberth/kubeconfig.yaml get pods
 | `--output-dir` | `./.kubeberth` | 写入 `kubeconfig.yaml`、`SKILL.md` 和 `mcp.json`，已有同名文件会被覆盖 |
 
 ::: warning 保护接入包
-将 `.kubeberth/` 加到 `.gitignore`，避免上传或粘贴接入包内容。命令行参数可能出现在进程列表中，共享环境可改用自助门户。
+将 `.kubeberth/` 加到 `.gitignore`，避免上传或粘贴接入包内容。命令行参数可能出现在进程列表中，共享环境可改用 **我的开发环境**。
 :::
 
 ## `kubeberth doctor`

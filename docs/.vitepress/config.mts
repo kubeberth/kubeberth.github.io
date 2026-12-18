@@ -34,6 +34,7 @@ function navigation(en: boolean) {
           page('密钥与日志脱敏', 'Secrets and log masking', 'guide/secret-vault'),
           page('审批与路由', 'Approvals and routing', 'guide/tri-color-approvals'),
           page('发布与 Helm 交付', 'Releases and Helm', 'guide/releases'),
+          page('管理生产应用', 'Production operations', 'guide/production'),
           plugins,
         ],
       },
@@ -69,7 +70,7 @@ export default defineConfig({
     root: {
       label: '简体中文',
       lang: 'zh-CN',
-      description: '开发者用 Claude Code 或 Cursor 发起部署。KubeBerth 检查这次接入的 Kubernetes 权限，拦下越权请求，并提供资源申请、审批和操作审计查询。',
+      description: '让编程助手使用受限授权部署 Kubernetes 应用，按规则申请资源。团队可核对审批与操作记录，由管理员和运维接手生产变更。',
       themeConfig: {
         ...navigation(false),
         sidebarMenuLabel: '菜单',
@@ -84,7 +85,7 @@ export default defineConfig({
     en: {
       label: 'English',
       lang: 'en-US',
-      description: 'Developers deploy from Claude Code or Cursor. KubeBerth checks Kubernetes permissions for that connection, blocks unauthorized requests, and provides resource-request, approval and operation audit records.',
+      description: 'Scope Kubernetes access for coding agents, review resource requests, trace operations and manage production changes with human approval.',
       themeConfig: navigation(true),
     },
   },

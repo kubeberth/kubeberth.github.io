@@ -6,7 +6,9 @@ Developers initiate deployments from Cursor or Claude Code on their own computer
 
 Take an orders service as an example. Give this connection access to test only, then let the assistant update the test application. Submit a request before making the service publicly accessible. Administrators open the audit log and use a deployment task ID to inspect existing request, approval and resource records. Requested CPU and memory are shown separately from actual usage for the project space.
 
-**v1.1.1** is the current stable release. Developers can configure MCP in Cursor or Claude Code, or use authorized kubectl and API access to a project space.
+**v1.2.0** is the current stable release. Developers can configure MCP in Cursor or Claude Code, or use authorized kubectl and API access to a project space.
+
+For operations after deployment, see [Production operations](./production.md). Team leads can request changes. Administrators and operators review and execute them.
 
 <DemoFilm locale="en" />
 

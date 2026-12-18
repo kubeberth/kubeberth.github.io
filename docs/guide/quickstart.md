@@ -4,7 +4,7 @@
 全新空库、使用默认启动方式时，首次页面为 **创建首个平台管理员**。`admin` 只是可修改的预填用户名，**没有内置通用密码**。创建完成后直接进入控制台，之后使用已创建的账号登录。 如果所连接的数据库中已存在管理员，页面会显示登录，这是正常情况，不需要重新创建管理员。初始化完成前，保持控制台仅本机可访问，或限制在受控访问范围内。
 :::
 
-**v1.1.1 已在 GitHub 正式发布，为最新稳定版。** 国内 v1.1.1 附件已同步，按[CNB 指南](./china-install.md)使用固定版本安装。
+以下安装命令固定使用 **v1.2.0**。下载前请在 [GitHub Releases](https://github.com/kubeberth/kubeberth/releases) 或 [CNB 国内发行仓库](https://cnb.cool/kubeberth/releases) 确认所需附件齐全。
 
 ## 按角色选择路径
 
@@ -16,19 +16,19 @@
 | 国内受限网络 | [下载、镜像与离线准备](./china-install.md) |
 | 审批人 | [管控范围](./control-scope.md) |
 
-本文使用 **v1.1.1**。已收到邀请的成员可直接[领取 AI 接入包](./ai-workflow.md)。
+已收到邀请的成员可直接[领取 AI 接入包](./ai-workflow.md)。
 
 ## 1. 安装 KubeBerth
 
-在运行控制平面的主机上选择一种安装方式。安装脚本会根据操作系统和 CPU 架构下载二进制文件，默认安装到 `/usr/local/bin`。内置 SQLite，首次体验无需配置外部数据库。 国内网络优先查看[国内下载与离线指南](./china-install.md)，以其中已核验的版本及下载步骤为准。下方示例使用 GitHub，可选代理需由使用方提供。
+在运行控制平面的主机上选择一种安装方式。安装脚本会根据操作系统和 CPU 架构下载二进制文件，默认安装到 `/usr/local/bin`。内置 SQLite，首次体验无需配置外部数据库。国内网络优先查看[国内下载与离线指南](./china-install.md)。下方示例使用 GitHub，可选代理需由使用方提供。
 
 ::: code-group
 ```bash [在线安装]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.1.1 sh
+curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.2.0 sh
 ```
 
 ```bash [可选 GitHub 代理]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.1.1 GH_PROXY="${TRUSTED_GH_PROXY:?请先设置可信 HTTPS 代理基址}" sh
+curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.2.0 GH_PROXY="${TRUSTED_GH_PROXY:?请先设置可信 HTTPS 代理基址}" sh
 ```
 
 ```bash [离线安装 · Linux AMD64]
@@ -38,7 +38,7 @@ sudo install -m 0755 ./kubeberth-linux-amd64 /usr/local/bin/kubeberth
 
 可选代理通过使用方指定的第三方地址下载 GitHub 发布文件。离线安装时，先从 [GitHub Releases](https://github.com/kubeberth/kubeberth/releases) 下载匹配的 Linux / macOS、AMD64 / ARM64 文件并按 `sha256sums.txt` 校验，再传至目标主机。也可从源码运行 `make build-linux` 生成 `bin/kubeberth-linux-amd64`。
 
-执行 `kubeberth version`，固定版本安装应显示 `v1.1.1`。省略 `KUBEBERTH_VERSION` 时，安装器通过 GitHub `latest` 跟随未来稳定版。下载较慢或网络受限时，使用[国内源或离线安装](./china-install.md)。已有实例请先按[升级步骤](./changelog.md#升级与恢复)准备。
+执行 `kubeberth version`，固定版本安装应显示 `v1.2.0`。省略 `KUBEBERTH_VERSION` 时，安装器通过 GitHub `latest` 跟随未来稳定版。下载较慢或网络受限时，使用[国内源或离线安装](./china-install.md)。已有实例请先按[升级步骤](./changelog.md#升级与恢复)准备。
 
 接下来 **2A、2B 任选其一**。
 
@@ -112,7 +112,7 @@ sudo kubeberth init-cluster --china-mirror --with-envoy-gateway \
 1. 在全新实例的 **创建首个平台管理员** 页面完成注册。初始化前请限制控制台访问范围。
 2. 确认 `doctor` 输出包含 `[ OK ] Database` 和 `[ OK ] Kubernetes API`。打开 **集群管理** 核对目标集群和环境。即使控制台已启动，也要检查集群是否已连接。
 3. 若缺少默认 `StorageClass`，先配置存储再尝试动态创建存储卷。需要外部路由时，再检查 Gateway API 和控制器。
-4. [创建团队、空间模板并发送邀请](./admin-handbook.md)。收到邀请的成员可[验证 AI 的空间权限](./ai-workflow.md)。
+4. 打开 **团队与权限**，[创建团队、开发环境模板并发送邀请](./admin-handbook.md)。收到邀请的成员可[验证 AI 的空间权限](./ai-workflow.md)。
 
 ::: tip 路由排查
 在国内云环境使用 `nip.io` 等测试域名时，先核实域名、云平台端口策略与网关监听配置。可通过内网或 `kubectl port-forward` 单独验证应用。

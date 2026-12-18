@@ -28,9 +28,9 @@ const features = computed(() => [
     icon: 'M12 3a9 9 0 1 1-6.36 2.64M3 3v5h5M12 7v5l3 2',
   },
   {
-    title: t('应用交付', 'Application delivery'),
-    text: t('订单服务通过测试后，先核对版本差异，再申请上线。', 'After the order service passes testing, review version differences before requesting a production release.'),
-    path: t('releases#验收并申请上生产', 'releases#verify-in-test-and-request-production-approval'),
+    title: t('生产变更', 'Production changes'),
+    text: t('上线前核对变更。上线后由值班人员查实例、预览重启或调整副本，并验证服务。', 'Review releases, inspect live workloads, preview restarts or scaling, and verify service availability.'),
+    path: 'production',
     icon: 'M3 8l9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5',
   },
 ])
@@ -51,12 +51,12 @@ function chooseSize(value: number) {
         <div class="kb-pitch">
           <p class="kb-label">{{ t('KubeBerth · Kubernetes 权限管控与审计', 'KubeBerth · Kubernetes access & audit') }}</p>
           <h1><span class="kb-title-intro">{{ t('AI 助手能改什么？', 'What can your AI change?') }}</span><span class="kb-title-focus">{{ t('它实际改了什么？', 'What did it change?') }}</span></h1>
-          <p class="kb-lead">{{ t('开发者让 Claude Code 更新订单服务。你可以只给它测试环境的权限。如果它尝试修改生产环境，KubeBerth 会拦下请求，并在审计日志里记下谁发起了操作、涉及哪些资源。', 'A developer asks Claude Code to update the orders service. Give it access to the test environment only. If it tries to change production, KubeBerth blocks the request and logs who made it and which resources it targeted.') }}</p>
+          <p class="kb-lead">{{ t('让编程助手在授权范围内更新测试应用。需要存储时先申请，获批后继续部署。生产变更由人复核，团队能查到经平台执行的操作和结果。', 'Give coding agents scoped access to update test applications. They can request storage and resume after approval. People review production changes, and teams can trace operations routed through KubeBerth.') }}</p>
           <div class="kb-actions">
             <a class="kb-button kb-primary" :href="link('guide/quickstart')">{{ t('快速开始', 'Get started') }} <span aria-hidden="true">→</span></a>
             <a v-if="demoFilm.ready" class="kb-button" :href="link('experience#demo-film')">{{ t('观看演示', 'Watch demo') }} <span aria-hidden="true">→</span></a>
           </div>
-          <p class="kb-version"><a class="kb-link" href="https://github.com/kubeberth/kubeberth">GitHub</a><span aria-hidden="true"> · </span><a class="kb-link" :href="link('guide/changelog')">{{ t('v1.1.1 正式版 · 查看版本说明', 'v1.1.1 stable · Release notes') }} →</a></p>
+          <p class="kb-version"><a class="kb-link" href="https://github.com/kubeberth/kubeberth">GitHub</a><span aria-hidden="true"> · </span><a class="kb-link" :href="link('guide/changelog')">{{ t('v1.2.0 正式版 · 查看版本说明', 'v1.2.0 stable · Release notes') }} →</a></p>
         </div>
         <div class="kb-hero-visual">
           <DeliveryDiagram :english="en" />
@@ -76,8 +76,8 @@ function chooseSize(value: number) {
       <section id="demo" class="kb-demo kb-section">
         <div>
           <p class="kb-label">{{ t('交互示例 · 不连接集群', 'Interactive example · No live cluster') }}</p>
-          <h2>{{ t('AI 要一块数据盘，谁来批？', 'Who approves a storage request?') }}</h2>
-          <p>{{ t('假设开发空间的配额充足，单次申请不超过 10 GiB 可以自动批准。切换容量，看看 AI 下一步能做什么。', 'This development space has enough quota. Its policy allows automatic approval up to 10 GiB per volume. Try both sizes to see what the agent can do next.') }}</p>
+          <h2>{{ t('助手申请存储，谁来批准？', 'Who approves a storage request?') }}</h2>
+          <p>{{ t('这是浏览器内的模拟，不连接集群。假设开发空间配额充足，单次申请不超过 10 GiB 可以自动批准。', 'This browser simulation makes no cluster changes. A development space with sufficient quota approves requests up to 10 GiB automatically.') }}</p>
           <div class="kb-choices" role="group" :aria-label="t('申请容量', 'Volume size')">
             <button v-for="n in [5, 20]" :key="n" :aria-pressed="size === n" @click="chooseSize(n)">{{ n }} GiB</button>
           </div>
@@ -104,7 +104,7 @@ function chooseSize(value: number) {
                 <small>{{ t('未创建存储卷。调整容量或联系审批人。', 'No volume created. Resize the request or contact the reviewer.') }}</small>
               </div>
               <div v-else>{{ t('AI 查询到申请已批准，继续部署', 'The agent sees approval and can deploy') }}
-                <small>{{ t('挂载获批的 pg-data 后，检查 Pod 是否就绪。', 'Mount pg-data, then check Pod readiness.') }}</small>
+                <small>{{ t('挂载 pg-data 后，检查卷是否已绑定、实例是否就绪。', 'Mount pg-data, then verify volume binding and Pod readiness.') }}</small>
               </div>
             </li>
           </ol>
@@ -122,6 +122,7 @@ function chooseSize(value: number) {
         <div class="kb-paths">
           <a :href="link('guide/admin-handbook')">{{ t('管理员 · 接入集群与邀请成员', 'Administrators · Connect a cluster and invite members') }} <span>→</span></a>
           <a :href="link('guide/ai-workflow')">{{ t('开发者 · 领取空间并连接工具', 'Developers · Claim a space and connect your tools') }} <span>→</span></a>
+          <a :href="link('guide/production')">{{ t('值班人员 · 核对生产变更与恢复范围', 'Operators · Review production and restore scope') }} <span>→</span></a>
           <a :href="link('guide/control-scope')">{{ t('管控范围', 'Control scope') }} <span>→</span></a>
           <a :href="link('reference/openapi-mcp')">OpenAPI &amp; MCP <span>→</span></a>
           <a :href="link('guide/plugins')">{{ t('插件文档', 'Plugin documentation') }} <span>→</span></a>

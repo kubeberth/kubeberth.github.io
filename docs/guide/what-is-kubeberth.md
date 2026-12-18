@@ -1,12 +1,14 @@
 # 认识 KubeBerth
 
-**Kubernetes 权限管控与审计**
+**给 AI 编程助手受限的 Kubernetes 操作权限，给团队可核对的审批与操作记录。**
 
 开发者在自己的电脑上用 Cursor 或 Claude Code 发起部署。请求经过 KubeBerth 时，平台先检查权限，再交给 Kubernetes 执行。集群负责运行应用。KubeBerth 只管控通过它的请求。
 
 以订单服务为例，你可以为这次接入只授权测试环境，让助手更新测试应用。需要把服务开放到公网时，先提交申请。管理员打开审计记录，按部署任务的标识查询已有记录，查看谁提交了申请、谁批准，以及涉及的资源。项目空间的 CPU、内存申请量与实际用量分开显示。
 
-当前正式版为 **v1.1.1**。开发者可在 Cursor 或 Claude Code 中配置 MCP，或通过已授权的 kubectl / API 接入项目空间。
+当前正式版为 **v1.2.0**。开发者可在 Cursor 或 Claude Code 中配置 MCP，或通过已授权的 kubectl / API 接入项目空间。
+
+应用上线后，值班人员可在[生产应用](./production.md)里核对运行情况。团队负责人可以提单，由管理员或运维复核后执行变更。
 
 <DemoFilm locale="zh" />
 

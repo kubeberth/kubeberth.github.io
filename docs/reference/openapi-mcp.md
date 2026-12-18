@@ -1,6 +1,6 @@
 # OpenAPI v1 与 MCP 参考
 
-本文适用于正式版 v1.1.1。
+本文适用于 v1.2.0。
 
 **选入口**。脚本用 OpenAPI，AI 客户端通过 MCP 发现和调用工具，Kubernetes 原生资源清单通过接入包的 `kubeconfig.yaml` 提交给[护栏代理](../guide/guardrail-proxy.md)。
 

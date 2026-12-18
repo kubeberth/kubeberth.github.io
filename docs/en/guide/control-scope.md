@@ -1,6 +1,6 @@
 # Control scope
 
-This page describes **v1.1.1**. Administrators configure clusters, teams, spaces and access grants. Developers and agents use controlled entry points to deploy workloads and request resources.
+This page describes **v1.2.0**. Administrators configure clusters, teams, spaces and access grants. Developers and agents use controlled entry points to deploy workloads and request resources.
 
 ## Which operations are controlled
 
@@ -11,6 +11,14 @@ This page describes **v1.1.1**. Administrators configure clusters, teams, spaces
 | Console | Login role and team scope; administrators configure policy and reviewers decide requests | Reviewer, review time, decision and resource result |
 
 Independent cluster credentials bypass the KubeBerth proxy. Cluster administrators still manage Kubernetes RBAC and admission policies. ResourceQuota and other cluster settings enforce space limits; an approval screen does not replace cluster quota checks.
+
+### Where control starts and stops
+
+A terminal or agent workspace with an independent, privileged cluster connection can still reach the cluster outside this path. Isolate those credentials and review network access, Kubernetes RBAC and admission policies separately. A space egress policy applies to workloads in the space. It does not isolate an agent running on a developer laptop.
+
+The grant identifies the authorized account and scope. A task ID associates recorded actions, not the originator of a prompt. A shared access pack cannot establish which person entered a command. Never share grants or put prompt text in task IDs.
+
+An in-scope request stops if its assigned space or RBAC cannot be verified. After a denial, inspect the reason and use the resource request or [production review](./production.md) path. Never fall back to an administrator's cluster profile. A cluster connection error leaves runtime state unknown.
 
 ## Workload and egress policies
 

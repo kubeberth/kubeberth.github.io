@@ -1,6 +1,13 @@
 # Compatibility and upgrades
 
-This page lists tested combinations and deployment constraints as of **2026-12-18**. The current stable release is [v1.1.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.1). Assets cover Linux / macOS × AMD64 / ARM64; an available binary does not establish runtime testing for every combination.
+This page lists tested combinations and deployment constraints as of **2026-12-19**. The current stable release is [v1.2.0](https://github.com/kubeberth/kubeberth/releases/tag/v1.2.0). Assets cover Linux / macOS × AMD64 / ARM64; an available binary does not establish runtime testing for every combination.
+
+## Upgrading to v1.2.0
+
+1. Back up the database and matching encryption material. Check which spaces are release targets, explicitly marked for production or on production clusters. Any of these conditions protects the space. Check existing grants, automatic sleep schedules and external deployment ownership.
+2. Reject and resubmit pending production release requests from older versions. Older records lack the required revision check. The production console requires a fresh preview and a reason for operations. Clients using the old rollback request without a body must be updated.
+3. Use the same version of client and server. Check the original team's access and an unrelated team's denial. Confirm running versions, readiness, business responses and recoverable snapshots. A zero-object snapshot cannot restore a version.
+4. For rollback, retain the failed deployment for diagnosis and restore the backed-up metadata with the matching earlier binary. Data volumes require independent backups.
 
 ## v1.1.1
 
@@ -10,6 +17,7 @@ v1.1.1 updates console/CLI branding, guidance and localized sign-in feedback. Gi
 
 | Version and environment | Verified behavior | Limits |
 | --- | --- | --- |
+| v1.2.0 release candidate, Linux AMD64, single-node k3s v1.37.4+k3s1, SQLite, local-path | Separate team scopes, read-only access, MCP storage approval and status polling, dev deployment, test acceptance, production approval, HTTP checks, rolling restart, scale 1→2→1, second deployment and configuration restore. Application labels returned to the first revision and the PVC identity was preserved. | Isolated namespaces on one cluster. No assertion of multi-node HA, external gateway reachability, application data recovery or every CLI/agent combination. |
 | v1.1.1, macOS ARM64, CNB source, non-privileged installation | Six public release assets verified; the final guide command installed v1.1.1 without GitHub requests | This installation path only; not all OS/architecture combinations or upgrades |
 | Original v1.1.1 binary, local empty database, default startup | First visit creates the first platform administrator; editable prefilled username, no built-in shared password, direct console entry after creation | Only this local empty-database initialization flow; not upgrade, external-database, cluster or recovery validation |
 | v1.0.2, Ubuntu 24.04 AMD64, single-node k3s v1.37.4+k3s1, local-path | Dev storage approval, PVC mounts and Service HTTP; Test → QA → Prod promotion within one cluster and frozen-write rejection | See the [original field tutorial](./field-test.md). Other distributions and multi-node topologies were not covered |

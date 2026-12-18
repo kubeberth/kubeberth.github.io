@@ -6,6 +6,9 @@ AI 可以用接入包里的 `kubeconfig.yaml` 部署应用。遇到受管资源�
 
 直接创建 PVC → 代理返回 403 → AI 提交存储申请 → 策略自动批准或管理员审批 → 工作负载引用获批的卷
 
+
+v1.2.0 会按当前[生产目标](./production.md)重新判断范围。即使之前签发了开发授权，也不能直接修改被保护的应用。运行调整可请团队负责人提交申请，已验收的版本走发布审批。空间响应中的 `productionReasons` 和 `directWritesRestricted` 给出当前保护状态，需与最初的授权标志一起判断。
+
 ## 代理检查什么
 
 使用接入包时，`kubectl` 访问 KubeBerth 的 `/k8s-proxy/{clusterID}`，由代理转发到 Kubernetes API Server。独立签发的集群凭据不经过这条链路。

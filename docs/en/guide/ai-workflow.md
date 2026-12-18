@@ -1,19 +1,19 @@
 # Connect Cursor or Claude Code to a development space
 
-Claim a space with your team invitation, check the AI assistant’s permissions, then deploy. An administrator must [create a space template](./admin-handbook.md) first. If you already have an access pack, skip to step 2.
+Claim a space with your team invitation, check the AI assistant’s permissions, then deploy. An administrator must first [create a space template](./admin-handbook.md) in **Teams & Access**. If you already have an access pack, skip to step 2.
 
 ::: tip Access files
-Use matching CLI and server versions. v1.1.1 is the current stable release. Keep kubeconfig and MCP configuration outside AI-readable files and version control. An operator configures trusted tools privately; the assistant uses them without reading their configuration. For older packs, see [migration](#skill-safety).
+This guide covers v1.2.0. Use matching CLI and server versions. Keep kubeconfig and MCP configuration outside AI-readable files and version control. An operator configures trusted tools privately; the assistant uses them without reading their configuration. For older packs, see [migration](#skill-safety).
 :::
 
 ## 1. Get an access pack
 
 Choose either the portal or the CLI. Both create a new space. You only need one to configure MCP.
 
-### Employee portal
+### My development environments
 
 1. Open your invite link or append `/#/portal` to the platform URL. Enter the invite code and username. If your team uses SSO, start from the console sign-in page.
-2. Select a template, name the space and click **Vend New Sandbox**.
+2. Select a template, fill in **Application name** and click **Request a development environment**.
 3. On the access card, select **Download Pack (.zip)** and then **Copy MCP Config**. The archive contains `kubeconfig.yaml`, `SKILL.md`, `SKILL.en.md` and `README.txt`. Save the MCP configuration separately in your client.
 
 ### Command line

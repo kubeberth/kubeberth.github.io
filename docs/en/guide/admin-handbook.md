@@ -4,7 +4,9 @@ Help your first teammate claim a development space and verify its permissions. C
 
 ## 1. Verify the cluster and platform URL
 
-Open **Clusters** and check that the target cluster is connected and marked `dev`. The automatically registered `host-cluster` defaults to `dev`. For a test or production cluster, use **Connect Cluster** and select its actual environment.
+Open **Clusters** and check that the target cluster is connected and marked `dev`. The automatically registered `host-cluster` defaults to `dev`. For a test or production cluster, use **Connect Cluster** and select its actual environment. To install on a new host, choose **Bootstrap New Cluster**.
+
+A development cluster can also host production targets. Check the target space and workload in **[Production](./production.md)** before making changes.
 
 Have a teammate open the console URL from their own computer. If only the server can reach it, adjust the listener, HTTPS and `--public-url` before issuing access packs.
 
@@ -13,9 +15,9 @@ Have a teammate open the console URL from their own computer. If only the server
 Open **Teams & Access** and complete these steps.
 
 1. **Teams & Approvers → New Team**. Set quotas, an approver and contact information. Pending resource requests include those contact details.
-2. **Space Templates → New Space Template**. Select a development cluster, set CPU, memory and storage limits, choose a lifetime and limit the number of spaces per member. Keep the required guardrails. Choose `readonly` for inspection or `deploy` for application deployment. Optionally select a registry and sleep schedule.
-3. **Invites & SSO → Generate Team Invite**. Select the team, role (`dev`, `pm` or `qa`), maximum uses and validity period. Use **Copy Portal Link** and share it privately with the member.
-4. Ask the member to [claim a space and verify access](./ai-workflow.md) through `/#/portal` or `kubeberth login`.
+2. **Space Templates → New Space Template**. Select a development cluster, set CPU, memory and storage limits, choose a lifetime and limit the number of spaces per member. Keep the required guardrails. Choose **Read-Only Inspector** (`readonly`) for inspection or **Controlled Deploy (No Exec / Raw Secrets)** (`deploy`) for application deployment. Optionally select a registry and sleep schedule.
+3. **Team invites → Generate Team Invite**. Select the team, role (**DEV**, **PM** or **QA**), maximum uses and validity period. Use **Copy Portal Link** and share it privately with the member.
+4. Ask the member to [claim a space and verify access](./ai-workflow.md) through **Employee Portal** (`/#/portal`) or `kubeberth login`.
 
 **Verify the result** · Open **Spaces** and compare the environment, namespace, permissions and guardrails with the member’s `get_space_context` output. If the member sees no templates, check that a template exists and is visible to their team.
 
@@ -30,12 +32,12 @@ Open **Clusters → Gateway & Policy Settings**. The examples below keep manual 
 | Yellow preview | Set the default lease to 24 hours. | Temporary routes expire and a background task cleans them up. |
 | Red manual review | Request storage above the threshold, expose TCP or request resources outside Dev. | An administrator reviews the reason in **Approvals → Manual Queue**. |
 
-Failed automatic provisioning can also send a request to manual review. Check **Approvals → All Requests** for results and **Resources & Gateway** for actual volumes and routes. See [approval rules](./tri-color-approvals.md).
+Failed automatic provisioning can also send a request to manual review. Check **Approvals → All Requests** for results and the **Storage Ledger** and **Gateway API Routes** tabs in **Resources & Gateway** for actual volumes and routes. See [approval rules](./tri-color-approvals.md).
 
 ## 4. Enable optional services
 
-- **External access**. Configure the base domain and DNS. In **Plugins**, select the cluster, verify that a Gateway API controller is ready and look for a `GatewayClass` such as `eg`. Activate the adapter, check the HTTP port and click **Bootstrap Default Gateway**. Refresh the `Gateways` list and test the URL after requesting a route.
-- **Image registry**. Connect an existing registry in **Clusters** or install `local-registry` from the plugin catalog or an offline `.tgz` file to deploy Zot. Bind the registry in the template or **Spaces → Guardrails & Quota**. Verify `defaultRegistry` in `get_space_context`. Source builds also need an available builder.
+- **External access**. Set the base domain under **Clusters → Gateway & Policy Settings** and configure DNS. In **Plugins**, select the target cluster and expand **Raw detection results** to find a `GatewayClass` such as `eg`. Verify controller readiness separately. Expand **View and select gateway adapter** and click **Activate Gateway** for the desired adapter. Check the HTTP port and click **Bootstrap Default Gateway**. Refresh, check `Gateway` in **Raw detection results** and test the URL after requesting a route.
+- **Image registry**. Connect an existing registry under **Resources & Gateway → Registries → Add Registry**. To deploy Zot, install `local-registry` from **Plugins → Plugin Marketplace** or use **Plugins → Import .tgz**. Bind the registry in the template or **Spaces → Guardrails & Quota**. Verify `defaultRegistry` in `get_space_context`. Source builds also need an available builder.
 - **Notifications**. Configure Feishu, DingTalk or WeCom under **Approvals → Notification Channels** and select **Send Test** to verify delivery.
 
 [Install plugins and import offline packages](./plugins.md)
@@ -44,7 +46,7 @@ Failed automatic provisioning can also send a request to manual review. Check **
 
 - In **Guardrails & Quota**, review the rules for direct storage creation, external exposure, `hostPath` mounts and deleting stateful resources.
 - In v1.1.0, configure optional Secret / ServiceAccount allowlists and automount restrictions per space. Use listed and unlisted names to check allowed and denied workloads. Before enabling egress restrictions, review DNS and application dependencies; test actual connectivity afterward. See [control scope](./control-scope.md).
-- Enter sensitive values in the vault and reference them in workloads with `secretKeyRef`. See [secret references and log redaction](./secret-vault.md).
-- Capture a configuration snapshot before making changes. Back up databases and persistent volume data separately because configuration rollback only restores configuration. Use Production Lock to restrict writes or put idle development spaces to sleep to free compute resources.
+- Enter sensitive values in **Secret Vault** and reference them in workloads with `secretKeyRef`. See [secret references and log redaction](./secret-vault.md).
+- Capture a configuration snapshot before making changes. Back up databases and persistent volume data separately because configuration rollback only restores configuration. In a development space, use **Production Lock** to restrict writes or **Sleep Mode** to free idle compute resources.
 
 [Explore release promotion](./releases.md)

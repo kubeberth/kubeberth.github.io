@@ -1,6 +1,17 @@
 # 版本更新日志
 
-当前稳定版为 **v1.1.1**。本页记录平台版本；[应用发布晋级](./releases.md)管理的是业务应用版本。
+当前稳定版为 **v1.2.0**。本页记录平台版本；[应用发布晋级](./releases.md)管理的是业务应用版本。
+
+## v1.2.0
+
+- 新增[生产应用](./production.md)。查看真实工作负载、诊断和日志。团队负责人可在本团队提单，管理员与运维预览并填写原因后执行滚动重启、副本调整或空间配置恢复。
+- 发布目标、明确指定的生产空间和生产集群共同决定保护范围。限制工具直接写入并跳过自动休眠，复核时校验原目标与变更参数。
+- 工作台突出待审批、恢复条件与最近操作。资源管理区分申请容量和绑定状态，审计记录关联控制台发起的变更及执行结果。
+- 修复 MCP 审批后状态查询、空快照恢复和内置镜像仓库插件自定义服务端口的处理。
+
+升级前核对已有生产目标与授权。旧版未完成的生产发布申请需要驳回并重新提交。先阅读[兼容性与升级](./compatibility.md)。
+
+[下载此版本](https://github.com/kubeberth/kubeberth/releases/tag/v1.2.0) · [与 v1.1.1 对比](https://github.com/kubeberth/kubeberth/compare/v1.1.1...v1.2.0)
 
 ## v1.1.1
 
@@ -12,11 +23,12 @@
 
 ## 选择版本
 
-GitHub 的 `latest` 当前指向 v1.1.1。安装器不指定 `KUBEBERTH_VERSION` 时跟随稳定版；生产部署或复现安装时建议固定版本。国内安装可按[CNB v1.1.1 指南](./china-install.md)操作。
+GitHub 的 `latest` 当前指向 v1.2.0。安装器不指定 `KUBEBERTH_VERSION` 时跟随稳定版；生产部署或复现安装时建议固定版本。国内安装可按[CNB v1.2.0 指南](./china-install.md)操作。
 
 | 版本 | 状态与主要变化 |
 | --- | --- |
-| [v1.1.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.1) | 当前稳定版；控制台品牌、引导和错误提示本地化改进；GitHub/CNB 附件可用 |
+| [v1.2.0](https://github.com/kubeberth/kubeberth/releases/tag/v1.2.0) | 当前稳定版，新增人工生产管理和变更预览，完善审批与验证 |
+| [v1.1.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.1) | 历史稳定版，控制台品牌、引导和错误提示本地化改进；GitHub/CNB 附件可用 |
 | [v1.1.0](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.0) | 历史稳定版；空间工作负载约束、任务审计、资源治理与接入安全改进 |
 | [v1.1.0-rc.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.0-rc.1) | 历史预发布版；已有安装应评估切换至稳定版 |
 | [v1.0.2](https://github.com/kubeberth/kubeberth/releases/tag/v1.0.2) | 2026-12-17；改进代理日志脱敏、诊断、TCP 地址、空间唤醒、网关端口、PVC 与临时路由处理，扩展 MCP 工具 |

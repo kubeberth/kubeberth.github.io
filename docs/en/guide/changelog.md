@@ -1,6 +1,17 @@
 # Changelog
 
-The current stable release is **v1.1.1**. This page tracks the platform; [release promotion](./releases.md) manages application versions separately.
+The current stable release is **v1.2.0**. This page tracks the platform; [release promotion](./releases.md) manages application versions separately.
+
+## v1.2.0
+
+- Use [Production](./production.md) to inspect live workloads and review a restart, replica change or configuration restore. Team leads request changes for their own team. Administrators and operators review and execute them.
+- Release targets, explicitly designated spaces and production clusters confer production protection. Direct tool writes and automatic sleep are restricted. An approved change must still match the target and parameters that were reviewed.
+- The workspace highlights outstanding reviews, missing recovery points and recent changes. Resource management distinguishes requested storage from binding status. Task and console audit views expose action results.
+- Fixes include MCP status polling after approval, empty snapshot handling and the service port for the optional local registry.
+
+Before upgrading, review existing production bindings and grants. Reject and resubmit production release requests created before this version. Read [Compatibility and upgrades](./compatibility.md).
+
+[Release](https://github.com/kubeberth/kubeberth/releases/tag/v1.2.0) · [Changes since v1.1.1](https://github.com/kubeberth/kubeberth/compare/v1.1.1...v1.2.0)
 
 ## v1.1.1
 
@@ -12,11 +23,12 @@ Fresh installations start by creating the first platform administrator. Instance
 
 ## Choose a version
 
-GitHub `latest` currently points to v1.1.1. Without `KUBEBERTH_VERSION`, the installer follows stable releases. Pin a version for production or reproducible installation. For domestic downloads, follow the [CNB v1.1.1 installation guide](./china-install.md).
+GitHub `latest` currently points to v1.2.0. Without `KUBEBERTH_VERSION`, the installer follows stable releases. Pin a version for production or reproducible installation. For domestic downloads, follow the [CNB v1.2.0 installation guide](./china-install.md).
 
 | Version | Status and changes |
 | --- | --- |
-| [v1.1.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.1) | Current stable release: console branding, guidance and localized error feedback; GitHub/CNB assets available |
+| [v1.2.0](https://github.com/kubeberth/kubeberth/releases/tag/v1.2.0) | Current stable release with production operations, review and verification improvements |
+| [v1.1.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.1) | Previous release with console branding, guidance and localized error feedback; GitHub/CNB assets available |
 | [v1.1.0](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.0) | Historical stable release: workload constraints, task audit, resource governance and safer onboarding |
 | [v1.1.0-rc.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.0-rc.1) | Historical prerelease; evaluate moving existing installations to stable |
 | [v1.0.2](https://github.com/kubeberth/kubeberth/releases/tag/v1.0.2) | 2026-12-17: improved proxy redaction, diagnostics, TCP addresses, wake-up, gateway ports, PVC and temporary routes; expanded MCP tools |

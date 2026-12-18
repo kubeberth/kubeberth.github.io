@@ -1,6 +1,6 @@
 # OpenAPI v1 and MCP reference
 
-This reference describes v1.1.1.
+This reference describes v1.2.0.
 
 Use OpenAPI for scripts and MCP for tool discovery and calls from AI clients. Apply native Kubernetes manifests using the access pack's `kubeconfig.yaml` through the [guardrail proxy](../guide/guardrail-proxy.md).
 

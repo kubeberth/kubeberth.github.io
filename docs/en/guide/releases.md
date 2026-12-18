@@ -18,10 +18,12 @@ You can apply different settings to the same release in each space. Create the t
 
 In Prod you can also set container CPU and memory limits and a registry prefix. Changing the prefix rewrites image references. Make sure the target registry already contains the images.
 
+All stages must use different spaces within the same team. Choose a test space if the production track requires test acceptance. Binding a production target immediately activates [production protection](./production.md), even on a shared development cluster.
+
 ## Check and cut a release
 
 1. Inspect `hazards` from `GET /openapi/v1/readiness` or the MCP tool `check_delivery_readiness`. Look for `hostPath` volumes, `latest` tags, missing probes, suspected middleware without persistent storage and manual changes to capture in migration scripts. Run this check separately before cutting a release.
-2. In Dev, select **Cut Release** and enter `v1.0.0`. The release captures Deployments, StatefulSets, Services, application ConfigMaps, referenced PVC definitions, migration hook Jobs and non-temporary HTTPRoutes. Request temporary preview routes and TCPRoutes separately in the target environment.
+2. In Dev, select **Create version** and enter `v1.0.0`. The release captures Deployments, StatefulSets, Services, application ConfigMaps, referenced PVC definitions, migration hook Jobs and non-temporary HTTPRoutes. Request temporary preview routes and TCPRoutes separately in the target environment.
 3. Select **View Diff** to inspect the target manifests. KubeBerth tries to resolve image digests from Pod status. Unresolved references retain their original tags. If Test and Prod must use the same images, verify that every container and init container has an `@sha256:` reference. Fix missing digests in Dev and cut a new version.
 
 ::: tip How PVCs are handled
@@ -32,8 +34,8 @@ KubeBerth reuses an existing claim with the same name in the target space or tri
 
 1. Select **Promote to Test**. Migration Jobs marked `pre-install` or `pre-upgrade` run before other manifests. KubeBerth waits up to 90 seconds per Job. Prepare any required configuration, Secrets and volumes in advance.
 2. Check the Pods and services in Test. After acceptance testing, select **QA Verify**. A track with a Test space and the QA requirement enabled blocks production requests until verification.
-3. Review **Prod Diff** and select **Request Prod Deploy (Red)**. Production requests require manual approval in [Approvals](./tri-color-approvals.md). Configured notification channels can alert reviewers.
-4. After approval, KubeBerth attempts to save a pre-deployment snapshot, applies the production manifests and enables the freeze if configured. Check application readiness after the manifests are applied.
+3. Review **Prod Diff** and select **Request production release**. Production requests require manual approval in [Approvals](./tri-color-approvals.md). Configured notification channels can alert reviewers.
+4. After approval, KubeBerth saves existing configuration and applies the approved manifests. The first release may have no previous configuration and no snapshot. Check application readiness after the manifests are applied.
 
 For a Deployment named `crm`, set `$PROD_KUBECONFIG` to a file with read access to the target space and `$PROD_NAMESPACE` to the production namespace.
 
@@ -48,8 +50,10 @@ Look for `successfully rolled out`, then test a key operation through the applic
 The Prod column offers rollback for **deployed releases with a saved pre-deployment snapshot**. It reapplies the saved Deployments, StatefulSets, Services and ConfigMaps. Recovery time depends on scheduling, image pulls and application startup.
 
 ::: warning Prepare a separate data recovery plan
-A snapshot excludes PVC data, database migrations, Secrets and gateway routes. Rollback leaves newly created resources in place. Deployment can continue if snapshot creation fails. Test database backups and migration reversal before promotion. If deployment fails, inspect the resources already applied and the migration results.
+A snapshot excludes PVC data, database migrations, Secrets and gateway routes. Rollback leaves newly created resources in place. An incomplete snapshot read or failed save stops the deployment. Test database backups and migration reversal before promotion. If deployment fails, inspect the resources already applied and the migration results.
 :::
+
+See [Production operations](./production.md) for the impact preview, required reason and role checks before a restore.
 
 ## Export a Helm chart or offline bundle
 

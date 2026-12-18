@@ -1,6 +1,6 @@
 # Choose, install and verify plugins
 
-Start with the services already in your cluster. If `init-cluster` installed Envoy Gateway, [configure the default Gateway](./admin-handbook.md) directly. If you already have an image registry, connect it in **Clusters**.
+Start with the services already in your cluster. If `init-cluster` installed Envoy Gateway, [configure the default Gateway](./admin-handbook.md) directly. If you already have an image registry, connect it under **Resources & Gateway → Registries → Add Registry**.
 
 ## Choose a plugin
 
@@ -8,7 +8,7 @@ The links below download the v0.1.0 packages hosted on this site. Check the [cat
 
 | Goal | Download | Verify the installation |
 | --- | --- | --- |
-| Expose HTTP or TCP routes | <a href="/plugins/envoy-gateway-0.1.0.tgz" download>envoy-gateway</a> | Check for a `GatewayClass` (default `eg`) in Plugins, bootstrap the default Gateway and request a test route. Verify that it works. |
+| Expose HTTP or TCP routes | <a href="/plugins/envoy-gateway-0.1.0.tgz" download>envoy-gateway</a> | Check for a `GatewayClass` (default `eg`) under **Plugins → Raw detection results**. Verify the controller is ready, select the adapter and click **Bootstrap Default Gateway**. Request and test a route. |
 | Run a Zot registry in the cluster | <a href="/plugins/local-registry-0.1.0.tgz" download>local-registry</a> | Check the volume and Deployment below and bind the registered registry to a space. |
 | Build images from Git | <a href="/plugins/kaniko-builder-0.1.0.tgz" download>kaniko-builder</a> | Run a test build in **Spaces → Source Builds**. Confirm the image reached the selected registry. |
 | Send approval notifications to Feishu, DingTalk or WeCom | <a href="/plugins/im-notifier-0.1.0.tgz" download>im-notifier</a> | Select **Approvals → Notification Channels → Send Test** and check the destination chat. |
@@ -16,7 +16,7 @@ The links below download the v0.1.0 packages hosted on this site. Check the [cat
 
 ## Install from the online catalog
 
-1. As an administrator, open **Plugins → Official Plugin Marketplace**. If the list is empty, check that the control plane can reach `https://kubeberth.github.io/plugins/index.json`. Use **Catalog Source** to specify an internal index.
+1. As an administrator, open **Plugins → Plugin Marketplace**. If the list is empty, check that the control plane can reach `https://kubeberth.github.io/plugins/index.json`. Use **Catalog Source** to specify an internal index.
 2. Click **Install** or **Configure** for an existing plugin. Check the target cluster, parameters and image sources, then click **Install Now**. China image acceleration rewrites matching manifest image references using package mappings.
 3. After **Installed** appears, verify the actual capability using the table above. Pods may still be waiting for volumes or images after Kubernetes accepts a manifest.
 

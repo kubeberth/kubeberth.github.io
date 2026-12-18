@@ -1,6 +1,6 @@
 # 选择、安装和验证插件
 
-先确认集群里已有的服务。用 `init-cluster` 安装过 Envoy Gateway 的团队可以直接[配置默认网关](./admin-handbook.md)。已有镜像仓库时，在 **集群管理 → 镜像仓库** 接入即可。
+先确认集群里已有的服务。用 `init-cluster` 安装过 Envoy Gateway 的团队可以直接[配置默认网关](./admin-handbook.md)。已有镜像仓库时，在 **资源管理 → 镜像仓库 → 接入镜像仓库** 添加即可。
 
 ## 按需求选择
 
@@ -8,16 +8,16 @@
 
 | 需求 | 插件包下载 | 如何验证 |
 | --- | --- | --- |
-| 为应用提供 HTTP 或 TCP 路由 | <a href="/plugins/envoy-gateway-0.1.0.tgz" download>envoy-gateway</a> | 在插件中心检查 `GatewayClass`（默认 `eg`），初始化默认 Gateway 后申请并访问一条测试路由。 |
+| 为应用提供 HTTP 或 TCP 路由 | <a href="/plugins/envoy-gateway-0.1.0.tgz" download>envoy-gateway</a> | 在 **插件中心 → 原始探测结果** 检查 `GatewayClass`（默认 `eg`）。确认控制器就绪后，选择适配器并点击 **初始化默认网关**，再申请并访问一条测试路由。 |
 | 在集群内部署 Zot 镜像仓 | <a href="/plugins/local-registry-0.1.0.tgz" download>local-registry</a> | 检查下方存储卷和 Deployment，再将已登记的镜像仓绑定到项目空间。 |
 | 从 Git 源码构建镜像 | <a href="/plugins/kaniko-builder-0.1.0.tgz" download>kaniko-builder</a> | 在 **项目空间 → 源码构建** 运行测试构建，确认镜像已推送到绑定的仓库。 |
-| 把审批消息发送到飞书、钉钉或企业微信 | <a href="/plugins/im-notifier-0.1.0.tgz" download>im-notifier</a> | 在 **审批中心 → 通知渠道** 点击 **发送测试消息**，核对群内收件结果。 |
+| 把审批消息发送到飞书、钉钉或企业微信 | <a href="/plugins/im-notifier-0.1.0.tgz" download>im-notifier</a> | 在 **审批中心 → 通知设置** 点击 **发送测试消息**，核对群内收件结果。 |
 | 导出 Helm v3 Chart | <a href="/plugins/helm-delivery-0.1.0.tgz" download>helm-delivery</a> | 在扩展能力中打开 Helm 交付，选择已有工作负载的空间并导出 Chart，检查模板与镜像引用。 |
 
 ## 在线安装
 
-1. 管理员打开 **插件中心 → 官方插件市场**。如果列表为空，检查控制平面能否访问 `https://kubeberth.github.io/plugins/index.json`。内网目录可在 **插件源设置** 中指定。
-2. 选择 **一键安装**。已安装的插件可选择 **重装 / 配置**。核对目标集群、参数和镜像源后点击 **确认安装**。启用国内镜像加速时，平台会按包内映射改写匹配的清单镜像地址。
+1. 管理员打开 **插件中心 → 插件市场**。如果列表为空，检查控制平面能否访问 `https://kubeberth.github.io/plugins/index.json`。内网目录可在 **插件源设置** 中指定。
+2. 选择 **安装**。已安装的插件可选择 **重装 / 配置**。核对目标集群、参数和镜像源后点击 **确认安装**。启用国内镜像加速时，平台会按包内映射改写匹配的清单镜像地址。
 3. 看到 **已安装** 后，按上表验证实际功能。资源清单提交成功后，Pod 仍可能在等待存储卷或拉取镜像。
 
 ### 示例：验证 Zot 镜像仓
@@ -30,7 +30,7 @@ kubectl -n kubeberth-system rollout status deployment/kubeberth-registry --timeo
 kubectl -n kubeberth-system get service kubeberth-registry
 ```
 
-确认 PVC 状态为 `Bound`、Deployment 发布完成、Service 提供 `5000/TCP`。接着在 **项目空间 → 护栏与配额** 绑定仓库，用 `get_space_context` 核对 `defaultRegistry`。卸载时，若要保留镜像数据，请勿勾选删除 PVC。
+确认 PVC 状态为 `Bound`、Deployment 发布完成、Service 提供 `5000/TCP`。接着在 **项目空间 → 操作限制与配额** 绑定仓库，用 `get_space_context` 核对 `defaultRegistry`。卸载时，若要保留镜像数据，请勿勾选删除 PVC。
 
 ## 内网和离线导入
 
@@ -41,7 +41,7 @@ kubectl -n kubeberth-system get service kubeberth-registry
 ::: warning 完全断网前请检查
 - **Envoy Gateway** 的官方包仍需从 GitHub 获取 Gateway API v1.2.1 实验版 CRD 与 Envoy Gateway v1.2.6 安装清单。完全断网时，先在内网部署这些依赖并注册 `GatewayClass`，或将清单迁到内网并更新插件声明后重新打包。
 - **Zot 和 Kaniko** 需要节点可访问的镜像源。构建还需访问 Git、基础镜像和目标仓库。使用内网镜像时确认最终地址，避免被镜像加速选项再次改写。
-- **审批通知** 的安装表单要求填写 Webhook 地址，当前离线上传窗口没有该字段。请从 **审批中心 → 通知渠道** 配置并检查网络可达性。
+- **审批通知** 的安装表单要求填写 Webhook 地址，当前离线上传窗口没有该字段。请从 **审批中心 → 通知设置** 配置并检查网络可达性。
 :::
 
 ## 开发与发布插件

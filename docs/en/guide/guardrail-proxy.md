@@ -6,6 +6,9 @@ An assistant can deploy workloads with the `kubeconfig.yaml` in its access pack.
 
 Direct PVC creation → 403 response → storage request → policy or human approval → workload mounts the approved claim
 
+
+In v1.2.0, a [production target](./production.md) cannot receive direct tool writes, even with a previously issued development grant. A team lead may request an approved change. Use the release workflow to deliver tested versions. The space response includes `productionReasons` and `directWritesRestricted`, independent of the grant's original permission flags.
+
 ## What the proxy checks
 
 With an access pack, `kubectl` connects to KubeBerth at `/k8s-proxy/{clusterID}`. The proxy forwards allowed operations to the Kubernetes API server. Independent credentials that connect directly to the cluster are outside this path.
