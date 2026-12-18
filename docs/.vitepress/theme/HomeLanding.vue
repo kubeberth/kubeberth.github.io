@@ -9,27 +9,27 @@ const link = (path: string) => (en.value ? '/en/' : '/') + path
 
 const features = computed(() => [
   {
-    title: t('限制操作范围', 'Scope access'),
-    text: t('按项目空间授权，按护栏配置限制直接创建存储卷或开放外部端口。', 'Scope agents to a project space. Guardrails can block direct PVC creation and external exposure.'),
-    path: 'guardrail-proxy',
+    title: t('管住工作负载', 'Constrain workloads'),
+    text: t('按空间限制 Secret 引用、服务账号与自动挂载；出口策略结合 CNI 验证。', 'Scope Secret references, service accounts and automount. Verify egress policies with your CNI.'),
+    path: 'control-scope#rc-cluster-check',
     icon: 'M12 2 3.5 5v6c0 5 3.5 8.5 8.5 11 5-2.5 8.5-6 8.5-11V5L12 2Zm-4 9.5 2.8 2.8L16 9',
   },
   {
-    title: t('按名称引用密钥', 'Reference secrets'),
-    text: t('AI 用密钥名和字段名配置应用，无需把明文发到对话里。', 'Let agents configure apps using secret names and keys. Keep values out of chat.'),
-    path: 'secret-vault',
+    title: t('按任务核对证据', 'Trace explicit tasks'),
+    text: t('用显式任务标识关联受控操作、申请与审批，按真实记录核对证据。', 'Link controlled operations, requests and reviews with explicit task labels and recorded evidence.'),
+    path: 'control-scope#rc-cluster-check',
     icon: 'M15.5 15a6.5 6.5 0 1 0-6.3-5L2 17.2V22h5v-3h3v-2l2.7-2.7a6.5 6.5 0 0 0 2.8.7ZM17 7h.01',
   },
   {
-    title: t('按规则审批资源', 'Review requests'),
-    text: t('小额存储可自动批准，临时预览可设有效期，例外由人审核。', 'Auto-approve small volumes, set preview expiry and send exceptions for review.'),
-    path: 'tri-color-approvals',
+    title: t('看清实际用量', 'Inspect actual usage'),
+    text: t('分列实际 CPU/内存与请求量，按团队、空间和负责人排查 PVC 申请容量与闲置线索。', 'Separate actual CPU/memory from requests. Review PVC requested capacity and idle clues by team, space and owner.'),
+    path: 'control-scope#resource-round3',
     icon: 'M8 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M8 3h8v4H8zM8 14l3 3 5-6',
   },
   {
-    title: t('从测试发布到生产', 'Promote releases'),
-    text: t('核对环境差异，审批后上线，或导出 Helm 包交给客户。', 'Review changes across environments, approve production or export a Helm chart.'),
-    path: 'releases',
+    title: t('保护重复与并发操作', 'Coordinate repeated operations'),
+    text: t('重复申请可复用，审批与资源分配协调处理；已有隔离库并发回归证据。', 'Reuse duplicate requests and coordinate approvals and allocation. See the bounded concurrency checks.'),
+    path: 'control-scope#integration-evidence',
     icon: 'M3 8l9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5',
   },
 ])
@@ -69,6 +69,7 @@ function chooseSize(value: number) {
             <a class="kb-button" href="https://github.com/kubeberth/kubeberth"><span class="vpi-social-github" aria-hidden="true"></span>GitHub</a>
           </div>
           <p><a class="kb-link" :href="link('guide/changelog')">{{ t('v1.1.0-rc.1 候选版已发布 · 稳定版 v1.0.2', 'v1.1.0-rc.1 candidate published · Stable v1.0.2') }} →</a></p>
+          <p><a class="kb-link" :href="link('guide/control-scope')">{{ t('查看新版管控范围与实测边界', 'Explore candidate controls and test boundaries') }} →</a></p>
           <p><a class="kb-link" :href="link('experience')">{{ t('无需安装，体验完整交付流程', 'Explore the delivery workflow without installing') }} →</a></p>
         </div>
         <DeliveryDiagram :english="en" />
@@ -148,6 +149,7 @@ function chooseSize(value: number) {
           <a :href="link('guide/ai-workflow')">{{ t('已收到邀请 · 接入 AI 助手', 'Join a team and connect your AI agent') }} <span>→</span></a>
           <a :href="link('guide/control-scope')">{{ t('候选版 · 管控范围与验证清单', 'Release candidate · Control scope and checklist') }} <span>→</span></a>
           <a :href="link('reference/openapi-mcp')">OpenAPI &amp; MCP <span>→</span></a>
+          <a :href="link('guide/china-install')">{{ t('国内网络 · 下载与离线安装', 'Restricted networks · Downloads and offline setup') }} <span>→</span></a>
           <a :href="link('guide/plugins')">{{ t('插件目录与离线安装', 'Plugins and offline installation') }} <span>→</span></a>
         </div>
       </section>

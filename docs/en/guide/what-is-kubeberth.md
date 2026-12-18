@@ -2,6 +2,17 @@
 
 KubeBerth is an open source platform for Kubernetes delivery and governance. Developers deploy from an AI assistant. Administrators set permissions, quotas and approval policies. Once tested, an app can go through production review or ship to a customer as a Helm chart.
 
+**v1.1.0-rc.1 is published as a release candidate; v1.0.2 remains the latest stable release.** The additions below require the candidate; installing stable `latest` does not provide them.
+
+## What the candidate adds
+
+- **Workload boundaries**: restrict Secret references, service accounts, automatic credential mounting and egress by space. These checks cover the controlled access path; verify network enforcement with your CNI.
+- **Tasks and evidence**: explicitly associate controlled operations, requests, reviews and builds with a task. Check stored records rather than inferring causality from nearby timestamps.
+- **Resource usage**: separate actual CPU/memory samples from configured requests. Review PVC requested capacity and idle clues by team, space and responsible owner. Missing samples stay unknown; requested capacity is not application data volume.
+- **Repeated and concurrent operations**: deduplicate requests and coordinate approvals and allocation. PostgreSQL/MySQL isolated dual-Store regressions passed three runs each; this is bounded evidence, not full-platform concurrency or HA assurance.
+
+[Control scope and tested boundaries](./control-scope.md) · [Installation on restricted networks](./china-install.md) · [Stable or candidate installation](./quickstart.md)
+
 ## Try a common decision
 
 A developer needs a 20 GiB volume for PostgreSQL. The team needs to know who requested it, who approved it and which volume the app uses.
