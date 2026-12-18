@@ -8,24 +8,21 @@
 | Administrator with a cluster | Follow 2A, then [team and space setup](./admin-handbook.md) |
 | Administrator on a fresh Linux host | Review 2B with dry-run before applying changes |
 | Restricted mainland China network | [Download, registry and offline preparation](./china-install.md) |
-| Reviewer / acceptance tester | [Control scope and verification checklist (release candidate)](./control-scope.md) |
+| Reviewer | [Control scope](./control-scope.md) |
 
-**v1.1.0-rc.1 is a published release candidate; v1.0.2 remains stable.** The stable install below does not include the candidate's controls. Check the [changelog](./changelog.md) before installation.
-
-
-**Administrators** can start the console, connect a development cluster and invite their team. **Already invited?** [Get your AI access pack](./ai-workflow.md) and skip the control plane setup.
+This guide uses **v1.1.0**. Invited members can go straight to [AI onboarding](./ai-workflow.md).
 
 ## 1. Install KubeBerth
 
-Choose one option on the control plane host. The installer selects a binary for your operating system and CPU architecture and installs it in `/usr/local/bin` by default. SQLite is built in.
+Choose one option on the control plane host. The installer selects a binary for your operating system and CPU architecture and installs it in `/usr/local/bin` by default. SQLite is built in. For mainland China, start with the [domestic download and offline guide](./china-install.md), which uses the CNB source. The examples below use GitHub; the optional proxy must be supplied by your organization.
 
 ::: code-group
 ```bash [Online]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.0.2 sh
+curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.1.0 sh
 ```
 
-```bash [China download mirror]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.0.2 GH_PROXY="${TRUSTED_GH_PROXY:?Set a trusted HTTPS proxy base}" sh
+```bash [Optional GitHub proxy]
+curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.1.0 GH_PROXY="${TRUSTED_GH_PROXY:?Set a trusted HTTPS proxy base}" sh
 ```
 
 ```bash [Offline · Linux AMD64]
@@ -35,21 +32,9 @@ sudo install -m 0755 ./kubeberth-linux-amd64 /usr/local/bin/kubeberth
 
 The mirror uses a third-party proxy for GitHub downloads. For offline installation, download the matching Linux or macOS binary for AMD64 or ARM64 from [GitHub Releases](https://github.com/kubeberth/kubeberth/releases), verify it against `sha256sums.txt` and transfer it to the host. To build from source, `make build-linux` produces `bin/kubeberth-linux-amd64`.
 
-The current website installer defaults to a 10-second connection timeout, a 20-second low-speed window below 1 KiB/s, 300 seconds per request and a shared 600-second budget for downloads and fallback. It does not retry a URL by default. In `auto` mode, failed direct downloads can fall back to the official asset API, whose redirects can encounter the same network restriction. No third-party source is selected automatically. Checksum failure preserves the existing binary. For the observed roughly 22 KB/s server path, prefer a [workstation offline bundle or trusted mirror](./china-install.md).
+Run `kubeberth version`; a pinned installation should report `v1.1.0`. Omitting `KUBEBERTH_VERSION` follows future stable releases through GitHub `latest`. For slow or restricted downloads, use the [domestic or offline guide](./china-install.md). Existing installations should follow the [upgrade steps](./changelog.md#upgrades-and-recovery).
 
-Run `kubeberth version` to check the installation. Then choose **either A or B**.
-
-## Stable release or release candidate?
-
-The online commands above pin **v1.0.2**, the published stable release with [known access-security limits](./field-test.md#release-boundaries). The current installer can install an older binary; this does not patch that binary. `latest` selects a stable release and does not select an RC.
-
-**v1.1.0-rc.1 is published as a prerelease; v1.0.2 remains stable.** Select the candidate explicitly:
-
-```bash
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.1.0-rc.1 sh
-```
-
-Verify `kubeberth version` and checksums. Use an isolated recovery copy for evaluation. The default `latest` remains stable v1.0.2. Read [release selection](./changelog.md) and [bounded evidence](./compatibility.md#integration-evidence); installer and binary versions are separate.
+Then choose **2A or 2B**.
 
 ## 2A. Existing development cluster
 
@@ -74,7 +59,7 @@ This address only works on your machine. Before inviting remote teammates, confi
 ## 2B. Fresh Linux host
 
 ::: warning Existing Gateway installations
-With an existing cluster, start with 2A. Inspect Gateway API CRDs, served versions, controllers, GatewayClass and shared Gateways before bootstrapping or installing a gateway plugin. CRD changes are cluster-wide and can affect other applications. The candidate bootstrap reuses complete CRDs and stops for missing versions; this is not proof of controller compatibility and does not establish released v1.0.2 behavior. Review [compatibility](./compatibility.md#in-development) first.
+Use 2A for an existing cluster. v1.1.0 reuses complete Gateway API CRDs and stops if required served versions are missing. Review existing controllers and shared Gateways before adding components; CRD changes affect the whole cluster. See [deployment constraints](./compatibility.md#in-development).
 :::
 
 
@@ -88,7 +73,7 @@ sudo kubeberth init-cluster \
   --dry-run
 ```
 
-Review the planned changes, then remove `--dry-run` to apply them. Add `--china-mirror` for mainland China networks. Keep the management port local or restricted before creating the first administrator; do not expose the setup page publicly. Use an SSH tunnel to reach a remote host locally. Complete setup and HTTPS configuration before inviting teammates. Inspect the systemd listening address generated by your actual version. Check the paths used by the service.
+Review the planned changes, then remove `--dry-run` to apply them. Add `--china-mirror` for mainland China networks. Keep the management port local or restricted before creating the first administrator; do not expose the setup page publicly. Use an SSH tunnel to reach a remote host locally. Complete setup and HTTPS configuration before inviting teammates. The v1.1.0 systemd service listens on `127.0.0.1:8080` by default. `--public-host` changes the output URL, not the listening address. The service uses these paths:
 
 ```bash
 sudo kubeberth doctor \
@@ -96,9 +81,9 @@ sudo kubeberth doctor \
   --db-dsn /var/lib/kubeberth/kubeberth.db
 ```
 
-## Bootstrap download sources (v1.1.0-rc.1 release candidate)
+## Bootstrap download sources
 
-These flags require the v1.1.0-rc.1 candidate; they are not promised for stable v1.0.2. `--china-mirror` configures the k3s source and container registries. It does not proxy Gateway API / Envoy GitHub manifests or inherit the installer's `GH_PROXY`.
+In v1.1.0, `--china-mirror` configures the k3s source and container registries. It does not proxy Gateway API / Envoy GitHub manifests or inherit the installer's `GH_PROXY`.
 
 - `--github-release-proxy`: an explicit trusted HTTP(S) prefix prepended to a full GitHub Release URL. No automatic third-party selection or switching.
 - `--gateway-api-source` / `--envoy-gateway-source`: a trusted manifest HTTP(S) URL or absolute file path on the **target host**, taking precedence over the proxy.
@@ -113,7 +98,7 @@ sudo kubeberth init-cluster --china-mirror --with-envoy-gateway \
   --dry-run
 ```
 
-Local manifests are not a complete offline cluster. Prepare k3s materials, controller/plugin/application images, registries and CA trust separately. API reachability does not establish release-asset redirect reachability; a downloaded manifest does not establish image pulls or CNI enforcement. Follow [restricted-network and offline installation](./china-install.md) and retest on the actual host network.
+Local manifests do not include k3s installation materials or controller, plugin and application images. Prepare those separately for disconnected hosts; see [offline installation](./china-install.md).
 
 ## 3. Verify setup and invite your team
 
@@ -142,13 +127,14 @@ kubeberth serve \
 
 - MySQL is also supported. For testing, replace the certificate flags with `--tls-self-signed` and configure clients to trust the certificate.
 - For SQLite, run [`kubeberth backup`](../reference/cli.md) with the actual database path. The compressed archive may contain both the database and `.kubeberth.key`. Encrypt the archive and restrict access.
-- Before a password reset, identify the running database and validate an isolated backup. Published v1.0.2 uses a password argument with process-list exposure risk; the v1.1.0-rc.1 candidate adds a standard-input method. Follow [CLI password reset and version boundaries](../reference/cli.md#kubeberth-reset-password), keeping actual passwords out of commands and history.
+- For account recovery, use the v1.1.0 standard-input method described in [CLI password reset](../reference/cli.md#kubeberth-reset-password).
 
 
 Continue reading: [platform changelog](./changelog.md) · [compatibility and upgrades](./compatibility.md) · [browser walkthrough](../experience.md)
 
-The v1.1.0-rc.1 candidate makes `init-cluster --install-systemd` listen on `127.0.0.1:8080` by default. Register the first administrator locally or through an SSH tunnel, then configure HTTPS. `--public-host` changes output URLs, not the bind address. Inspect actual systemd configuration on released versions.
 
-Use HTTP compatibility only for local loopback evaluation. Access URL paths can contain authorization material. Do not print, screenshot, share, log or paste complete access URLs into chat. Use HTTPS for teams and remote access.
+Use HTTP only for loopback evaluation. Use HTTPS for remote access and keep access-pack files and complete access URLs private.
 
-[Field tutorial: storage approval to an HTTP response](./field-test.md)
+<!-- Preserve existing section links. -->
+<span id="choose-and-verify-the-version"></span>
+<span id="bootstrap-download-sources-v1-1-0-stable-release"></span>

@@ -48,7 +48,7 @@ function verifyProd() { verified.value = true; log('Operator', '检查 rollout �
         <p class="sx-eyebrow">{{ t('开发者视角', 'Developer view') }}</p><h2>{{ t('给 AI 一个明确的工作范围', 'Give the agent a clear scope') }}</h2>
         <p>{{ t('AI 已获授权管理 crm-dev 的应用。先试着申请一块数据盘。无需安装或账号。', 'The agent can manage apps in crm-dev. Start by requesting storage. No installation or account needed.') }}</p>
         <button class="sx-primary" @click="attempt">{{ t('尝试让 AI 创建数据卷', 'Try creating storage as the agent') }} →</button>
-        <div class="sx-split"><div class="sx-card"><h3>{{ t('允许', 'Allowed') }}</h3><p>crm-dev · Deployment / Service</p><p>{{ t('按名称引用密钥；查看空间内状态', 'Reference secrets by name; inspect space status') }}</p></div><div class="sx-card"><h3>{{ t('需走治理流程', 'Requires governance') }}</h3><p>PVC · Gateway route · Prod</p><p>{{ t('申请资源；由规则或审批人决定', 'Request resources; policy or a reviewer decides') }}</p></div></div>
+        <div class="sx-split"><div class="sx-card"><h3>{{ t('允许', 'Allowed') }}</h3><p>crm-dev · Deployment / Service</p><p>{{ t('按名称引用密钥；查看空间内状态', 'Reference secrets by name; inspect space status') }}</p></div><div class="sx-card"><h3>{{ t('需要申请', 'Request approval') }}</h3><p>PVC · Gateway route · Prod</p><p>{{ t('申请资源；检查配额后自动批准或交由负责人确认', 'Request resources; check quota, then approve automatically or ask a reviewer') }}</p></div></div>
 
 
       </template>

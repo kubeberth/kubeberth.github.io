@@ -1,5 +1,7 @@
 # CLI 命令行参考
 
+除明确标注旧版本外，本文以 v1.1.0 为准。
+
 管理员用 `serve` 启动平台，用 `doctor` 检查环境。团队成员可通过 `login` 领取开发空间。第一次安装请先看[快速开始](../guide/quickstart.md)。
 
 ## `kubeberth version`
@@ -58,9 +60,9 @@ kubeberth init-cluster --dry-run
 | `--with-envoy-gateway` | `true` | 安装 Envoy Gateway 并注册 `GatewayClass` 对象 `eg` |
 | `--install-systemd` | `false` | 写入并启动 `kubeberth.service`，要求二进制位于 `/usr/local/bin/kubeberth` |
 | `--public-host` | 空 | 主机 IP 或域名，用于生成服务对外地址 |
-| `--addr` | `:8080` | 写入 systemd 服务的监听地址 |
+| `--addr` | `127.0.0.1:8080` | 写入 systemd 服务的监听地址 |
 
-### 引导下载源（v1.1.0-rc.1，候选版）
+### 引导下载源（v1.1.0）
 
 | 参数 | 默认值 | 作用 |
 | --- | --- | --- |
@@ -68,7 +70,7 @@ kubeberth init-cluster --dry-run
 | `--gateway-api-source` | 空 | 可信 Gateway API 清单 HTTP(S) 地址或目标主机绝对文件路径，优先于代理 |
 | `--envoy-gateway-source` | 空 | 可信 Envoy 清单 HTTP(S) 地址或目标主机绝对文件路径，优先于代理 |
 
-这些参数拒绝 URL 内嵌凭据、查询和片段。`--china-mirror` 配置 k3s/仓库源，不代理这些 GitHub 清单。候选版 `--addr` 默认为 `127.0.0.1:8080`，上表旧值 `:8080` 描述 v1.0.2。初始化前先看[已有 Gateway 风险和下载源说明](../guide/quickstart.md)。本地清单不包含容器镜像，也不证明控制器/CNI 兼容。
+这些参数拒绝 URL 内嵌凭据、查询和片段。`--china-mirror` 配置 k3s/仓库源，不代理这些 GitHub 清单。初始化前先看[已有 Gateway 风险和下载源说明](../guide/quickstart.md)。本地清单不包含容器镜像，也不证明控制器/CNI 兼容。
 
 ## `kubeberth login`
 
@@ -147,7 +149,7 @@ kubeberth backup --db-dsn /var/lib/kubeberth/kubeberth.db
 
 该命令直接更新数据库中的账户并启用登录。先核对数据库路径、目标用户名与备份。已发布 v1.0.2 只支持 `--password` 参数，至少 6 个字符；参数可能进入进程列表，不要把实际密码写入命令、历史或脚本文件。
 
-**v1.1.0-rc.1 候选版：** 新增 `--password-stdin`，从标准输入读取到 EOF，接收纯文本并允许末尾 LF/CRLF，不是 JSON。与 `--password` 同用或空白输入会被拒绝。重置成功后撤销该目标用户先前的控制台会话，不影响其他用户。
+**v1.1.0：** 新增 `--password-stdin`，从标准输入读取到 EOF，接收纯文本并允许末尾 LF/CRLF，不是 JSON。与 `--password` 同用或空白输入会被拒绝。重置成功后撤销该目标用户先前的控制台会话，不影响其他用户。
 
 推荐由可信提示程序或凭据管理器通过进程管道输入。以下示例使用内存传值，不通过 shell；先将 `ISOLATED_DB` 设为隔离恢复数据库路径、`ADMIN_USERNAME` 设为目标账户。密码不会作为命令行参数、文件或输出保存。
 
@@ -166,6 +168,9 @@ subprocess.run([
 ], input=(password + "\n").encode(), check=True)
 ```
 
-正式旧版恢复必须先在隔离备份验证数据库兼容性。开发 CLI 仅用于已验证的操作，不替换正式服务，也不应以启动开发服务的方式尝试升级原数据库。实测中的临时开发构建与正式 v1.0.2 服务分开，详见[实测教程](../guide/field-test.md)。
+恢复旧数据库前，先在隔离恢复副本中验证目标 CLI；二进制、数据库与加密材料需匹配。
 
-[接入资料与v1.1.0-rc.1 技能说明](../guide/ai-workflow.md#skill-safety)
+[接入资料与技能说明](../guide/ai-workflow.md#skill-safety)
+
+<!-- Preserve existing section links. -->
+<span id="引导下载源-v1-1-0-正式版"></span>

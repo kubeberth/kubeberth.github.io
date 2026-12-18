@@ -1,7 +1,5 @@
 # Guardrail proxy and 403 responses
 
-The **v1.1.0-rc.1 release candidate** workload reference, ServiceAccount and egress policies have a separate [scope and acceptance checklist](./control-scope.md). These proxy checks do not replace cluster-wide admission control or prove CNI enforcement.
-
 An assistant can deploy workloads with the `kubeconfig.yaml` in its access pack. When a guardrail blocks a managed resource, the proxy explains why and can suggest a request workflow.
 
 **A typical storage request**
@@ -32,6 +30,10 @@ These four controls are enabled by default. Read `space.guardrails` from `GET /o
 | `blockStatefulDelete` | Deleting a PVC or StatefulSet | Ask an administrator to review the impact and backups |
 
 The proxy also checks Pods and common workloads for high-risk settings such as `privileged`, `hostNetwork`, `hostPID` and `hostIPC`.
+
+## Optional workload restrictions
+
+In v1.1.0, administrators can allowlist Secret and ServiceAccount names or disable ServiceAccount automount per space. Empty enabled allowlists deny all corresponding references; an omitted account is checked as `default`. With these rules enabled, use complete native manifests with `kubectl create` or `kubectl replace`. PATCH and server-side apply are rejected when the proxy cannot safely inspect retained fields. See [control scope](./control-scope.md) for supported workloads and egress behavior.
 
 ## Request storage after a 403 {#storage-example}
 

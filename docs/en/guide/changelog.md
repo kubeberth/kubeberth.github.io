@@ -1,59 +1,51 @@
-# Platform changelog
+# Changelog
 
-**Updated: 2026-12-18.** Platform versions here are separate from [application releases](./releases.md).
+The current stable release is **v1.1.0**, published on **2026-12-18**. This page tracks the platform; [release promotion](./releases.md) manages application versions separately.
 
 ## Choose a version
 
-| Version | Confirmed status | Changes and selection guidance |
-| --- | --- | --- |
-| [v1.0.2](https://github.com/kubeberth/kubeberth/releases/tag/v1.0.2) | Published 2026-12-17; not a prerelease | Fixes proxy log masking, diagnostics, TCP URLs, space wake-up, gateway ports and release digest/PVC/temporary-route handling; expands MCP write tools. Current stable release; review the known limits below before installing. |
-| [v1.0.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.0.1) | Published 2026-12-17; not a prerelease | Adds container escape defenses, a database schema guard, pre-migration SQLite backup and the backup command. Evaluate upgrading if affected by issues addressed in v1.0.2. |
-| v1.0.0 | Historical Git tag; no release assets listed | Tagged commit includes OAuth2/OIDC, plugin uninstall, Helm delivery and audit CSV. This does not establish downloadable assets. |
-| v0.4.0 / v0.3.0 / v0.2.0 | Historical Git tags; no release assets listed | Historical development milestones. Test larger upgrades on a restored copy first. |
-| [v1.1.0-rc.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.0-rc.1) | Published 2026-12-18 as a prerelease; v1.0.2 remains stable | Access security, workload reference/egress controls, explicit task audit and resource governance. Review the [bounded acceptance evidence](./control-scope.md) and [compatibility](./compatibility.md#in-development). This is not a full-platform production guarantee. |
+GitHub `latest` currently points to v1.1.0. Without `KUBEBERTH_VERSION`, the installer follows stable releases. Pin a version for production or reproducible installation. The [CNB installation guide](./china-install.md) specifies both the domestic source and v1.1.0.
 
-Both stable releases contain Linux/macOS AMD64/ARM64 binaries, `install.sh` and `sha256sums.txt`. Select an explicit version and architecture, and verify checksums. A moving latest installer does not pin your version.
+| Version | Status and changes |
+| --- | --- |
+| [v1.1.0](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.0) | Current stable release: workload constraints, task audit, resource governance and safer onboarding |
+| [v1.1.0-rc.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.0-rc.1) | Historical prerelease; evaluate moving existing installations to stable |
+| [v1.0.2](https://github.com/kubeberth/kubeberth/releases/tag/v1.0.2) | 2026-12-17: improved proxy redaction, diagnostics, TCP addresses, wake-up, gateway ports, PVC and temporary routes; expanded MCP tools |
+| [v1.0.1](https://github.com/kubeberth/kubeberth/releases/tag/v1.0.1) | 2026-12-17: container escape checks, schema version checks, pre-migration SQLite backups and the backup command |
+| v1.0.0, v0.4.0, v0.3.0, v0.2.0 | Historical source tags without listed release assets |
 
-## v1.1.0-rc.1 release candidate (2026-12-18)
+## v1.1.0
 
-- Existing development changes cover access-pack CA verification, readonly request checks, safer onboarding output, approval history and Gateway bootstrap checks. Confirm release behavior from final tests and assets.
-- Workload Secret/ServiceAccount/network controls, explicit task correlation, resource usage, idle investigation and concurrent acceptance are tracked in the [verification checklist](./control-scope.md). Their presence here does not claim completion.
-- The [field tutorial](./field-test.md) retains its original test environment and version boundary; it is not an rc.1 validation report. Installation on China networks has a [separate guide](./china-install.md).
+- **Workload constraints:** optional per-space Secret and ServiceAccount allowlists and disabled ServiceAccount automount. Strict rules require complete native manifests; writes that cannot be inspected reliably need administrator handling.
+- **Egress networking:** an optional NetworkPolicy allows only DNS to `kube-system`. It requires CNI enforcement. Review dependencies before enabling it and test actual connections afterward.
+- **Task audit:** the proxy, OpenAPI and MCP accept explicit labels. Timelines stay within a space and issuing credential and distinguish submission, decisions and elapsed leases.
+- **Resource governance:** requests, actual CPU/memory, sample coverage and requested PVC capacity are shown separately. Missing or partial samples remain unknown; idle clues require human review.
+- **Onboarding and approvals:** improved HTTPS verification and skill text, `login --ca-file`, `reset-password --password-stdin`, and protection against duplicate requests and concurrent decisions.
+- **Installation and bootstrap:** explicit sources, integrity checks and offline packaging; loopback by default for `init-cluster`, with existing Gateway API CRDs checked before reuse.
 
-## Known limits of the published release
+Assets include Linux/macOS AMD64/ARM64 binaries, `install.sh` and `sha256sums.txt`. See the [release notes](https://github.com/kubeberth/kubeberth/releases/tag/v1.1.0), [control scope](./control-scope.md) and [tested combinations](./compatibility.md).
 
-Confirmed v1.0.2 limits affect readonly OpenAPI request checks, HTTPS kubeconfig certificate verification and authorization material in skill text. Fixes are available in the v1.1.0-rc.1 candidate; stable v1.0.2 is unchanged. Development checks do not establish released-asset behavior. [Read the risks and tested version boundaries](./field-test.md#release-boundaries).
+## Older access packs
 
-## Integration results and boundaries
+v1.0.2 has known limitations in readonly OpenAPI request checks, HTTPS kubeconfig verification and authorization material in skill files. v1.1.0 fixes these, but does not rewrite old packs. Reissue them after upgrading and follow the [access-file migration guidance](./ai-workflow.md#skill-safety). The [field tutorial](./field-test.md#release-boundaries) documents the older behavior.
 
-The coordinator reported official v1.0.2 offline packaging on macOS followed by a SHA-matched Linux amd64 installation inside `unshare --net`, plus isolated PostgreSQL/MySQL 8.4 dual-Store request/approval concurrency regressions passing three consecutive runs per backend. These results have separate version and environment boundaries; they do not establish full-platform external-database readiness or acceptance outside the bounded RC cluster retest below. Read the [evidence and limits](./compatibility.md#integration-evidence).
+## Upgrades and recovery
 
-The current installer defaults to stable `latest`. Select the published RC explicitly. Existing v1.0.2 HTTP access files and old skill files remain sensitive; candidate placeholder-based skill text does not rewrite old access packs. See [safe AI onboarding](./ai-workflow.md#skill-safety).
+1. Record the running version, database type/path, startup options, plugin versions and cluster dependencies.
+2. Back up the platform database and matching encryption material, and test restoration. Use `kubeberth backup` for SQLite or native PostgreSQL / MySQL tools.
+3. Start the target version against an isolated restored copy. Check login, grants, approvals, routes, releases and audit before scheduling the switch. Changing database drivers does not migrate existing data.
+4. After upgrading, check the version and key operations. To roll back, stop writes, preserve the failed state, restore pre-upgrade data and encryption material, then start the matching older binary.
 
-## RC cluster and resource acceptance boundaries
+Schema checks reject databases newer than the binary supports. Replacing the binary alone is not a data rollback. Automatic SQLite backups cover specific migration paths and do not replace manual backups. Protect application databases, PVC data and Secrets separately; see [application rollback scope](./releases.md#what-rollback-restores).
 
-A separate TLS instance and database on one Linux amd64 host passed a k3s egress allow → restrict → restore check, workload Secret/ServiceAccount/explicit-automount negative checks (403) plus a compliant deployment, task-header and native-kubectl-path queries, separate rejection/reuse records, frozen-write rejection (403) and revoked access (401). Other spaces' NetworkPolicy objects were unchanged and the existing service was unaffected. See the [bounded RC evidence](./control-scope.md#rc-cluster-check).
+The stable release reused bounded RC results without a new stable-release upgrade trial. Available results are listed in the [compatibility table](./compatibility.md#integration-evidence).
 
-The latest resource fields are aligned with current source and the bounded [Round-3 resource check](./control-scope.md#resource-round3). Resource governance covers team/space/owner views, actual CPU/memory samples separately from requests/limits, PVC requested capacity and idle investigation. Candidate publication was verified separately; it does not expand these test boundaries.
-
-## Upgrade and recover
-
-1. Record the running version, database driver and path, startup options, plugins and cluster dependencies. Read [compatibility and upgrades](./compatibility.md).
-2. Back up manually and test recovery. For SQLite, inspect `kubeberth backup --help` and keep the archive with its matching encryption material offline. Use native backup procedures for PostgreSQL/MySQL. Keep sensitive archives and configuration out of documentation and chat.
-3. Run the target version against an isolated restored copy. Check login, authorization, approvals, routes, releases and audit. Confirm plugin and image architectures before scheduling maintenance.
-4. Verify the version, storage access and critical business operations after upgrading. To revert, stop the service, preserve failure evidence, restore the pre-upgrade database and matching encryption material, and start the matching older binary. Rehearse in isolation first.
-
-::: warning Replacing a binary does not undo database changes
-The schema guard rejects newer schemas; older binaries may lack this protection. Automatic SQLite backup is attempted only before qualifying schema migrations. Failures can be logged without blocking migration, so keep a manual backup. Application snapshots exclude databases, PVC data and Secrets: see [rollback boundaries](./releases.md#what-rollback-restores).
-:::
-
-## Release and verification evidence
-
-| Scope | Status | Evidence |
-| --- | --- | --- |
-| v1.0.1 / v1.0.2 assets | Published | [GitHub Releases](https://github.com/kubeberth/kubeberth/releases) |
-| Five 0.1.0 plugin packages | Published | [Plugin v0.1.0](https://github.com/kubeberth/plugins/releases/tag/v0.1.0) |
-| Four-target runtime, cluster and database combinations | Pending verification | [Compatibility table](./compatibility.md) |
-| Build process | Workflow configured | [Release workflow](https://github.com/kubeberth/kubeberth/blob/v1.0.2/.github/workflows/release.yml); see compatibility for toolchain requirements |
-
-Start with the [browser walkthrough](../experience.md) to explore the example delivery workflow without an environment.
+<!-- Preserve existing section links. -->
+<span id="platform-changelog"></span>
+<span id="v1-1-0-stable-release"></span>
+<span id="historical-v1-1-0-rc-1-release-candidate-2026-12-18"></span>
+<span id="known-limits-of-the-published-release"></span>
+<span id="integration-results-and-boundaries"></span>
+<span id="rc-cluster-and-resource-acceptance-boundaries"></span>
+<span id="upgrade-and-recover"></span>
+<span id="release-and-verification-evidence"></span>

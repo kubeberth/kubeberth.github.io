@@ -1,175 +1,98 @@
-# Control scope and verification checklist
+# Control scope
 
-::: warning v1.1.0-rc.1 candidate published · Stable v1.0.2
-This page separates an acceptance checklist from the bounded test evidence recorded below; it does not establish coverage for untested environments. The published stable baseline in this guide is v1.0.2; v1.1.0-rc.1 is published as a release candidate; v1.0.2 remains stable. Confirm new features against final code, tests and release assets. Read the [tested version boundaries](./field-test.md#release-boundaries) and [compatibility guide](./compatibility.md) first.
-:::
+This page describes **v1.1.0**. Administrators configure clusters, teams, spaces and access grants. Developers and agents use controlled entry points to deploy workloads and request resources.
 
-## Roles and boundaries
+## Which operations are controlled
 
-- **Platform administrator**: configure policies, quotas and test identities in an isolated dev space. Keep the version, policy snapshot, cluster/CNI details and sanitized evidence.
-- **Developer / AI operator**: use the space's controlled access path for both allowed and denied cases. Reference Secret names and keys without reading values.
-- **Reviewer / team lead**: inspect requests, operation records and team usage. Check resources and application behavior after approval.
-- **Acceptance reviewer**: review negative, concurrent and cross-team cases. Record pass / fail / not run / not applicable with reasons. Missing evidence is not a pass.
-
-The proxy, OpenAPI/MCP and console have separate authorization paths. Independent cluster credentials require separate Kubernetes access controls. Use the [quickstart](./quickstart.md) for onboarding. The [browser walkthrough](../experience.md) is a simulation; the [field tutorial](./field-test.md) covers only its stated versions and environment.
-
-## Scope and evidence status
-
-| Scope | What can currently be checked | Pending acceptance for v1.1.0-rc.1 |
+| Entry point | Platform checks | What to inspect afterward |
 | --- | --- | --- |
-| Identity, permissions and quotas | Existing space authorization, write/delete/exec permissions, RBAC, ResourceQuota and storage/route requests | Verify readonly request rejection, cross-team isolation, revocation, quota boundaries and races beyond UI checks |
-| Workload Secrets | Candidate reference allowlists; an unlisted Secret returned 403 and a compliant deployment succeeded in the bounded RC retest | Continue checking environment, volume and controller variants; direct-read restrictions do not establish every indirect-reference path |
-| ServiceAccount | Unlisted accounts and missing explicit automount false returned 403 in the bounded RC retest | Check account variants, existing Pods and update paths separately |
-| Egress networking | Allow → restrict → restore passed on the temporary k3s application path; other spaces' policy objects stayed unchanged | Other CNIs, protocols and paths remain separate checks; status alone cannot prove enforcement |
-| Tasks and approvals | Existing request IDs, review records and space audit; the existing space timeline does not establish causality | Header and native kubectl task paths passed the bounded RC retest; continue checking propagation and authorization for other clients; never infer ownership from nearby timestamps |
-| Resource usage and idle investigation | Team/space/owner views distinguish actual CPU/memory samples, requests/limits and PVC requested capacity | Current fields aligned; bounded Round-3 results below; missing data is not zero and requested PVC capacity is not application data volume |
+| Access-pack kubectl / Kubernetes proxy | Grant validity, cluster and namespace, write/delete/exec permissions, production lock and workload guardrails | Kubernetes responses, Pod readiness and space audit events |
+| OpenAPI / MCP | Space authorization, write permission, freeze status and resource approval policy | Request status, approved claim name or route, and actual resource state |
+| Console | Login role and team scope; administrators configure policy and reviewers decide requests | Reviewer, review time, decision and resource result |
 
-## Release-candidate source contracts
+Independent cluster credentials bypass the KubeBerth proxy. Cluster administrators still manage Kubernetes RBAC and admission policies. ResourceQuota and other cluster settings enforce space limits; an approval screen does not replace cluster quota checks.
 
-These contracts come from this round's working tree and must follow subsequent changes. They are not released API commitments.
+## Workload and egress policies
 
-### Workload and egress policies
+Default guardrails block direct PVC creation, direct external exposure, host-directory mounts and specified stateful deletions. See [Guardrails](./guardrail-proxy.md). Administrators can enable these additional space rules, which default off:
 
-Space `guardrails` adds `restrictSecrets` / `allowedSecrets`, `restrictServiceAccounts` / `allowedServiceAccounts`, `disableServiceAccountAutomount` and `restrictEgress`. New switches default off. An enabled name restriction with an empty list permits no corresponding references. Secret reference permission does not grant direct read access.
+| Setting | Behavior when enabled |
+| --- | --- |
+| `restrictSecrets` / `allowedSecrets` | Workloads may reference only listed Secrets. An empty list denies every reference. Reference permission does not grant direct read access |
+| `restrictServiceAccounts` / `allowedServiceAccounts` | Workloads may use only listed accounts. An omitted account is checked as `default`; an empty list denies every account |
+| `disableServiceAccountAutomount` | Pod templates must explicitly set `automountServiceAccountToken: false`; projected ServiceAccount token volumes are denied |
+| `restrictEgress` | Submit `kubeberth-space-egress` for all Pods in the namespace, allowing only TCP/UDP 53 to `kube-system` |
 
-The controlled proxy inspects complete native Pod, ReplicationController, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job and CronJob templates. With strict reference rules, all PATCH operations (including server-side apply), unparseable templates, custom controllers and ServiceAccount mutations require administrator review. Use complete native manifests with create or replace. Apply can retain unchecked fields and is not an allowed alternative under these strict rules. An omitted account is checked as `default`. Disabling automount requires explicit `automountServiceAccountToken: false` and also restricts projected ServiceAccount tokens. Inspect existing Pods, external controllers and independent credentials separately.
+Reference rules inspect complete Pod, ReplicationController, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job and CronJob templates, including containers, init containers, environment references, volumes and image-pull references. With reference or automount restrictions enabled, use complete manifests with `kubectl create` or `kubectl replace`. The proxy rejects writes it cannot reliably inspect, including PATCH, server-side apply, custom controllers and ServiceAccount mutations. Existing Pods are not automatically recreated; external controllers need separate controls.
 
-The `kubeberth-space-egress` policy selects all Pods in the space and currently allows only TCP/UDP 53 to `kube-system`. Assess dependencies and CNI behavior first. Server-owned `egressPolicyStatus` values include `submitted-enforcement-unverified` for submission and `disabled` for the platform policy being off. Other NetworkPolicies can affect effective connectivity; status is not an isolation test. Name conflicts must not overwrite policies owned by others.
+Egress restrictions require a CNI that enforces NetworkPolicy and can interrupt databases, external APIs or NodeLocal DNS. Review dependencies before enabling them, then test DNS and application connections. Allow rules from other NetworkPolicies are additive. `egressPolicyStatus: submitted-enforcement-unverified` means the policy was submitted, not that traffic was blocked. `disabled` means the platform policy is off. Disabling the rule removes only the policy KubeBerth owns for that space.
 
-### Explicit tasks
+## Explicit tasks and approval records
 
-OpenAPI and the proxy accept `X-KubeBerth-Task-ID`; they can also parse `kubeberth-task/<id>` in User-Agent, and the proxy supports task paths. Every MCP tool accepts optional `taskId`; write tools propagate it to OpenAPI, while reads do not create a mutation timeline. IDs contain 1–64 ASCII letters, digits, dots, underscores or hyphens, starting with a letter or digit. Do not include business content or sensitive data. Conflicting identifiers must be rejected.
+An operator can supply a short task label for audit lookup:
 
-Console-authenticated `GET /api/v1/audit/task` requires `spaceId`, `tokenId` (the issuance record ID, never the authorization value) and `taskId`. Audit permission plus team/space and credential checks apply. A name alone never joins identities. Audit results are limited to 500 and the build query window to 100; this is not an unlimited complete history. Caller-supplied tags do not authenticate an actor as AI or prove business success. The old same-space approval audit still cannot establish causality from timing.
+- Use `X-KubeBerth-Task-ID` for OpenAPI or the proxy, and `taskId` for MCP tools.
+- Labels match `[A-Za-z0-9][A-Za-z0-9._-]{0,63}`. Labels supplied through multiple entry points must agree.
+- Correlation uses the space, issuing credential record and label. Same-name tasks from different members or credentials remain separate. Unlabelled historical records are not assigned to a task.
 
-For kubectl, use `--server` with the controlled `/tasks/<id>` path. The following is an illustrative **HTTPS URL without embedded authorization**; replace only the public hostname and non-sensitive cluster ID with your approved endpoint. Keep the issued kubeconfig outside AI-readable files. Do not adapt this example to legacy URLs containing authorization in the path, and do not disable certificate verification.
+Native kubectl can reuse an issued HTTPS kubeconfig with a task path. This example URL contains only an illustrative hostname and cluster ID:
 
 ```bash
 kubectl --kubeconfig "${KUBECONFIG:?Set the issued client configuration path}" \
-  --server https://kb.example.com/k8s-proxy/CLUSTER_ID/tasks/acceptance-01 get pods
+  --server https://kb.example.com/k8s-proxy/CLUSTER_ID/tasks/deploy-01 get pods
 ```
 
-### Resource usage and idle investigation
+This task-path method does not apply to `--raw`. See the [OpenAPI / MCP reference](../reference/openapi-mcp.md#explicit-task-audit-v1-1-0-stable-release) for detail APIs and fields.
 
-Resource governance groups resources by team, space and responsible owner. Current source registers console-authenticated `GET /api/v1/governance`, with optional `clusterId` / `teamId` filters. Global administrators can inspect authorized clusters; leads stay within their team, while other members are further limited to spaces they own. The response contains `sampledAt`, `spaces` and `memberBasis: space_owner`: owner attribution is not resource-creator attribution. Inventory aliases for the same cluster/namespace are counted once. The source fields below are aligned; the bounded Round-3 cluster results are recorded below.
+Approval records show the requester, space, submission time, reviewer, review time and decision. Check PVC binding, route connectivity and application readiness after approval. Caller-supplied labels do not identify an actor as AI or prove application success. Nearby timestamps within one space do not establish causality. An elapsed lease record does not prove resource reclamation.
 
-Keep these measurements separate:
+## Resource usage and idle investigation
 
-- **Actual CPU/memory samples**: observations from the metrics source, with sample time, source and availability. They are not historical usage totals; missing or failed samples must not become zero.
-- **Resource requests and limits**: configured scheduling requests and limits. Requests are not measured consumption. A sleeping or scaled-down workload's retained template requests are not proof of current activity.
-- **PVC requested capacity**: capacity requested by the claim. This is neither the amount of application data nor used filesystem capacity.
-
-Current per-space fields:
+Resource governance groups resources by team, space and space owner. Team leads stay within their team; other members are limited to spaces they own. `GET /api/v1/governance` accepts `clusterId` / `teamId` and returns `sampledAt`, `spaces` and `memberBasis: space_owner`. Space ownership differs from attribution to individual resource creators. Inventory aliases for the same cluster and namespace are counted once.
 
 | Field | Meaning |
 | --- | --- |
-| `usage.cpuRequestMilli` / `usage.memRequestBytes` | Requests from active Pod specifications, in millicores / bytes; not measured use |
-| `usage.cpuActualMilli` / `usage.memActualBytes` | Actual metrics, independently nullable when a dimension lacks complete usable coverage |
-| `usage.pvcRequestBytes` | Requested PVC capacity in bytes; not application data volume or used capacity |
-| `usage.podCount` / `usage.runningPods` | Active and running Pod counts; unavailable inventory remains `null` |
-| `metricsCoverage.expectedPods` / `cpuMeasuredPods` / `memoryMeasuredPods` | Expected active Pods and separately covered CPU/memory Pods; partial coverage is not a complete total |
-| `metricsCoverage.oldestSampleAt` / `newestSampleAt` | Actual sample time range; the snapshot's `sampledAt` is a separate collection time |
-| `missing` / `candidates` | Missing sources and review clues; inspect these before interpreting numeric fields |
+| `usage.cpuRequestMilli` / `usage.memRequestBytes` | Requests from active Pods, in millicores / bytes; not actual consumption |
+| `usage.cpuActualMilli` / `usage.memActualBytes` | Actual metrics; each dimension is `null` when it lacks complete usable coverage |
+| `usage.pvcRequestBytes` | Requested PVC capacity, not application data volume or used filesystem capacity |
+| `usage.podCount` / `usage.runningPods` | Active / running Pod counts; unavailable inventory remains `null` |
+| `metricsCoverage.expectedPods` / `cpuMeasuredPods` / `memoryMeasuredPods` | Expected Pod count and separate CPU / memory coverage |
+| `metricsCoverage.oldestSampleAt` / `newestSampleAt` | Actual sample range, separate from collection time `sampledAt` |
+| `missing` / `candidates` | Missing sources and clues requiring human review |
 
-A confirmed empty active-Pod inventory can return zero actual values without metric samples; distinguish this inventory-derived empty state from measured activity by checking coverage and sample times. Pod/PVC inventory failures remain unavailable, and a partial actual sample is not exposed as a complete total. Round-3 exercised complete and partial coverage on the environment below; repeat these checks on other target environments.
+Check coverage, sample times and missing sources before interpreting values. Partial samples are not complete totals. A confirmed empty active-Pod inventory can yield zero actual values; missing metrics remain unknown and do not prove zero load or idleness.
 
-Idle candidates such as sleeping spaces, no running instances, unmounted volumes or old recorded activity require human review. Absent activity history and missing samples do not prove idleness. Unmounted volumes can hold important data. Check the observation window, workload type and owner before making a decision; this workflow does not authorize automatic reclamation.
+Sleeping spaces, no running instances, unmounted volumes and old activity records are investigation clues. Owners should consider the observation window and workload purpose before acting. The platform does not reclaim resources automatically from these clues.
 
-## Minimum verification steps
+## Duplicate requests and concurrent decisions
 
-Use disposable test resources and isolated identities. Keep only HTTP status, resource kind/name, non-sensitive correlation IDs and sanitized errors. Do not retain access packs, full request URLs, environment values or Secret bodies.
+A member repeating a request for the same target may receive the existing pending or approved request. Protected request handling is serialized per cluster when reviewers approve together or approve and reject simultaneously. Later decisions cannot overwrite a completed decision. A wait timeout returns 409; check the request before retrying.
 
-### Permissions and quotas
+SQLite file locks coordinate processes accessing the same local database file. PostgreSQL / MySQL use session locks. These controls do not provide a transaction spanning Kubernetes and the database, or establish high availability. If a resource was created but its record could not be saved, or a database connection was lost, an administrator must reconcile the request with actual resources.
 
-1. Configure a space with available quota and issue readonly and deployment identities.
-2. Deploy an ordinary application with the deployment identity. Attempt writes and resource requests as readonly: expect rejection without resource creation. Inspect HTTP responses and cluster state, beyond disabled buttons.
-3. Try another team's identity against the space, requests and records. Revoke the original identity and retry access.
-4. Request resources beyond space/team budgets and inspect both rejection and Kubernetes quota. Check allowed actions alongside blocked deletion, exec, storage and exposure operations.
+## Before deployment
 
-### Workload Secrets and ServiceAccounts (release candidate)
+In a development space, check authorization and quota, then try one allowed and one denied operation. Inspect responses, resources and audit events. For Secret/account rules, submit complete workloads using listed and unlisted names. For egress rules, test DNS and required application connections.
 
-1. Prepare acceptance-only Secret names and ServiceAccounts without exposing values to AI. Configure an allowed name and an unlisted name.
-2. Check regular/init containers, individual and bulk environment references, Secret volumes, projected sources and image-pull references. Confirm supported workload kinds against final code.
-3. Test allowed/unlisted names, empty allowlists and disabled restrictions with CREATE, PUT and PATCH. Initial creation alone is insufficient.
-4. Test explicit/default accounts and automount settings. Confirm denied requests never reach upstream writes. Inspect existing Pods after policy updates; do not assume retroactive cleanup.
+See [Compatibility](./compatibility.md) for tested versions and environments. The [v1.0.2 field tutorial](./field-test.md) retains its original version. The [browser walkthrough](../experience.md) explains the workflow without connecting to a cluster.
 
-### Network restrictions (release candidate)
+<span id="integration-evidence"></span>
+<span id="rc-cluster-check"></span>
+<span id="resource-round3"></span>
 
-1. Record the CNI and its NetworkPolicy support. Establish application, DNS and required dependency behavior in a test space.
-2. Enable egress restrictions and inspect policy objects and platform status. Test expected allowed and denied connections; record destination categories without sensitive addresses.
-3. Simulate policy submission failure and confirm that UI/API status does not claim enforcement. Disable the restriction and verify cleanup and connectivity.
-4. Check IPv4/IPv6, established connections and deployment-specific boundaries separately. Mark unrun cases explicitly. Avoid default-deny experiments in shared application spaces.
+Historical test results are now listed in the [compatibility table](./compatibility.md#integration-evidence).
 
-### Explicit tasks and approval records (release candidate)
-
-1. Once the interface is final, use two distinct tasks for allowed, denied and pending operations. Check correlation IDs across submission, lookup, review and audit.
-2. Operations without a task must remain unassociated. A shared space, actor or nearby timestamp is insufficient.
-3. Check requester, space, submission time, reviewer, review time, decision and resource result. Missing fields remain unrecorded. Verify readiness and business endpoints separately after approval.
-4. Query with an identity lacking access to that team's task and check for record leaks. The existing latest-200 space audit is a troubleshooting clue, not an approval execution chain.
-
-### Team, space and owner usage / idle investigation
-
-1. Compare team, space and responsible-owner views with a test application's known requests/limits. Document ownership rules explicitly; unattributed resources must not be assigned to individuals automatically.
-2. Test available/unavailable metrics and partial cluster failures. Keep CPU/memory requests, limits and actual use distinct. Missing actual metrics do not mean zero load or idleness.
-3. Inspect actual CPU/memory sample timestamps and availability independently from configured requests/limits. Verify PVC requested capacity against the claim spec; never label it application data volume or used capacity.
-4. Review idle candidates using an observation window, workload state, requests and actual use. Explain absent metrics, scheduled workloads and scaled-down spaces. This checklist does not authorize automatic deletion or reclamation.
-
-## Concurrent acceptance
-
-These are end-to-end acceptance scenarios, not throughput or concurrency guarantees. The isolated PostgreSQL/MySQL Store concurrency checks below cover only their stated persistence paths; they do not complete these cluster scenarios. Submit two operations together in an isolated environment. Keep non-sensitive IDs, response codes and final state; inspect persisted records and cluster side effects for every case.
-
-| Scenario | Final invariant to check |
-| --- | --- |
-| Two reviewers approve one request | One effective resource allocation; consistent decision, reviewer and result; explicit duplicate-operation response |
-| Approve and reject the same request together | One final state, without a rejected request allocating resources |
-| Two requests compete for the remaining quota | No final quota overrun; unsuccessful requests do not claim approval or leave unexplained resources |
-| Workload submission races with policy update | Document effective ordering and inspect actual policy; an old-policy allowance is not evidence of new-policy protection |
-| Two tasks operate in one space | Preserve separate explicit associations; unassociated operations stay unassociated |
-
-Do not assume every conflict returns 409. Record final response codes and retry semantics from the implemented contract.
-
-## Integration evidence received {#integration-evidence}
-
-The integration coordinator reported the following on 2026-12-18. They are bounded results, not a full RC acceptance report:
-
-| Scope | Result and limit |
-| --- | --- |
-| Offline binary installation | The current `scripts/package-offline.sh` fetched official **v1.0.2** assets on macOS. The transferred bundle installed on Linux amd64 inside `unshare --net`; the binary SHA matched. This verifies the disconnected binary installation, not RC assets, k3s, images or application delivery. |
-| External-database concurrency | Two Store instances sharing an isolated PostgreSQL database, and separately MySQL **8.4**, passed request/approval concurrency regression **three consecutive times each**. The PostgreSQL version was not supplied. This is not full-platform external-DB production, upgrade/recovery, task-audit or HA acceptance. |
-
-The original [v1.0.2 field evidence](./field-test.md) remains unchanged. A bounded RC cluster retest is recorded below; the resource-interface Round-3 result is recorded below; v1.1.0-rc.1 is a published candidate and v1.0.2 remains stable. See [compatibility](./compatibility.md#integration-evidence) for the same boundaries.
-
-## Bounded RC cluster retest {#rc-cluster-check}
-
-The coordinator supplied these RC results on 2026-12-18. The environment was a **single Linux amd64 host**, with a separate TLS instance and database on the original host; the existing service was unaffected. These results do not announce release publication or establish other environments.
-
-| Check | Observed result |
-| --- | --- |
-| Egress restriction and rollback | A temporary application inside k3s was reachable, became blocked after `restrictEgress` was enabled, and was reachable again after withdrawal. NetworkPolicy objects in other spaces remained unchanged. |
-| Workload references and automount | An unlisted Secret, an unlisted ServiceAccount, and omission of explicit `automountServiceAccountToken: false` each returned 403. A compliant deployment succeeded. |
-| Explicit task correlation | Both task-ID headers and the native kubectl task path were queryable. Rejection and request reuse left separate records. |
-| Frozen and revoked access | A frozen write returned 403; access after revocation returned 401. |
-| Latest resource interface | The bounded [Round-3 resource check](#resource-round3) verified complete/partial coverage, request/sample separation, PVC requested capacity and space-owner attribution. |
-
-The egress result applies to this k3s test path only, not every CNI, protocol, established connection or network destination. Queryable task records do not prove business success or an unlimited immutable history. The original [v1.0.2 field tutorial](./field-test.md) remains unchanged.
-
-## Round-3 resource evidence {#resource-round3}
-
-On 2026-12-18, the coordinator reported an independent **v1.1.0-rc.1** service on a real **k3s / Linux AMD64** environment. The following values are the observations from this run, not universal performance or compatibility claims. No actual endpoint or access configuration is published here.
-
-| Check | Observed result |
-| --- | --- |
-| Configured requests | Two Pods requested a combined **50m CPU / 64Mi memory**. These are scheduling requests, not measured consumption. |
-| Complete actual sample | In the same sample, actual CPU was **0m** and memory **25,739,264 bytes (about 24.55 MiB)**. CPU and memory coverage were both **2/2**; values matched the direct Metrics API output. The CPU value describes this sample only. |
-| Partial coverage and recovery | Adding a Pod waiting for scheduling changed coverage to **2/3**. Both actual CPU and memory became **`null`**, displayed as unknown rather than zero or a partial total. Removing that Pod restored the complete-coverage state. |
-| PVC requested capacity | Total **2Gi**: one **1Gi** claim was Bound; another **1Gi** claim waited for a consumer and appeared as an unmounted-volume clue. This is requested capacity, not application data volume or used capacity; the clue is not permission to delete it. |
-| Responsible owner | The space was attributed to its owner. This is space ownership, not attribution to every resource creator. |
-| Historical task timeline | An existing task timeline remained queryable after this RC instance upgrade. This is one observed upgrade path, not proof of every cross-version migration or a complete immutable history. |
-
-The run covers one cluster, architecture, independent service and observed sample window. It does not establish a long-term resource trend, every team's visibility rules, other metrics providers, high availability or external-database upgrade compatibility. Keep the earlier [RC checks](#rc-cluster-check) and [v1.0.2 field evidence](./field-test.md) within their separate boundaries. v1.1.0-rc.1 is published as a candidate; v1.0.2 remains stable.
-
-## Evidence and release gate
-
-Each record needs: target version/commit, environment, role, policy/input summary, expectation, observation, status, evidence location, reviewer and date. Evidence contains sanitized metadata only. Record code inspection, unit tests, browser simulation and real-cluster verification separately.
-
-Before adopting the candidate, check actual source fields, test results and uncovered boundaries. Unrun items remain unverified. This checklist does not replace [upgrade recovery rehearsal](./compatibility.md) or [application data and rollback checks](./releases.md).
+<!-- Preserve existing section links. -->
+<span id="control-scope-and-verification-checklist"></span>
+<span id="roles-and-boundaries"></span>
+<span id="scope-and-evidence-status"></span>
+<span id="stable-release-source-contracts"></span>
+<span id="explicit-tasks"></span>
+<span id="minimum-verification-steps"></span>
+<span id="permissions-and-quotas"></span>
+<span id="workload-secrets-and-serviceaccounts-stable-release"></span>
+<span id="network-restrictions-stable-release"></span>
+<span id="explicit-tasks-and-approval-records-stable-release"></span>
+<span id="team-space-and-owner-usage-idle-investigation"></span>
+<span id="concurrent-acceptance"></span>
+<span id="evidence-and-release-gate"></span>

@@ -1,33 +1,59 @@
 # Installing on restricted networks and offline hosts
 
-There are two downloads: obtaining `install.sh`, and the installer's download of the KubeBerth binary. `GH_PROXY` and `KUBEBERTH_RELEASE_BASE` configure the second step. Save the installer from the website, or transfer it from a workstation with the source checkout. No public proxy is selected automatically, and the installer does not upload host data.
+Install the final release **v1.1.0** from the [CNB distribution repository](https://cnb.cool/kubeberth/releases). The installer, binary and checksum manifest all use domestic addresses. No login, GitHub or GitHub API access is required.
 
-For the observed server path of about 22KB/s, a 69MB binary takes roughly 53 minutes. Prefer a [complete offline bundle](#build-a-complete-offline-bundle-with-one-command) from a connected workstation, or a [trusted release mirror](#an-explicit-release-mirror), before attempting more server-side direct/API downloads.
-
-## Server verification contract
-
-This quick network attempt allows 60 seconds per request and a 90-second total budget, and fails after 20 seconds below 32KiB/s. It intentionally stops the observed slow path early; switch to a mirror or offline bundle on failure. Run from a directory containing `install.sh`. Success installs the explicit RC into a user directory without starting services or initializing a cluster:
+Linux/macOS and AMD64/ARM64 are supported. You need `curl` and either `sha256sum` or `shasum`. Copy the entire block below. It downloads, verifies and installs in a separate shell using a fresh temporary directory, then removes only that temporary directory. It preserves files in your current directory and your terminal settings.
 
 ```sh
-mkdir -p "$HOME/.local/bin"
-KUBEBERTH_VERSION=v1.1.0-rc.1 \
-KUBEBERTH_DOWNLOAD_MODE=api \
-KUBEBERTH_DOWNLOAD_TIMEOUT=60 KUBEBERTH_TOTAL_TIMEOUT=90 \
-KUBEBERTH_SPEED_LIMIT=32768 \
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" \
+sh <<'KUBEBERTH_INSTALL' || printf '%s\n' 'Installation failed. See the error above.' >&2
+set -eu
+work_dir=$(mktemp -d "${TMPDIR:-/tmp}/kubeberth-install.XXXXXX")
+trap 'rm -rf -- "$work_dir"' 0
+trap 'exit 1' HUP INT TERM
+cd "$work_dir"
+
+# 1. Download the pinned installer from CNB.
+export KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download
+export KUBEBERTH_VERSION=v1.1.0
+export KUBEBERTH_INSTALL_DIR="${KUBEBERTH_INSTALL_DIR:-$HOME/.local/bin}"
+unset KUBEBERTH_OFFLINE_DIR KUBEBERTH_DOWNLOAD_DIR
+curl -q -fLs --proto '=https' --proto-redir '=https' \
+  --connect-timeout 10 --max-time 60 \
+  "$KUBEBERTH_RELEASE_BASE/$KUBEBERTH_VERSION/install.sh" -o install.sh
+
+# 2. Verify the installer before executing it.
+printf '%s  install.sh\n' \
+  9dec865b5b40f3fceae30201a2498aed70783d92832af8096611b02b11800528 \
+  > install.sh.sha256
+if command -v sha256sum >/dev/null 2>&1; then
+  sha256sum -c install.sh.sha256
+else
+  shasum -a 256 -c install.sh.sha256
+fi
+
+# 3. Install without sudo and confirm the version.
+mkdir -p "$KUBEBERTH_INSTALL_DIR"
+[ -w "$KUBEBERTH_INSTALL_DIR" ] || { echo 'Install directory is not writable.' >&2; exit 1; }
 sh ./install.sh
-"$HOME/.local/bin/kubeberth" version
+"$KUBEBERTH_INSTALL_DIR/kubeberth" version
+KUBEBERTH_INSTALL
 ```
 
-This candidate is published. Default `latest` remains stable v1.0.2 and does not select the RC. Supported targets are Linux/macOS on amd64/arm64. Online downloads require curl; API metadata parsing additionally requires Python 3. Every path requires `sha256sum` or `shasum`. A missing or unwritable destination uses sudo; create a writable destination first to avoid elevation.
+The output `kubeberth v1.1.0` confirms completion. The default installation directory is `$HOME/.local/bin`; optionally set `KUBEBERTH_INSTALL_DIR` to another writable directory first. Add the installation directory to `PATH` to run `kubeberth` directly. The installer also verifies the binary's SHA256 and executable header; download or verification failures preserve the previous installation.
 
-Default mode `KUBEBERTH_DOWNLOAD_MODE=auto` tries GitHub Release downloads first, then the official asset API. A working direct `latest` download does not depend on API quotas. GitHub's latest download endpoint selects a stable release; the API fallback also rejects draft and prerelease metadata. Request RCs explicitly, for example `KUBEBERTH_VERSION=v1.1.0-rc.1`.
+This installs only the platform binary, without initializing a cluster or starting services. k3s, gateways, container images and plugin dependencies need separate preparation; the domestic release base does not configure those downloads.
 
-API downloads select exact asset IDs and send `Accept: application/octet-stream`. They do not simply reuse `browser_download_url`. The [official GitHub API documentation](https://docs.github.com/en/rest/releases/assets#get-a-release-asset) allows either a streamed file or a redirect. Access to `api.github.com` therefore does not guarantee access to `release-assets.githubusercontent.com`: both download routes can encounter the same blocked destination. Rate limits, unreachable redirects and TLS failures stop installation and preserve the previous binary. Source URLs and raw curl diagnostics are suppressed because proxy URLs can contain credentials; TLS verification remains enabled.
+## If a download fails
+
+The domestic path needs access to `cnb.cool` and `asset.cnb.cool`. Check DNS, HTTPS egress and your system clock. Retry the complete block, keeping its CNB release base and pinned version. An explicit domestic source fails without silently switching to GitHub. Download or verification failures preserve the previous installation.
+
+For a persistently slow connection, adjust the timeouts below or [build a complete offline bundle](#build-a-complete-offline-bundle-with-one-command) on a connected workstation and transfer it to the target. Keep TLS and SHA256 verification enabled. Enterprise forward proxies and custom mirrors are covered below.
+
+Only when no release base, `GH_PROXY` or offline directory is set does the installer default to GitHub Release downloads and then the official asset API. API downloads can redirect to the same asset host, so they do not guarantee a better path through a restricted network. Choosing that route additionally requires Python 3 for API metadata; the CNB installation above does not require Python 3.
 
 ## Timeouts, low-speed detection and explicit retries
 
-By default the installer does not retry the same URL. `auto` mode can still fall back to the official API, but every request, fallback and retry wait shares one total budget. Limits are displayed at startup; failures preserve the previous installation instead of waiting indefinitely.
+By default the installer does not retry the same URL. Every request and retry wait shares one total budget. An explicit CNB or custom release base never falls back to GitHub. Limits are displayed at startup; failures preserve the previous installation instead of waiting indefinitely.
 
 | Environment variable | Default | Range and meaning |
 | --- | --- | --- |
@@ -41,36 +67,25 @@ By default the installer does not retry the same URL. `auto` mode can still fall
 
 Use decimal integers without leading zeros. Each request's effective timeout is capped by the remaining total budget. The budget covers downloads, not offline verification, unpacking or administrator installation. Retries apply only to transient connection/transfer failures and HTTP 408, 429, 500, 502, 503 and 504. TLS/certificate failures are not retried. Every retry restarts the file; range/resume is not used. Rerunning the command also starts over; avoid unbounded scheduler retries.
 
-Only if you explicitly accept a slow transfer, increase the limits, for example 80 minutes per request within a 90-minute total budget. TLS, hash and executable-header checks remain enabled:
-
-```sh
-KUBEBERTH_DOWNLOAD_MODE=api \
-KUBEBERTH_CONNECT_TIMEOUT=15 \
-KUBEBERTH_DOWNLOAD_TIMEOUT=4800 KUBEBERTH_TOTAL_TIMEOUT=5400 \
-KUBEBERTH_DOWNLOAD_RETRIES=1 KUBEBERTH_RETRY_DELAY=2 \
-KUBEBERTH_VERSION=v1.1.0-rc.1 \
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
-```
-
-For the observed slow connection, prefer a mirror or offline bundle over larger limits. `Ctrl-C` stops an attempt early; unverified files never replace the old installation.
+For a slow transfer, set `KUBEBERTH_DOWNLOAD_TIMEOUT=4800` and `KUBEBERTH_TOTAL_TIMEOUT=5400` inside the block before running the installer. Retain TLS and hash verification. `Ctrl-C` cancels the attempt and cleans up its temporary files.
 
 ## An explicit release mirror
 
-Use an existing trusted HTTPS static server; no new paid service or upload service is needed. Mirror the binary and original checksum manifest from the same official release using this layout:
+The examples below assume a separately saved and verified `install.sh`; the recommended block removes its temporary copy on exit. Use an existing trusted HTTPS static server; no new paid service or upload service is needed. Mirror the binary and original checksum manifest from the same official release using this layout:
 
 ```text
-<base>/v1.1.0-rc.1/kubeberth-linux-amd64
-<base>/v1.1.0-rc.1/kubeberth-linux-arm64
-<base>/v1.1.0-rc.1/sha256sums.txt
+<base>/v1.1.0/kubeberth-linux-amd64
+<base>/v1.1.0/kubeberth-linux-arm64
+<base>/v1.1.0/sha256sums.txt
 ```
 
 ```sh
 KUBEBERTH_RELEASE_BASE="${RELEASE_BASE:?Set a trusted HTTPS release directory}" \
-KUBEBERTH_VERSION=v1.1.0-rc.1 \
+KUBEBERTH_VERSION=v1.1.0 \
 KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
 ```
 
-The installer adds only `/<version>/<asset>`, without a repository or `/releases/download/` prefix. To support `latest`, mirror operators must provide `<base>/latest/`, keep it stable-release-only, and update binaries and checksums together. This path does not query GitHub metadata. Prefer pinned versions for production.
+The installer appends only `/<version>/<asset>` to the base; include any path prefix required by your mirror service in the base itself. Failure of an explicit mirror stops installation without falling back to GitHub. To support `latest`, mirror operators must provide `<base>/latest/`, keep it stable-release-only, and update binaries and checksums together. This path does not query GitHub metadata. Prefer pinned versions for production.
 
 ## GitHub URL proxies and enterprise forward proxies
 
@@ -78,7 +93,7 @@ A GitHub proxy prepends a trusted URL to the original download URL: `<proxy>/htt
 
 ```sh
 GH_PROXY="${TRUSTED_GH_PROXY:?Set a trusted HTTPS proxy base}" \
-KUBEBERTH_VERSION=v1.1.0-rc.1 \
+KUBEBERTH_VERSION=v1.1.0 \
 KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
 ```
 
@@ -89,7 +104,7 @@ An enterprise forward proxy supplies network egress through curl's standard envi
 ```sh
 : "${HTTPS_PROXY:?Configure HTTPS_PROXY using your organization policy first}"
 export HTTPS_PROXY
-KUBEBERTH_VERSION=v1.1.0-rc.1 sh ./install.sh
+KUBEBERTH_VERSION=v1.1.0 sh ./install.sh
 ```
 
 curl also honors `NO_PROXY`. For enterprise TLS interception, point `CURL_CA_BUNDLE` at an administrator-provided CA file; do not use `-k`. The installer uses `curl -q` to avoid user `.curlrc` debug settings. Avoid `sh -x` with sensitive environment variables. sudo can clear proxy settings; download into a writable directory before performing an administrator installation.
@@ -106,7 +121,7 @@ cd kubeberth-download
 Then download and verify a complete bundle with one command:
 
 ```sh
-sh scripts/package-offline.sh linux amd64 v1.1.0-rc.1 ./kubeberth-linux-amd64-offline.tar.gz
+sh scripts/package-offline.sh linux amd64 v1.1.0 ./kubeberth-linux-amd64-offline.tar.gz
 ```
 
 Use `arm64` instead of `amd64` for ARM hosts; `darwin` is also supported. The workstation may use a different architecture: packaging never executes the downloaded binary. Set the same explicit mirror/proxy variables or `KUBEBERTH_DOWNLOAD_MODE=api` before this command if needed. Existing archives are never overwritten.
@@ -126,7 +141,7 @@ The archive includes the verified binary, original `sha256sums.txt`, release sel
 
 ```sh
 KUBEBERTH_OFFLINE_DIR=./kubeberth-offline \
-KUBEBERTH_VERSION=v1.1.0-rc.1 \
+KUBEBERTH_VERSION=v1.1.0 \
 KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
 ```
 

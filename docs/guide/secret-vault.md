@@ -1,7 +1,5 @@
 # 密钥盲引用与日志脱敏
 
-**v1.1.0-rc.1 候选版** 的工作负载引用、ServiceAccount 与出口策略见[管控范围和验收清单](./control-scope.md)。代理检查不替代集群级准入控制，策略下发也不证明 CNI 已执行隔离。
-
 部署应用时，AI 只需知道 Secret 的名称和字段名。管理员在集群中保存实际值，AI 生成引用，Kubernetes 在容器启动时注入对应的值。
 
 **管理员录入 → AI 查询字段名 → 工作负载引用 → 排障日志按规则脱敏**
@@ -48,6 +46,8 @@ env:
         name: vault-app-secrets
         key: DATABASE_URL
 ```
+
+空间开启 `restrictSecrets` 时，管理员还需将该 Secret 名称加入 `allowedSecrets`；能查看元数据不等于允许引用。启用严格工作负载规则后，使用完整原生清单执行 `kubectl create` 或 `kubectl replace`。
 
 部署后检查 Pod 就绪状态和应用连接情况，无需输出环境变量。如果容器提示找不到 Secret 或字段，先对照目标空间的元数据检查名称和大小写。
 

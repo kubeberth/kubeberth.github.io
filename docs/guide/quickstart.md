@@ -8,24 +8,21 @@
 | 已有集群的管理员 | 先走 2A，再[创建团队与空间](./admin-handbook.md) |
 | 空白 Linux 主机的管理员 | 走 2B，先 dry-run 检查再执行 |
 | 国内受限网络 | [下载、镜像与离线准备](./china-install.md) |
-| 审批人 / 验收者 | [管控范围与验证清单（候选版）](./control-scope.md) |
+| 审批人 | [管控范围](./control-scope.md) |
 
-**v1.1.0-rc.1 候选版已发布，稳定版仍为 v1.0.2**；下方稳定版安装不包含候选版新增管控。安装前先核对[版本更新日志](./changelog.md)。
-
-
-**平台管理员**按下方步骤启动控制台、接入开发集群，再为团队创建空间模板。**已收到邀请的成员**直接[领取 AI 接入包](./ai-workflow.md)，无需另装控制平面。
+本文使用 **v1.1.0**。已收到邀请的成员可直接[领取 AI 接入包](./ai-workflow.md)。
 
 ## 1. 安装 KubeBerth
 
-在运行控制平面的主机上选择一种安装方式。安装脚本会根据操作系统和 CPU 架构下载二进制文件，默认安装到 `/usr/local/bin`。内置 SQLite，首次体验无需配置外部数据库。
+在运行控制平面的主机上选择一种安装方式。安装脚本会根据操作系统和 CPU 架构下载二进制文件，默认安装到 `/usr/local/bin`。内置 SQLite，首次体验无需配置外部数据库。 国内网络优先查看[国内下载与离线指南](./china-install.md)，按其中的 CNB 下载步骤操作。下方示例使用 GitHub，可选代理需由使用方提供。
 
 ::: code-group
 ```bash [在线安装]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.0.2 sh
+curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.1.0 sh
 ```
 
-```bash [国内下载加速]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.0.2 GH_PROXY="${TRUSTED_GH_PROXY:?请先设置可信 HTTPS 代理基址}" sh
+```bash [可选 GitHub 代理]
+curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.1.0 GH_PROXY="${TRUSTED_GH_PROXY:?请先设置可信 HTTPS 代理基址}" sh
 ```
 
 ```bash [离线安装 · Linux AMD64]
@@ -33,23 +30,11 @@ sudo install -m 0755 ./kubeberth-linux-amd64 /usr/local/bin/kubeberth
 ```
 :::
 
-国内加速选项通过第三方代理下载 GitHub 发布文件。离线安装时，先从 [GitHub Releases](https://github.com/kubeberth/kubeberth/releases) 下载匹配的 Linux / macOS、AMD64 / ARM64 文件并按 `sha256sums.txt` 校验，再传至目标主机。也可从源码运行 `make build-linux` 生成 `bin/kubeberth-linux-amd64`。
+可选代理通过使用方指定的第三方地址下载 GitHub 发布文件。离线安装时，先从 [GitHub Releases](https://github.com/kubeberth/kubeberth/releases) 下载匹配的 Linux / macOS、AMD64 / ARM64 文件并按 `sha256sums.txt` 校验，再传至目标主机。也可从源码运行 `make build-linux` 生成 `bin/kubeberth-linux-amd64`。
 
-当前官网安装器默认连接超时 10 秒、低于 1 KiB/s 持续 20 秒时终止该请求、单次请求最多 300 秒，全部下载与回退共享 600 秒预算，默认不重试同一 URL。`auto` 模式直连失败后可回退官方资产 API，不自动选择第三方；API 重定向仍可能受相同网络限制。下载后校验同一发行版的 `sha256sums.txt`，失败保留旧安装。约 22 KB/s 的现场链路优先[工作站打离线包或可信镜像](./china-install.md)，不要反复等候直连。
+执行 `kubeberth version`，固定版本安装应显示 `v1.1.0`。省略 `KUBEBERTH_VERSION` 时，安装器通过 GitHub `latest` 跟随未来稳定版。下载较慢或网络受限时，使用[国内源或离线安装](./china-install.md)。已有实例请先按[升级步骤](./changelog.md#升级与恢复)准备。
 
-执行 `kubeberth version` 确认能看到版本号。接下来 **A、B 任选其一**。
-
-## 稳定版还是候选版？
-
-上面的在线命令固定安装已发布稳定版 **v1.0.2**，使用前先读[已知接入安全限制](./field-test.md#release-boundaries)。当前安装器可安装旧二进制，但不会修复旧二进制自身的问题。`latest` 选择稳定版，不会自动选择 RC。
-
-**v1.1.0-rc.1 已发布为预发布版，稳定版仍为 v1.0.2。** 显式安装候选版：
-
-```bash
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.1.0-rc.1 sh
-```
-
-安装后核对 `kubeberth version` 和校验值，在隔离恢复副本评估。默认 `latest` 仍选择稳定版 v1.0.2。参照[版本选择](./changelog.md)和[有限范围证据](./compatibility.md#integration-evidence)，安装器与二进制版本需分别记录。
+接下来 **2A、2B 任选其一**。
 
 ## 2A. 已有开发集群
 
@@ -74,7 +59,7 @@ kubeberth doctor --kubeconfig ~/.kube/config --db-dsn ./data/kubeberth.db
 ## 2B. 空白 Linux 主机
 
 ::: warning 集群已有 Gateway 时先核查
-已有集群优先走 2A。初始化或安装网关插件前，检查 Gateway API CRD、served 版本、控制器、GatewayClass 和共享 Gateway。CRD 变更作用于整个集群，可能影响其他应用。候选版的初始化会复用完整 CRD、遇缺失版本停止，但这不证明控制器兼容，也不代表已发布 v1.0.2 具有相同行为。先读[兼容性说明](./compatibility.md#in-development)。
+已有集群优先走 2A。v1.1.0 会复用完整的 Gateway API CRD，缺少所需 served 版本时停止。添加组件前检查现有控制器和共享 Gateway；CRD 变更影响整个集群。详见[部署限制](./compatibility.md#in-development)。
 :::
 
 
@@ -89,7 +74,7 @@ sudo kubeberth init-cluster \
   --dry-run
 ```
 
-检查预览的主机变更，确认后移除 `--dry-run` 再执行。不需要国内镜像时可去掉 `--china-mirror`。首次管理员注册前，保持管理端口只对本机或受限网络开放；不要先向公网开放初始化页面。远程主机可通过 SSH 隧道访问本机控制台，完成注册与 HTTPS 配置后再邀请成员。先核对实际版本生成的 systemd 监听地址。该服务使用以下路径。
+检查预览的主机变更，确认后移除 `--dry-run` 再执行。不需要国内镜像时可去掉 `--china-mirror`。首次管理员注册前，保持管理端口只对本机或受限网络开放；不要先向公网开放初始化页面。远程主机可通过 SSH 隧道访问本机控制台，完成注册与 HTTPS 配置后再邀请成员。v1.1.0 生成的 systemd 服务默认监听 `127.0.0.1:8080`；`--public-host` 只改变输出 URL，不改变监听地址。该服务使用以下路径。
 
 ```bash
 sudo kubeberth doctor \
@@ -97,9 +82,9 @@ sudo kubeberth doctor \
   --db-dsn /var/lib/kubeberth/kubeberth.db
 ```
 
-## 引导下载源（v1.1.0-rc.1 候选版）
+## 引导下载源
 
-新增参数需使用 v1.1.0-rc.1 候选版，稳定版 v1.0.2 不据此保证支持。`--china-mirror` 配置 k3s 来源与容器仓库，不代理 Gateway API / Envoy 的 GitHub 清单，也不继承安装器 `GH_PROXY`。
+v1.1.0 中，`--china-mirror` 配置 k3s 来源与容器仓库，不代理 Gateway API / Envoy 的 GitHub 清单，也不继承安装器 `GH_PROXY`。
 
 - `--github-release-proxy`：显式可信 HTTP(S) 前缀，拼接完整 GitHub Release URL；不自动选择或切换第三方。
 - `--gateway-api-source` / `--envoy-gateway-source`：各自指定可信清单 HTTP(S) 地址或**目标主机**绝对文件路径，优先于代理。
@@ -114,7 +99,7 @@ sudo kubeberth init-cluster --china-mirror --with-envoy-gateway \
   --dry-run
 ```
 
-清单离线不等于完整离线集群：k3s 安装材料、控制器/插件/业务镜像、镜像仓库与 CA 信任仍需分别准备。API 端点可达不证明发行附件重定向可达；下载完成也不证明镜像可拉取或 CNI 生效。参见[国内网络与离线安装](./china-install.md)，按目标主机实际网络复验。
+本地清单不包含 k3s 安装材料或控制器、插件和业务镜像。断网主机需分别准备这些内容，见[离线安装指南](./china-install.md)。
 
 ## 3. 验证并邀请成员
 
@@ -143,13 +128,14 @@ kubeberth serve \
 
 - 也支持 MySQL。测试时可用 `--tls-self-signed` 替代证书参数，客户端需信任该证书。
 - 使用 SQLite 时，按实际路径运行 [`kubeberth backup`](../reference/cli.md)。备份是压缩归档，可能同时含有数据库与 `.kubeberth.key`，请加密保存并限制访问。
-- 重置密码前先核对运行实例的数据库并验证隔离备份。已发布 v1.0.2 使用命令行密码参数，存在进程列表暴露风险；v1.1.0-rc.1 候选版新增标准输入方式。参照 [CLI 重置密码与版本边界](../reference/cli.md#kubeberth-reset-password)，不要将实际密码写入命令或历史。
+- 账户恢复请使用 v1.1.0 的标准输入方式，见 [CLI 重置密码](../reference/cli.md#kubeberth-reset-password)。
 
 
 继续阅读：[平台版本更新](./changelog.md) · [兼容性与升级](./compatibility.md) · [浏览器体验](../experience.md)
 
-v1.1.0-rc.1 的 `init-cluster --install-systemd` 默认监听 `127.0.0.1:8080`，先本机或 SSH 隧道注册首管理员，再配置 HTTPS。`--public-host` 只影响输出 URL，不改变监听地址。已发布版本请检查实际 systemd 配置。
 
-HTTP 兼容模式仅限本机回环体验：接入 URL 的路径可能携带授权信息。不要打印、截图、分享或记录完整接入 URL，也不要将其粘贴到对话中；团队与远程接入使用 HTTPS。
+HTTP 仅用于本机回环体验；远程接入使用 HTTPS。接入包和完整接入 URL 应由客户端私下保存，不要分享或写入日志。
 
-[实测教程：存储申请到一次 HTTP 响应](./field-test.md)
+<!-- Preserve existing section links. -->
+<span id="选择并核对安装版本"></span>
+<span id="引导下载源-v1-1-0-正式版"></span>

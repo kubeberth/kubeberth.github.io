@@ -1,5 +1,7 @@
 # OpenAPI v1 与 MCP 参考
 
+本文适用于 v1.1.0。
+
 **选入口**。脚本用 OpenAPI，AI 客户端通过 MCP 发现和调用工具，Kubernetes 原生资源清单通过接入包的 `kubeconfig.yaml` 提交给[护栏代理](../guide/guardrail-proxy.md)。
 
 **一次典型交付**
@@ -64,7 +66,7 @@ curl -sS "$KB_API/space" -H "Authorization: Bearer $KB_TOKEN"
 
 ### 启动源码构建
 
-先为空间绑定镜像仓库。将示例仓库替换为集群可访问的 Git 地址，以此为请求体调用 `POST /builds`。也可以将这些字段传给当前源码中的 `start_source_build`。
+先为空间绑定镜像仓库。将示例仓库替换为集群可访问的 Git 地址，以此为请求体调用 `POST /builds`。也可以将这些字段传给v1.1.0 的 `start_source_build`。
 
 ```json
 {
@@ -109,7 +111,7 @@ v1.0.2 的 MCP 构建工具声明 `imageName`、`dockerfile`，与 REST 请求�
 
 继续阅读 [CLI 命令行参考](./cli.md)。
 
-## 显式任务审计（v1.1.0-rc.1，候选版）
+## 显式任务审计（v1.1.0） {#显式任务审计-v1-1-0-正式版}
 
 任务标识是用户主动提供的非敏感短标签：`[A-Za-z0-9][A-Za-z0-9._-]{0,63}`。不要填写提示词、凭据、个人信息或业务正文；平台不会从内容或时间推测任务，也不会据此将操作者标为 AI。历史无标识记录保留。
 
@@ -125,11 +127,11 @@ kubectl --kubeconfig="$KUBEBERTH_KUBECONFIG" \
   -n "$SPACE_NAMESPACE" create configmap audit-check --from-literal=check=ok
 ```
 
-代理剥离 `/tasks/<taskId>` 再转发，不更改 Kubernetes 对象。正常 `create` 子命令已做真实 kubectl 回归。`--raw` 请求忽略 server 的路径前缀，不属于这一用法；需要 raw API 时使用可显式设置标头的 HTTP 客户端。不要为任务关联关闭 TLS 验证，也不要把凭据放进 URL。
+代理剥离 `/tasks/<taskId>` 再转发，不更改 Kubernetes 对象。`--raw` 请求忽略 server 的路径前缀，不属于这一用法；需要 raw API 时使用可显式设置标头的 HTTP 客户端。不要为任务关联关闭 TLS 验证，也不要把凭据放进 URL。
 
 控制台接口相对于 `/api/v1`，沿用登录会话与审计权限：管理员/运维可访问，团队负责人只能访问本团队；普通开发/测试角色不能访问任务审计接口。
 
-| 接口 | 契约 |
+| 接口 | 说明 |
 | --- | --- |
 | `GET /audit`、`GET /audit/export` | 可按 `taskId`、`tokenId`（凭据记录 ID，非凭据值）、`spaceId` 和已有过滤项精确筛选；返回范围仍受团队权限限制 |
 | `GET /audit/task?spaceId=…&tokenId=…&taskId=…` | 三项必填。关联键为**空间 + 具体凭据记录 ID + 标签**，校验团队和成员；不同成员或凭据的同名任务不合并 |
@@ -138,4 +140,4 @@ kubectl --kubeconfig="$KUBEBERTH_KUBECONFIG" \
 
 同目标申请仍幂等去重。复用响应含 `reused: true`、`requestId`、本次 `taskId`；原申请及其审批不改绑。当前任务留下 `verb: reuse`、`resource: requests`、`name: <真实申请ID>` 的独立审计事件，不复制原审批。任务详情不额外返回原因正文、仓库 URL 或构建错误原文。
 
-持久化为现有 JSON payload 的可选字段，无 DDL 迁移，SQLite/MySQL/PostgreSQL 共用读写路径；旧 payload 无字段时解码为空。SQLite 重开及历史记录兼容已回归，任务专项 MySQL/PostgreSQL 实库集成尚无本页可引用结论。另有 PostgreSQL、MySQL 8.4 隔离库双 Store 申请/审批并发各连续三次通过，不覆盖任务持久化或全平台外部库上线，见[有边界的证据](../guide/compatibility.md#integration-evidence)。按标签/凭据的审计过滤在应用层先过滤再截断，数据量大时会扫描授权范围的历史记录；列表最多显示最近 200 条，详情最多 500 条审计，SQL 构建来源为该空间最近 100 条。当前没有跨凭据合并、完整不可变审批历史或资源回收证明。
+任务标签随申请、构建或审计记录保存；没有标签的旧记录保持未关联。审计列表和导出先按条件过滤再截断，较大的历史记录可能需要更长扫描时间。列表最多返回 200 条匹配审计，任务详情最多 500 条，并使用空间最近 100 条构建记录。这些视图不跨凭据合并，也不提供每个构建步骤的不可变完整历史。[数据库实测组合](../guide/compatibility.md#integration-evidence)另列。

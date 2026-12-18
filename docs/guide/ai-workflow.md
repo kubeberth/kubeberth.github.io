@@ -2,8 +2,8 @@
 
 拿到团队邀请后，先领取空间、验证 AI 可以访问的范围，再尝试部署。管理员需提前[创建空间模板](./admin-handbook.md)。已拿到接入包的成员可以直接进入第 2 步。
 
-::: warning 先核对接入资料版本
-原版 v1.0.2 的 HTTP 接入 URL 路径可能内嵌授权，旧技能文件也可能包含授权信息。整个接入包不要进入对话或 AI 可读目录。v1.1.0-rc.1 技能说明使用环境占位符，但实际客户端配置仍属敏感材料，旧文件不会自动改写。HTTP 示例仅用于本机回环体验，团队使用 HTTPS。接入 AI 前先读[技能安全与迁移](#skill-safety)。
+::: tip 接入文件
+建议使用相同 v1.1.0 版本的 CLI 和服务端。kubeconfig 与 MCP 配置应保存在 AI 可读目录和版本控制之外，由操作员私下配置可信工具，再让助手调用。旧接入包见[迁移说明](#skill-safety)。
 :::
 
 ## 1. 领取接入包
@@ -31,9 +31,7 @@ kubeberth login \
 
 看到 `Dev Sandbox Ready` 后，检查 `./.kubeberth/` 下的 `kubeconfig.yaml`、`SKILL.md` 和 `mcp.json`。命令默认使用首个可用模板，也可用 `--template` 指定模板 ID。出现 `No Space Templates configured yet` 时请管理员检查模板，当前尚未生成文件。
 
-::: warning 保护接入文件
-接入包和 MCP 配置含访问凭据。请保存在本地受控目录，排除在版本控制之外，不要将文件内容粘贴到对话框。v1.0.2 技能说明也可能含授权信息，不应直接交给 AI；下方说明候选版修复与旧包处理方式。访问集群时由可信工具加载配置，AI 不读取配置内容。
-:::
+生成的文件应私下保存并排除在版本控制之外，不要将内容粘贴到对话中。
 
 ## 2. 只读验证
 
@@ -71,23 +69,17 @@ kubectl --kubeconfig ./kubeconfig.yaml get pods
 
 继续阅读：[平台版本更新](./changelog.md) · [兼容性与升级](./compatibility.md) · [浏览器体验](../experience.md)
 
-## 候选版：接入证书与审批历史
+## HTTPS 证书
 
-以下改进已随 v1.1.0-rc.1 候选版发布，不包含在稳定版 v1.0.2 中。采用前请核对实际版本与 `--help`：
+使用公开可信 HTTPS 时，新签发的 kubeconfig 默认使用系统信任。原生 `--tls-self-signed` 部署可嵌入公开证书；管理员也可指定 `--access-pack-ca /path/public-ca.pem`，或在公开可信反代后使用 `--access-pack-ca system`。证书 SAN 必须匹配 `--public-url`。
 
-- 新 HTTPS kubeconfig 默认使用系统证书验证。`--tls-self-signed` 可嵌入原生公开证书，`--public-url` 必须匹配证书 SAN。
-- `--access-pack-ca /path/public-ca.pem` 可指定外部公开 CA；可信反代证书与原生自签名并存时，可使用 `--access-pack-ca system` 避免自动嵌入原生证书。仅接收公开 PEM，不使用私钥文件。
-- 内置 CA 只作用于 kubectl；MCP/OpenAPI 客户端需另行配置信任。旧接入包不会自动更新，需重新签发。HTTP 兼容仍保留，但可能明文传输访问凭据和 URL，请优先 HTTPS。
-- 审批历史增加申请人、空间、申请时间、审核人、审核时间、批准/拒绝及已有资源结果。相关审计按同一 SpaceID 最近 200 条记录升序展示，没有申请关联 ID，不能认定某条操作由该审批触发。
+服务端使用私有 CA 时，v1.1.0 CLI 登录可增加 `--ca-file /path/public-ca.pem`，公开 CA 应通过可信渠道取得。MCP / OpenAPI 客户端需各自配置信任。更改 `--public-url` 不会重建已有证书或接入包；请管理员配置匹配证书并重新签发，不要关闭证书验证。
 
-v1.1.0-rc.1 CLI `login --ca-file /path/to/public-ca.pem` 仅为本次登录信任指定公开 CA，仍检查证书 SAN。通过可信独立渠道获取 CA。已有原生证书不会因更改 `--public-url` 自动更新 SAN，需配置匹配证书并重签接入包。
+## 技能说明与旧接入包 {#skill-safety}
 
-HTTP 兼容模式仅限本机回环体验：接入 URL 的路径可能携带授权信息。不要打印、截图、分享或记录完整接入 URL，也不要将其粘贴到对话中；团队与远程接入使用 HTTPS。
+v1.1.0 技能文件使用 `KUBECONFIG`、`KB_API`、`KB_TOKEN`、`KB_REGISTRY` 等占位符，描述如何调用已配置的工具，不嵌入授权值。这不意味着 `kubeconfig.yaml`、`mcp.json` 或环境实际值可以交给 AI。
 
-## 候选版：技能说明与敏感接入配置 {#skill-safety}
+v1.0.2 技能文件可能包含授权信息，HTTP 接入 URL 也可能在路径中携带授权。升级并重新签发接入包后，再向助手提供技能说明；已有文件不会自动改写。旧包若已共享，应撤销相应授权并重新签发。远程接入使用 HTTPS。
 
-已发布 v1.0.2 的 `SKILL.md` / `SKILL.en.md` 可能含实际授权信息；文件权限设为 0600 也不能使其适合交给 AI。旧版整个接入包仍应视为敏感材料，不要让 AI 读取旧技能文件、`kubeconfig.yaml`、`mcp.json` 或整个接入目录，也不要打印、上传这些文件或环境变量实际值。
-
-v1.1.0-rc.1 已将技能说明改为只引用 `KUBECONFIG`、`KB_API`、`KB_TOKEN` 和 `KB_REGISTRY` 等环境占位符；插件工具入口只使用安全的相对路径或占位符。操作员在 AI 可读文件之外私下设置真实环境值；实际接入地址和授权仅保留在供可信客户端加载的配置中。给 AI 的操作指令只说明使用已配置的可信工具，不包含实际接入 URL。
-
-该改进已随候选版发布，不能据此认定旧包已安全。采用包含修复的版本后仍需重新生成接入资料；旧文件不会自动改写。若旧资料已经进入对话或共享环境，应撤销相关授权并清理已共享的内容。新技能说明不授权 AI 读取底层配置或环境实际值。
+<!-- Preserve existing section links. -->
+<span id="正式版-接入证书与审批历史"></span>

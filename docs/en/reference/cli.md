@@ -1,5 +1,7 @@
 # CLI reference
 
+This reference describes v1.1.0 unless another version is stated.
+
 Administrators start the platform with `serve` and diagnose it with `doctor`. Team members use `login` to request a development space. See the [quick start](../guide/quickstart.md) for installation.
 
 ## `kubeberth version`
@@ -58,9 +60,9 @@ Look for `no commands executed`. After checking the host and plan, run with admi
 | `--with-envoy-gateway` | `true` | Install Envoy Gateway and register the `eg` `GatewayClass` |
 | `--install-systemd` | `false` | Write and start `kubeberth.service`. Requires the binary at `/usr/local/bin/kubeberth` |
 | `--public-host` | Empty | Host IP or domain for the service URL |
-| `--addr` | `:8080` | Listen address written to the systemd service |
+| `--addr` | `127.0.0.1:8080` | Listen address written to the systemd service |
 
-### Bootstrap source controls (v1.1.0-rc.1, release candidate)
+### Bootstrap source controls (v1.1.0)
 
 | Flag | Default | Purpose |
 | --- | --- | --- |
@@ -68,7 +70,7 @@ Look for `no commands executed`. After checking the host and plan, run with admi
 | `--gateway-api-source` | Empty | Trusted Gateway API manifest HTTP(S) URL or absolute target-host file, overriding the proxy |
 | `--envoy-gateway-source` | Empty | Trusted Envoy manifest HTTP(S) URL or absolute target-host file, overriding the proxy |
 
-These flags reject embedded URL credentials, queries and fragments. `--china-mirror` configures k3s/registry sources and does not proxy these GitHub manifests. The candidate defaults `--addr` to `127.0.0.1:8080`; the older `:8080` value above describes v1.0.2. Review [existing Gateway risks and download sources](../guide/quickstart.md) before initialization. A local manifest does not include container images or prove controller/CNI compatibility.
+These flags reject embedded URL credentials, queries and fragments. `--china-mirror` configures k3s/registry sources and does not proxy these GitHub manifests. Review [existing Gateway risks and download sources](../guide/quickstart.md) before initialization. A local manifest does not include container images or prove controller/CNI compatibility.
 
 ## `kubeberth login`
 
@@ -147,7 +149,7 @@ The archive contains `kubeberth.db`, `manifest.json` and any `.kubeberth.key` fo
 
 This command updates an account directly in the database and enables login. Check the database path, target username and backup first. Published v1.0.2 only supports `--password`, requiring at least six characters. Arguments can appear in process listings: keep actual passwords out of commands, history and script files.
 
-**v1.1.0-rc.1 release candidate:** `--password-stdin` reads plain text to EOF, accepts a trailing LF/CRLF, and does not use JSON. Combining it with `--password` or supplying blank input is rejected. A successful reset revokes that target user's existing console sessions, leaving other users unaffected.
+**v1.1.0:** `--password-stdin` reads plain text to EOF, accepts a trailing LF/CRLF, and does not use JSON. Combining it with `--password` or supplying blank input is rejected. A successful reset revokes that target user's existing console sessions, leaving other users unaffected.
 
 Use a trusted prompt program or credential manager to supply input through a process pipe. This example passes the value in memory without a shell. Set `ISOLATED_DB` to an isolated restored database and `ADMIN_USERNAME` to the target account first. The password is not saved in arguments, files or output.
 
@@ -166,6 +168,9 @@ subprocess.run([
 ], input=(password + "\n").encode(), check=True)
 ```
 
-For recovery of an older release, validate database compatibility on an isolated backup first. Use the development CLI only for the verified operation; do not replace the release service or start a development service to upgrade the original database. Temporary development builds remained separate from the official v1.0.2 service in the [field test](../guide/field-test.md).
+For an older database, validate the target CLI against an isolated restored copy before account recovery. Keep the binary version, database and encryption material matched.
 
-[Access files and candidate skill text](../guide/ai-workflow.md#skill-safety)
+[Access files and v1.1.0 skill text](../guide/ai-workflow.md#skill-safety)
+
+<!-- Preserve existing section links. -->
+<span id="bootstrap-source-controls-v1-1-0-stable-release"></span>

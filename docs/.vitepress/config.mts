@@ -28,7 +28,7 @@ function navigation(en: boolean) {
       {
         text: t('治理与交付', 'Governance and delivery'),
         items: [
-          page('管控范围与验证（候选版）', 'Control scope (release candidate)', 'guide/control-scope'),
+          page('管控范围与验证（正式版）', 'Control scope (stable release)', 'guide/control-scope'),
           page('架构概览', 'Architecture', 'guide/architecture'),
           page('护栏与 403 处理', 'Guardrails and 403s', 'guide/guardrail-proxy'),
           page('密钥与日志脱敏', 'Secrets and log masking', 'guide/secret-vault'),
@@ -69,7 +69,7 @@ export default defineConfig({
     root: {
       label: '简体中文',
       lang: 'zh-CN',
-      description: 'KubeBerth 是开源 Kubernetes 交付与治理平台。让 AI 在授权空间部署应用，由团队控制资源审批和生产发布。',
+      description: 'KubeBerth 是开源 Kubernetes 部署管控平台。开发者用 AI 更新应用，管理员限制资源用量，审核存储申请和生产发布。',
       themeConfig: {
         ...navigation(false),
         sidebarMenuLabel: '菜单',
@@ -84,7 +84,7 @@ export default defineConfig({
     en: {
       label: 'English',
       lang: 'en-US',
-      description: 'Open source Kubernetes delivery and governance for AI agents. Scope access, review requests and approve production releases.',
+      description: 'Open source Kubernetes deployment control. Let AI update applications without cluster-admin access. Administrators limit resources and review storage requests and production releases.',
       themeConfig: navigation(true),
     },
   },

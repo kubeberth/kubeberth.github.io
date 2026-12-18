@@ -1,7 +1,5 @@
 # 护栏代理与 403 处理
 
-**v1.1.0-rc.1 候选版** 的工作负载引用、ServiceAccount 与出口策略见[管控范围和验收清单](./control-scope.md)。代理检查不替代集群级准入控制，策略下发也不证明 CNI 已执行隔离。
-
 AI 可以用接入包里的 `kubeconfig.yaml` 部署应用。遇到受管资源时，代理会说明哪一步被拒绝，以及可以走哪条申请路径。
 
 **以申请存储为例**
@@ -32,6 +30,10 @@ AI 可以用接入包里的 `kubeconfig.yaml` 部署应用。遇到受管资源�
 | `blockStatefulDelete` | 删除 PVC 或 StatefulSet | 请管理员核实影响和备份 |
 
 代理还检查 Pod 和常见工作负载中的 `privileged`、`hostNetwork`、`hostPID`、`hostIPC` 等高风险设置。
+
+## 可选的工作负载限制
+
+v1.1.0 支持按空间配置 Secret、ServiceAccount 名称许可清单，以及禁止 ServiceAccount 自动挂载。开启名称限制后，空清单拒绝全部对应引用；省略账户名时按 `default` 检查。启用这些规则后，使用完整原生清单执行 `kubectl create` 或 `kubectl replace`。PATCH 和 server-side apply 无法可靠检查保留字段时会被拒绝。支持的工作负载及出口策略见[管控范围](./control-scope.md)。
 
 ## 示例一 · 申请存储 {#storage-example}
 

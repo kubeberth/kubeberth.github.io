@@ -1,7 +1,5 @@
 # Secret references and log redaction
 
-The **v1.1.0-rc.1 release candidate** workload reference, ServiceAccount and egress policies have a separate [scope and acceptance checklist](./control-scope.md). These proxy checks do not replace cluster-wide admission control or prove CNI enforcement.
-
 To deploy an application, the assistant needs the Secret name and key. An administrator stores the value in the cluster. The assistant writes a reference and Kubernetes supplies the value when the container starts.
 
 **Store the Secret → list keys → reference a key → review redacted diagnostics**
@@ -48,6 +46,8 @@ env:
         name: vault-app-secrets
         key: DATABASE_URL
 ```
+
+If the space enables `restrictSecrets`, the administrator must add this Secret name to `allowedSecrets`. Metadata visibility and reference permission are separate. With strict workload rules, submit a complete native manifest using `kubectl create` or `kubectl replace`.
 
 Verify Pod readiness and application connectivity without printing environment variables. If a container reports a missing Secret or key, check the spelling and case against the metadata in the target space.
 

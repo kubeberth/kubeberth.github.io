@@ -2,8 +2,8 @@
 
 Claim a space with your team invitation, check the AI assistant’s permissions, then deploy. An administrator must [create a space template](./admin-handbook.md) first. If you already have an access pack, skip to step 2.
 
-::: warning Check the access-pack version first
-Original v1.0.2 HTTP access URLs can embed authorization in their paths, and old skill files can contain authorization material. Keep the whole pack out of chat and AI-readable files. Development skill text uses environment placeholders, but actual client configuration remains sensitive and old files are not rewritten automatically. HTTP examples are for local loopback evaluation; use HTTPS for team access. Read [skill safety and migration](#skill-safety) before connecting an assistant.
+::: tip Access files
+Use the v1.1.0 CLI with a v1.1.0 server. Keep kubeconfig and MCP configuration outside AI-readable files and version control. An operator configures trusted tools privately; the assistant uses them without reading their configuration. For older packs, see [migration](#skill-safety).
 :::
 
 ## 1. Get an access pack
@@ -31,9 +31,7 @@ kubeberth login \
 
 Look for `Dev Sandbox Ready` and check that `./.kubeberth/` contains `kubeconfig.yaml`, `SKILL.md` and `mcp.json`. The CLI uses the first available template unless you specify its ID with `--template`. If you see `No Space Templates configured yet`, ask the administrator to check the templates. No files have been generated yet.
 
-::: warning Protect your access files
-The access pack and MCP configuration contain credentials. Store them in a private local directory outside version control and keep their contents out of chat. v1.0.2 skill files can also contain authorization material and must not be handed to the assistant. Use trusted tools to load configuration without exposing its contents; see the candidate fix and old-pack handling below.
-:::
+Keep the generated files private and exclude them from version control. Do not paste their contents into chat.
 
 ## 2. Verify access without changing resources
 
@@ -71,23 +69,17 @@ If kubectl returns a 403 with `KubeBerth guardrail:`, follow the [guardrail guid
 
 Continue reading: [platform changelog](./changelog.md) · [compatibility and upgrades](./compatibility.md) · [browser walkthrough](../experience.md)
 
-## Release candidate: certificates and approval history
+## HTTPS certificates
 
-These improvements are available in the v1.1.0-rc.1 release candidate, not stable v1.0.2. Confirm your installed version and its `--help` before use:
+For publicly trusted HTTPS, newly issued kubeconfigs use system trust. Native `--tls-self-signed` deployments can embed the public certificate. Administrators can specify `--access-pack-ca /path/public-ca.pem`, or `--access-pack-ca system` behind a publicly trusted reverse proxy. The certificate SAN must match `--public-url`.
 
-- New HTTPS kubeconfigs use system certificate verification by default. `--tls-self-signed` can embed the native public certificate; `--public-url` must match its SAN.
-- `--access-pack-ca /path/public-ca.pem` selects an external public CA. With a trusted reverse proxy and native self-signed TLS, `--access-pack-ca system` avoids automatic native certificate embedding. Accept public PEM only, never private key files.
-- Embedded CA trust applies to kubectl only. Configure MCP/OpenAPI client trust separately. Existing access packs need reissuing. HTTP compatibility remains, but can transmit access credentials and URLs in plaintext; prefer HTTPS.
-- Approval history adds requester, space, request time, reviewer, review time, approve/reject and existing resource results. Related audit shows the latest 200 events for the same SpaceID in ascending order, without a request correlation ID. Do not infer that an approval caused an event.
+When the server uses a private CA, the v1.1.0 CLI accepts `login --ca-file /path/public-ca.pem`; obtain that public CA through a trusted channel. Configure MCP / OpenAPI client trust separately. Changing `--public-url` does not regenerate existing certificates or access packs. Ask the administrator for a matching certificate and reissued pack rather than disabling verification.
 
-The v1.1.0-rc.1 CLI `login --ca-file /path/to/public-ca.pem` trusts a public CA for that login only and still verifies SAN. Obtain the CA through a trusted independent channel. Changing `--public-url` does not regenerate an existing native certificate; configure a matching certificate and reissue access packs.
+## Skill text and older access packs {#skill-safety}
 
-Use HTTP compatibility only for local loopback evaluation. Access URL paths can contain authorization material. Do not print, screenshot, share, log or paste complete access URLs into chat. Use HTTPS for teams and remote access.
+v1.1.0 skill files use placeholders such as `KUBECONFIG`, `KB_API`, `KB_TOKEN` and `KB_REGISTRY`. They describe how to use configured tools without embedding authorization values. This does not make `kubeconfig.yaml`, `mcp.json` or actual environment values suitable for AI input.
 
-## Development build: skill text and sensitive access configuration {#skill-safety}
+v1.0.2 skill files may contain authorization material, and HTTP access URLs may embed it in the path. Upgrade and reissue the pack before sharing skill text with an assistant. Existing files are not rewritten automatically. If an old pack was shared, revoke the affected grant and issue a new one. Use HTTPS for remote access.
 
-Published v1.0.2 `SKILL.md` / `SKILL.en.md` files can contain authorization material. Mode 0600 does not make them suitable for AI input. Treat the entire old access pack as sensitive: do not let an agent read old skill files, `kubeconfig.yaml`, `mcp.json` or the whole access directory. Do not print or upload these files or actual environment values.
-
-The v1.1.0-rc.1 candidate changes skill text to reference environment placeholders such as `KUBECONFIG`, `KB_API`, `KB_TOKEN` and `KB_REGISTRY` only. Plugin tool references use safe relative paths or placeholders. Operators set actual environment values privately outside AI-readable files. Actual access addresses and authorization remain in configuration for trusted clients. Agent instructions refer to already configured trusted tools without including actual access URLs.
-
-This candidate change does not make existing packs safe. Regenerate access files after adopting a version containing the fix; existing files are not rewritten automatically. Revoke affected authorization and remove shared content if old files entered chat or another shared environment. New skill text does not authorize agents to read underlying configuration or actual environment values.
+<!-- Preserve existing section links. -->
+<span id="stable-release-certificates-and-approval-history"></span>

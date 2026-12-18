@@ -1,43 +1,38 @@
 # About KubeBerth
 
-KubeBerth is an open source platform for Kubernetes delivery and governance. Developers deploy from an AI assistant. Administrators set permissions, quotas and approval policies. Once tested, an app can go through production review or ship to a customer as a Helm chart.
+KubeBerth is an open source platform for Kubernetes deployment control. It connects to your team’s clusters, gives developers project spaces, and lets administrators limit resources and review storage requests and production releases. **v1.1.0** is the current stable release.
 
-**v1.1.0-rc.1 is published as a release candidate; v1.0.2 remains the latest stable release.** The additions below require the candidate; installing stable `latest` does not provide them.
+## Where your applications run
 
-## What the candidate adds
+Applications run in the Kubernetes clusters you connect. Each project space maps to a namespace. Teams can choose separate spaces or clusters for development, testing and production. KubeBerth provides the console and access tools; keep using your existing registry, CI and operations tools.
 
-- **Workload boundaries**: restrict Secret references, service accounts, automatic credential mounting and egress by space. These checks cover the controlled access path; verify network enforcement with your CNI.
-- **Tasks and evidence**: explicitly associate controlled operations, requests, reviews and builds with a task. Check stored records rather than inferring causality from nearby timestamps.
-- **Resource usage**: separate actual CPU/memory samples from configured requests. Review PVC requested capacity and idle clues by team, space and responsible owner. Missing samples stay unknown; requested capacity is not application data volume.
-- **Repeated and concurrent operations**: deduplicate requests and coordinate approvals and allocation. PostgreSQL/MySQL isolated dual-Store regressions passed three runs each; this is bounded evidence, not full-platform concurrency or HA assurance.
+To get started, connect an existing development cluster or bootstrap k3s on a fresh Linux host. The [quickstart](./quickstart.md) covers both paths. See [installation on restricted networks](./china-install.md) for domestic downloads and offline preparation.
 
-[Control scope and tested boundaries](./control-scope.md) · [Installation on restricted networks](./china-install.md) · [Stable or candidate installation](./quickstart.md)
+## Developers: deploy from familiar tools
 
-## Try a common decision
+An administrator sets up the team and space templates. Developers use an invitation to claim a space and access pack. Configure MCP in Cursor or Claude Code, or use the space configuration with an already configured kubectl client, to submit manifests, check application status and request resources.
 
-A developer needs a 20 GiB volume for PostgreSQL. The team needs to know who requested it, who approved it and which volume the app uses.
+Your AI assistant interprets your request and calls tools. KubeBerth provides those interfaces, checks access and records results. It does not include a language model or interpret chat instructions itself. Trusted clients load access configuration; keep credentials, configuration contents and the whole access pack out of AI context. [Follow the connection guide](./ai-workflow.md).
 
-1. An administrator configures a [development space template](./admin-handbook.md) with the storage guardrail on and a 10 GiB automatic approval limit per request.
-2. The developer [connects an AI agent](./ai-workflow.md). It can deploy manifests with scoped `kubectl`. Direct volume creation returns a [403 with instructions](./guardrail-proxy.md).
-3. The agent submits a request through MCP or OpenAPI and reports the pending status and reviewer. The reviewer checks the purpose, size and quota before approving or rejecting the request.
-4. After approval, the agent reads the claim name, mounts the volume and checks Pod readiness. The administrator can inspect the request record, proxy audit and space resources.
+For example, when an application needs database storage, the developer requests capacity first. The request must fit the project’s storage quota. Requests within the automatic approval allowance can proceed; larger requests need human review. After approval, mount the volume and check that the app is ready. Public access follows the same request process without giving every developer cluster administration rights.
 
-[Simulate a review](/en/#demo) · [Read the approval rules](./tri-color-approvals.md)
+## Administrators: limit resources and review requests
 
-## Keep your existing tools
+Administrators set space quotas, restrict which secrets, service accounts and outbound connections apps can use, and review storage, public access and production requests. Operations carrying a task label can be inspected alongside related requests and reviews. Unlabelled historical records are not automatically assigned to tasks.
 
-| Workflow | How KubeBerth fits |
-| --- | --- |
-| kubectl and manifests | Use a space-specific kubeconfig with your manifests. Request managed resources separately. |
-| CI and a registry | Keep building and pushing images. Configure the registry for your space. [Add a plugin](./plugins.md) if you need in-cluster builds. |
-| GitOps | Test the app in a development space and hand the exported Helm chart to your pipeline. Assign one system to manage writes in each environment. |
-| Offline delivery | [Export a Helm chart](./releases.md). Prepare images, target settings, secrets and a data migration plan separately. |
+Resource views group usage by team, space and owner. Actual CPU/memory samples are shown separately from configured requests; absent samples remain unknown. Requested storage capacity is not application data volume. Idle clues support human review and do not automatically delete data or reclaim resources. See the [control checklist](./control-scope.md) for permissions, limits and tested environments.
 
-## Know the limits
+## Move from development to production, or deliver to customers
 
-- Guardrails cover operations routed through KubeBerth. Direct cluster credentials and external pipelines need their own access policies.
-- Apps can use the secrets they mount. Scope execution rights and [secret access](./secret-vault.md) to workloads you trust.
-- Promotions and snapshot rollbacks operate on app resources. Plan database migrations, volume recovery and disaster recovery separately.
-- Optional k3s bootstrap helps you try a fresh host. Keep your existing cluster maintenance, upgrade, monitoring and alerting tools.
+After validating an application in its development space, use release channels to promote it through test and production. Review manifest differences, complete acceptance checks and request approval before a production release. Plan database migrations and business checks separately. [Read the release guide](./releases.md).
 
-[Administrator quickstart](./quickstart.md) · [Connect your agent](./ai-workflow.md) · [Architecture](./architecture.md)
+For customer delivery, export a Helm chart and separately prepare images, destination settings, secrets and data migration. Existing GitOps pipelines can consume the chart. Make it clear which system owns writes in each environment.
+
+## Understand the boundaries
+
+- Access rules apply to operations routed through KubeBerth. Independent cluster credentials and external pipelines need their own access controls.
+- Network restrictions require support and enforcement by your cluster’s CNI. A submitted policy does not prove that traffic is blocked.
+- Applications can use the secrets mounted into them. Scope execution and secret access to the application’s trust level; log redaction also has matching limits.
+- Application snapshots cover resource definitions, not business database or volume recovery. Reported tests cover only their stated versions and environments.
+
+[Free online walkthrough](../experience.md) · [Install in a development environment](./quickstart.md) · [Administrator setup](./admin-handbook.md)

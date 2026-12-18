@@ -1,5 +1,7 @@
 # OpenAPI v1 and MCP reference
 
+This reference describes v1.1.0.
+
 Use OpenAPI for scripts and MCP for tool discovery and calls from AI clients. Apply native Kubernetes manifests using the access pack's `kubeconfig.yaml` through the [guardrail proxy](../guide/guardrail-proxy.md).
 
 **Typical workflow**
@@ -64,7 +66,7 @@ New requests return HTTP 201. A duplicate pending request may return HTTP 200 an
 
 ### Start a source build
 
-Bind a registry to the space. Replace the sample repository with a Git URL accessible to the cluster and submit this JSON to `POST /builds`. The current source version of `start_source_build` accepts the same fields.
+Bind a registry to the space. Replace the sample repository with a Git URL accessible to the cluster and submit this JSON to `POST /builds`. The v1.1.0 version of `start_source_build` accepts the same fields.
 
 ```json
 {
@@ -109,7 +111,7 @@ The v1.0.2 MCP build schema advertises `imageName` and `dockerfile`, which diffe
 
 Continue to the [CLI reference](./cli.md).
 
-## Explicit task audit (v1.1.0-rc.1, release candidate)
+## Explicit task audit (v1.1.0) {#explicit-task-audit-v1-1-0-stable-release}
 
 Supply a non-sensitive label matching `[A-Za-z0-9][A-Za-z0-9._-]{0,63}`. Never include prompts, credentials, personal information or business payloads. Labels do not classify an actor as AI; unlabelled historical records remain available.
 
@@ -123,7 +125,7 @@ kubectl --kubeconfig="$KUBEBERTH_KUBECONFIG" \
   -n "$SPACE_NAMESPACE" create configmap audit-check --from-literal=check=ok
 ```
 
-The proxy removes `/tasks/<taskId>` before forwarding. The ordinary `create` command is covered by an actual kubectl regression. `--raw` ignores the server path prefix; use an HTTP client supporting explicit headers for raw API calls. Do not disable TLS verification or place credentials in URLs.
+The proxy removes `/tasks/<taskId>` before forwarding. `--raw` ignores the server path prefix; use an HTTP client supporting explicit headers for raw API calls. Do not disable TLS verification or place credentials in URLs.
 
 Console APIs use `/api/v1` and existing login sessions. Admin/ops may read audit; leads are restricted to their own team. Developer/QA roles cannot access task audit. `GET /audit` and `/audit/export` accept `taskId`, `tokenId` (credential record ID, never its value), `spaceId`, and existing filters. `GET /audit/task` requires all three: `spaceId`, `tokenId`, `taskId`. Tasks join only within the same Space, issuing credential and label, with team/member checks. Same-name tasks from different members or credentials remain separate.
 
@@ -131,4 +133,4 @@ Details return `items` (proxy/reuse audit), `timeline` (minimal request/build pr
 
 Identical resource requests still deduplicate. Reuse responses contain `reused: true`, the actual `requestId` and the current `taskId`. The original request and approval keep their ownership. The current task gets a separate audit with `verb: reuse`, `resource: requests`, and the actual request ID as `name`; it does not inherit the original approval. Timeline projections omit reason text, repository URLs and raw build errors.
 
-Task fields are optional additions to existing JSON payloads; no DDL migration is required. SQLite/MySQL/PostgreSQL share the serialization path. SQLite reopen and legacy-record compatibility are tested; task-specific live MySQL/PostgreSQL integration is not established by this report. Separately, isolated dual-Store request/approval concurrency passed three consecutive runs each on PostgreSQL and MySQL 8.4; this does not cover task persistence or full-platform database deployment. See [bounded evidence](../guide/compatibility.md#integration-evidence). Label/credential filters scan authorized historical payloads before applying the result limit. The page lists up to 200 matching operations; task details return up to 500 audits and use the latest 100 Space builds on SQL. Cross-credential merging, a complete immutable approval history and resource-reclamation evidence are outside this contract.
+Task labels are stored with the request, build or audit record. Older records without labels remain unassociated. Audit list/export filters are applied before limiting results; large histories may take longer to scan. Lists return at most 200 matching audit events; task details return at most 500 and use the latest 100 builds in the space. These views do not merge credentials or provide an immutable history of every build step. See [tested database combinations](../guide/compatibility.md#integration-evidence).
