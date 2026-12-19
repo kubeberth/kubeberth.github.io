@@ -1,0 +1,29 @@
+# Roadmap
+
+KubeBerth is for Kubernetes teams giving AI agents a role in application delivery. The test is whether an agent can finish a task with scoped access while the team retains control of production decisions and can verify the outcome.
+
+## Available in the public beta
+
+[0.1 Beta 1](./changelog.md) provides revocable space grants, a kubectl proxy, resource requests via MCP and OpenAPI, and task-level audit records. Teams can set up release tracks, sign off tests, review production releases and restore configuration. See the [field test](./field-test.md) for coverage.
+
+## Under evaluation
+
+| Question | Evidence we look for |
+| --- | --- |
+| Can the agent resume after approval? | The agent checks the original request, verifies the resource and completes a real write and read. An audit outage produces clear guidance. |
+| How can a ready replica still leave users stranded? | The console distinguishes workload readiness, Service backends and application checks. A changed endpoint set requires a fresh observation. |
+| Did we test this version? | The sign-off check uses deployed objects, image references and readiness. Earlier evidence cannot stand in for a replaced workload. |
+| Can operations recover the service? | A human reviews the objects in scope and restores their configuration. Reading the original orders checks the retained volume separately. |
+
+The [film](../experience.md#demo-film) and [team pilot guide](./pilot.md) show a development build. Check the release notes for capabilities in a particular download.
+
+## Priorities for later trials
+
+1. **Controlled access.** Test isolated agent workspaces. Give administrators a way to review independent credentials, network reachability, Kubernetes permissions and platform policy together.
+2. **Identity and evidence.** Improve the link between a member, access grant, client session and recorded result. Caller-supplied task IDs alone cannot establish who wrote a prompt.
+3. **Resumable requests.** Compare how clients handle a denial, request lookup, uncertain outcomes and revoked grants. Avoid duplicate work.
+4. **Delivery boundaries.** Verify artifact identity, approval evidence and recovery. Keep existing CI and GitOps tools and identify the system responsible for writes in each environment.
+
+These are priorities without committed release dates. General-purpose pipelines, autonomous production operations and multi-agent orchestration are outside the current scope.
+
+[Share pilot feedback](https://github.com/kubeberth/kubeberth/issues) with the version, role, redacted steps and expected and observed results. Omit access packs, raw logs and sensitive configuration.

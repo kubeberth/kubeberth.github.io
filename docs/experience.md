@@ -3,22 +3,25 @@ layout: page
 sidebar: false
 aside: false
 footer: false
-title: 免费在线体验 KubeBerth
+title: KubeBerth 实机演练与在线体验
+description: 看 Codex 如何申请存储并部署订单应用，团队如何审核生产变更、恢复配置并重新读回订单。
+head:
+  - - meta
+    - property: og:image
+      content: https://kubeberth.github.io/media/orders.zh.webp
 ---
 
-<main class="kb-experience-page">
+<main id="demo-film" class="kb-experience-page">
 
-# 免费体验一次应用交付
+# 订单服务如何上线？
 
-<p class="kb-experience-intro">观看独立 k3s 演示服务的真实控制台录屏，再用下方的浏览器交互示例了解申请与审批。</p>
-
-<p class="kb-experience-intro">录像使用早期测试界面，当前测试版的验证范围请看<a href="/guide/field-test">实机验证记录</a>。</p>
+<p class="kb-experience-intro">看 Codex 申请存储、部署应用，再由团队审批上线、恢复服务。也可以直接<a href="#walkthrough">试试存储审批</a>，无需部署集群。</p>
 
 <DemoFilm locale="zh" />
 
 <h2>浏览器交互示例</h2>
 
-<p class="kb-experience-intro">下方的 5 GiB / 20 GiB 存储申请是网页内的示例，不连接真实集群，也不是短片中的实机结果。你可以试着提交申请、作出审批决定，再继续查看部署与发布步骤。</p>
+<p class="kb-experience-intro">以下示例在浏览器中模拟。试着申请 5 GiB 和 20 GiB，对比审批路径，再继续部署与发布。所有操作只影响当前页面。</p>
 
 <div id="walkthrough">
 

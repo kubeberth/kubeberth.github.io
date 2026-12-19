@@ -274,11 +274,17 @@
   .kb-home .kb-button { padding-inline: 12px; }
 }
 
+/* A 320px viewport may reserve some of its width for the scrollbar. */
+@media (max-width: 359px) {
+  body { min-width: 0; }
+}
 .kb-experience-page { width: min(1080px, 92%); margin: 32px auto 56px; color: var(--kb-ink); }
-.kb-experience-page > h1 { font-size: clamp(26px, 3.2vw, 38px); font-weight: 700; line-height: 1.3; letter-spacing: -.025em; margin-bottom: 20px; }
+.kb-experience-page > h1 { font-size: clamp(26px, 3.2vw, 38px); font-weight: 700; line-height: 1.3; letter-spacing: -.025em; margin-bottom: 12px; text-wrap: balance; }
 .kb-experience-page .kb-sandbox { margin-top: 0; }
 @media(max-width:640px) { .kb-experience-page { margin-top: 24px; } }
 
-.kb-experience-intro { max-width: 760px; margin-bottom: 24px; color: var(--kb-body); line-height: 1.8; }
+.kb-experience-intro { max-width: 930px; margin-bottom: 14px; color: var(--kb-body); line-height: 1.8; }
 
-.kb-film-entry { margin-top: 12px; text-align: center; }
+.kb-experience-intro a { color: var(--vp-c-brand-1); text-decoration: underline; text-underline-offset: 3px; }
+.kb-experience-page > h2 { font-weight: 680; font-size: clamp(20px, 2.5vw, 26px); margin-bottom: 10px; }
+#walkthrough { scroll-margin-top: 90px; }

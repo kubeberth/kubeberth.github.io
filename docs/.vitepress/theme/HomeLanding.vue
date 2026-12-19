@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import DeliveryDiagram from './DeliveryDiagram.vue'
-import { demoFilm } from './demoFilm'
 
 const props = defineProps<{ locale: 'zh' | 'en' }>()
 const en = computed(() => props.locale === 'en')
@@ -54,7 +53,7 @@ function chooseSize(value: number) {
           <p class="kb-lead">{{ t('无需交出集群管理员权限，Codex、Claude Code 就能部署应用、申请资源。团队可审批生产发布，追溯平台内的变更。', 'Give coding agents like Codex and Claude Code scoped access to deploy apps without cluster admin privileges. Review resource requests, approve production releases and trace changes made through KubeBerth.') }}</p>
           <div class="kb-actions">
             <a class="kb-button kb-primary" :href="link('guide/first-deployment')">{{ t('首次部署指南', 'Deploy your first app') }} <span aria-hidden="true">→</span></a>
-            <a v-if="demoFilm.ready" class="kb-button" :href="link('experience#demo-film')">{{ t('观看演示', 'Watch demo') }} <span aria-hidden="true">→</span></a>
+            <a class="kb-button" :href="link('experience#demo-film')">{{ t('观看实机演练 · 2:55', 'Watch the demo · 2:29') }} <span aria-hidden="true">→</span></a>
           </div>
           <p class="kb-version"><a class="kb-link" href="https://github.com/kubeberth/kubeberth">GitHub</a><span aria-hidden="true"> · </span><a class="kb-link" :href="link('guide/changelog')">{{ t('v0.1.0-beta.1 测试版 · 版本说明', 'v0.1.0-beta.1 · Beta release notes') }} →</a></p>
         </div>

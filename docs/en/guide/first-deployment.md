@@ -24,15 +24,15 @@ Open the console on a network with restricted access. The default local address 
 
 Open **Teams & Access** and work through these three steps. You can reuse an existing team or template if it meets your needs.
 
-1. **Teams & Approvers → New Team** — Enter the approver’s name and contact details so members know whom to contact if a restriction blocks their work.
-2. **Space Templates → New Space Template** — Choose the development cluster and select **Controlled Deploy (No Exec / Raw Secrets)**. Make sure the available quota covers at least 100m CPU, 64Mi of memory and one Pod. Check which teams can use the template. Templates created by a platform administrator are available to all teams by default.
-3. **Team invites → Generate Team Invite** — Confirm the team, select the **DEV** role and check the usage limit and expiration date. Send the invitation link privately. If you’re testing both roles yourself, open the link as a member in a separate browser profile or private window.
+1. Open **Teams & Approvers → New Team**, enter the team name, approver and contact details, and select **Save**. To designate a team lead, follow the [administrator guide](./admin-handbook.md).
+2. Open **Space Templates → New Space Template**, choose the development cluster and set **Token Preset** to **Controlled Deploy (No Exec / Raw Secrets)**. Leave at least 100m CPU, 64Mi of memory and one Pod available for the example. Select **Create**.
+3. Open **Team invites → Generate Team Invite**, confirm the team, select **DEV** and review **Max Uses** and **Valid Days**. Select **Create**, then **Copy Portal Link** in the invitation list. Share the link privately with the intended member.
 
-**Check the result** — The member should see the correct team and an available template under **My development environments** in the **Employee Portal**. If the template is missing, check which teams it applies to, which cluster it uses and whether the member has reached the space limit. See the [administrator guide](./admin-handbook.md).
+**Check the result** — The Beta 1 template form has no team selector. Templates created by a platform administrator are available to all teams by default. In a separate browser profile or private window, open the invitation as a member of the intended team and join. In **My development environments**, confirm the team name and look for the template under **Request a development environment**. To check visibility for another team, use a member account for that team. If the template is missing, check the template, target cluster and per-member limit. See the [administrator guide](./admin-handbook.md).
 
 ## 3. Claim a space as a team member {#claim}
 
-Open the invitation link and join the team. Under **My development environments**, choose a template, enter an application name and click **Request a development environment**. Click **Download Pack (.zip)** and extract the archive outside your project directory, in a private folder that only you can read. If you plan to use MCP, click **Copy MCP Config** and complete the setup in a trusted client.
+On your first visit, open the invitation, check the team and role, enter your username and select **Join Team Now**. If you already joined, go straight to **My development environments**. Choose a template, fill in **Application name** and select **Request a development environment**. Select **Download Pack (.zip)** and extract the archive outside your project directory, in a private folder that only you can read. If you plan to use MCP, select **Copy MCP Config** and complete the setup in a trusted client.
 
 **Check the result** — The access card should show your space and namespace, and the extracted folder should contain `kubeconfig.yaml`. Choose either the portal or the CLI to claim your space. Each additional request creates another space. Keep the configuration files out of your repository and never send them to an assistant. See the [client setup guide](./ai-workflow.md).
 
@@ -126,7 +126,7 @@ kubectl --kubeconfig ./kubeconfig.yaml delete service/kb-hello deployment/kb-hel
 | --- | --- |
 | A member can’t reach the console or sees a certificate error | From the member’s computer, check the HTTPS URL, the certificate and the server address in the access pack. Correct the configuration and reissue the pack. |
 | HTTP 403 or a write restriction | Read the reason for the denial and check the template and space. If you’re prompted to request storage or a route, follow the [request and approval process](./guardrail-proxy.md). After approval, verify the result before continuing. |
-| `ImagePullBackOff` | Check events in **Spaces**. Use an image that your team has approved and the cluster can pull. |
+| `ImagePullBackOff` | Open the target space in **Spaces** and select **Diagnose** to review **Warning events**. Use an image that your team has approved and the cluster can pull. |
 | The Pod is ready but the application is unreachable | Use `diagnose_space` to check the number of ready Service backends (`readyCount`). Verify labels, ports and port-forwarding permissions. Check whether another process is using the local port. |
 
-When you need to share access, [configure a gateway](./plugins.md). When you’re ready to release, follow the steps [from test sign-off to production approval](./releases.md). On-call staff can use the [production operations guide](./production.md).
+When you need to share access, [configure a gateway](./plugins.md). When ready to release, send the development space, image version and verification results to a team lead, administrator or operator. They can create a version in **Releases** and [coordinate testing and production approval](./releases.md). On-call staff can use the [production operations guide](./production.md).

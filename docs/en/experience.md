@@ -3,22 +3,25 @@ layout: page
 sidebar: false
 aside: false
 footer: false
-title: Try KubeBerth online for free
+title: KubeBerth field test and interactive demo
+description: Follow an order service from a scoped storage request by Codex through production approval, recovery and order verification.
+head:
+  - - meta
+    - property: og:image
+      content: https://kubeberth.github.io/media/orders.en.webp
 ---
 
-<main class="kb-experience-page">
+<main id="demo-film" class="kb-experience-page">
 
-# Try an application delivery workflow
+# How Order Desk reaches production
 
-<p class="kb-experience-intro">Watch the real console recording from an independent k3s demo service, then explore requests and approvals with the browser example below.</p>
-
-<p class="kb-experience-intro">The recording shows an earlier test interface. See the <a href="/en/guide/field-test">current beta field test</a> for verified results.</p>
+<p class="kb-experience-intro">See which steps Codex handles and when the team takes over. You can also <a href="#walkthrough">try the approval workflow</a> without a cluster.</p>
 
 <DemoFilm locale="en" />
 
 <h2>Interactive browser example</h2>
 
-<p class="kb-experience-intro">The 5 GiB / 20 GiB storage requests below are page-only examples. They do not connect to a cluster or represent the recording’s live results. Submit a request, review it, then continue through deployment and release.</p>
+<p class="kb-experience-intro">Try requesting 5 GiB and 20 GiB. Compare approval paths, then continue through deployment and release. These actions only affect the example in this browser.</p>
 
 <div id="walkthrough">
 

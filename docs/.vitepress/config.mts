@@ -12,7 +12,7 @@ function navigation(en: boolean) {
   const plugins = page('插件', 'Plugins', 'guide/plugins')
   const reference = page('API 与 CLI', 'API & CLI', 'reference/openapi-mcp')
   return {
-    nav: [page('在线体验', 'Try it', 'experience#walkthrough'), first, guide, plugins, reference],
+    nav: [page('在线体验', 'Try it', 'experience'), first, guide, plugins, reference],
     sidebar: [
       {
         text: t('开始使用', 'Get started'),
@@ -21,10 +21,12 @@ function navigation(en: boolean) {
           first,
           quickstart,
           page('国内网络安装', 'Installation in China', 'guide/china-install'),
-          page('浏览器体验', 'Browser walkthrough', 'experience#walkthrough'),
+          page('演示与互动体验', 'Video and walkthrough', 'experience'),
+          page('团队试点手册', 'Team pilot guide', 'guide/pilot'),
+          page('产品路线图', 'Roadmap', 'guide/roadmap'),
           page('实机验证记录', 'Field test', 'guide/field-test'),
           page('管理员配置', 'Administrator setup', 'guide/admin-handbook'),
-          page('接入 AI 助手', 'Connect an AI agent', 'guide/ai-workflow'),
+          page('接入 AI Agent', 'Connect an AI agent', 'guide/ai-workflow'),
         ],
       },
       {

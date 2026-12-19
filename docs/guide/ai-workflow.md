@@ -14,8 +14,8 @@
 
 ### 我的开发环境
 
-1. 打开邀请链接或在平台地址后加 `/#/portal`，输入邀请码和用户名。团队已启用企业 SSO 时，可从控制台登录页进入。
-2. 选择模板，填写 **应用名称**，点击 **申请开发环境**。
+1. 打开邀请链接或在平台地址后加 `/#/portal`，核对团队和角色，填写邀请码和用户名，点 **加入团队**。团队已启用企业 SSO 时，可从控制台登录页进入。
+2. 在 **我的开发环境** 选择模板，填写 **应用名称**，点 **申请开发环境**。若当前团队没有可申请的开发环境，请联系管理员[检查模板可见范围](./admin-handbook.md)。
 3. 在接入卡片上点击 **下载接入包（.zip）**，再单独点击 **复制 MCP 配置**。压缩包包含 `kubeconfig.yaml`、`SKILL.md`、`SKILL.en.md` 和 `README.txt`，MCP 配置需另存到客户端。
 
 ### 命令行
@@ -62,11 +62,13 @@ kubectl --kubeconfig ./kubeconfig.yaml get pods
 | 只有源码 | 先确认镜像仓、构建环境和 Git 仓库访问条件，使用 `start_source_build` 发起构建，随后用 `list_space_builds` 查看结果。 |
 | 需要存储 | 用 `request_storage` 申请，获批后按 `request.claimName` 挂载存储卷。 |
 | 需要外部访问 | 配置好网关后用 `request_route` 申请，获批后验证 `request.accessUrl` 能否访问。 |
-| 申请处于 `pending` | 将 `request.id` 作为 `requestId` 传给 `get_request_status`。等待批准后继续，驳回时查看原因。 |
+| 申请处于 `pending` | 将 `request.id`、目标空间和用途交给审批人。把 `request.id` 作为 `requestId` 传给 `get_request_status` 查询结果，驳回时查看原因。 |
 
 如果 kubectl 收到带 `KubeBerth guardrail:` 的 403，按[护栏提示](./guardrail-proxy.md)调整清单或申请资源。只读权限下不会提供写入类 MCP 工具。
 
-[查看全部 MCP 工具](../reference/openapi-mcp.md) · [把验证过的版本晋级到其他环境](./releases.md)
+开发环境验证完成后，将空间名称、镜像版本和验证结果交给团队负责人、管理员或运维。由其在 **版本发布** 创建版本并安排测试。使用 **测试** 角色时，请按收到的测试地址和验收要点验证应用，向发布经办人反馈版本号、测试结果和发现的问题。经办人核对后在控制台记录验收。
+
+[查看全部 MCP 工具](../reference/openapi-mcp.md) · [测试验收与生产发布](./releases.md)
 
 
 [平台版本说明](./changelog.md) · [环境兼容性](./compatibility.md) · [浏览器体验](../experience.md)
@@ -81,7 +83,7 @@ kubectl --kubeconfig ./kubeconfig.yaml get pods
 
 技能文件使用 `KUBECONFIG`、`KB_API`、`KB_TOKEN`、`KB_REGISTRY` 等占位符，描述如何调用已配置的工具，不嵌入授权值。这不意味着 `kubeconfig.yaml`、`mcp.json` 或环境实际值可以交给 AI。
 
-远程接入请使用 HTTPS。HTTP 接入地址的路径可能含有授权信息，请勿分享完整地址或接入包。如果已经泄露，请撤销对应授权并重新签发。
+远程接入请使用 HTTPS。HTTP 接入地址的路径可能含有授权信息，请勿分享完整地址或接入包。如果已经泄露，请在 **我的开发环境 → 我的接入授权** 核对授权名称和空间，通知管理员[撤销对应授权并重新签发](./admin-handbook.md)。无需发送接入包或完整地址。
 
 <!-- Preserve existing section links. -->
 <span id="正式版-接入证书与审批历史"></span>

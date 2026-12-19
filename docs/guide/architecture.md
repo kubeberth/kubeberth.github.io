@@ -2,12 +2,18 @@
 
 KubeBerth 以一个 Go 二进制文件运行，内嵌控制台、护栏代理、OpenAPI 和 MCP 服务。默认使用 SQLite 保存平台数据，也可接入 PostgreSQL 或 MySQL。应用仍在目标 Kubernetes 集群运行。
 
+[![开发接入包、资源申请与生产变更的三条路径](/media/architecture.zh.svg)](/media/architecture.zh.svg)
+
+[查看原图](/media/architecture.zh.svg) · [按角色复现订单演练](./pilot.md)
+
+**信任边界**　平台核对授权所对应的成员、空间与操作。任务标识帮助关联记录，不能证明是哪位开发者输入了提示。请在 Agent 工作区隔离独立集群凭据，并在网络和 Kubernetes 侧控制其他访问路径。平台不可用时先暂停受控操作，查清已受理申请的状态后再继续。
+
 ## 请求如何到达集群
 
 | 发起方 | KubeBerth 处理步骤 | 集群中的结果 |
 | --- | --- | --- |
-| AI 助手通过 kubectl 部署 | 校验身份、权限和资源规则 | 在指定空间运行工作负载 |
-| AI 助手通过 MCP 或 OpenAPI 申请 | 判断风险，按需等待人工审批 | 获批后创建存储卷或路由 |
+| Agent 通过 kubectl 部署 | 校验身份、权限和资源规则 | 在指定空间运行工作负载 |
+| Agent 通过 MCP 或 OpenAPI 申请 | 判断风险，按需等待人工审批 | 获批后创建存储卷或路由 |
 | 管理员通过控制台发布 | 核对版本和环境差异，审批生产发布 | 在目标空间应用清单 |
 
 **部署工作负载**时，接入包中的 kubeconfig 指向代理。代理检查授权范围、空间冻结状态和护栏规则，再以对应身份访问 Kubernetes。集群侧的 Role 和 RoleBinding 决定该身份能执行的操作。详见[护栏代理](./guardrail-proxy.md)。

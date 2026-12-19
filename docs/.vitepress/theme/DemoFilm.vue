@@ -1,67 +1,218 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
-import { demoFilm } from './demoFilm'
+import { chapters, cuts, positionInCut, timecode, type Narration } from './demoFilm'
 
-const props = defineProps<{ locale: 'zh' | 'en' }>()
-const en = computed(() => props.locale === 'en')
-const t = (zh: string, english: string) => en.value ? english : zh
-const failed = ref(false)
+const props = defineProps<{ locale: Narration }>()
+const t = (zh: string, en: string) => props.locale === 'en' ? en : zh
+const page = (slug: string) => withBase((props.locale === 'en' ? '/en/' : '/') + slug)
+const narration = ref<Narration>(props.locale)
+const base = computed(() => withBase('/media/orders.' + narration.value))
+const timing = computed(() => cuts[narration.value])
+const duration = computed(() => timecode(Math.round(timing.value[timing.value.length - 1])))
 const started = ref(false)
-const player = ref<HTMLVideoElement>()
-const preferredCaption = computed(() => demoFilm.captions.find(track => track.language === (en.value ? 'en' : 'zh-CN')) ?? demoFilm.captions[0])
-async function startPlayback() {
+const failed = ref(false)
+const video = ref<HTMLVideoElement>()
+const position = ref(0)
+const transcriptOpen = ref(false)
+const lines = ref<string[]>([])
+const noTranscript = ref(false)
+const chapter = computed(() => {
+  const after = chapters.findIndex(c => timing.value[c.scene] > position.value + .03)
+  return after === -1 ? chapters.length - 1 : Math.max(0, after - 1)
+})
+let seekTo: number | undefined
+let operation = 0
+
+function seekWhenReady() {
+  if (seekTo === undefined || !video.value?.readyState) return
+  video.value.currentTime = seekTo
+  seekTo = undefined
+}
+function updatePosition() {
+  if (video.value && seekTo === undefined) position.value = video.value.currentTime
+}
+
+async function play(time: number, lang = narration.value, resume = true) {
+  const request = ++operation
+  const previous = video.value
+  const volume = previous?.volume
+  const muted = previous?.muted
+  const speed = previous?.playbackRate
+  if (previous && narration.value !== lang) previous.pause()
+  position.value = time
+  seekTo = time
   failed.value = false
   started.value = true
+  narration.value = lang
   await nextTick()
-  try { await player.value?.play() } catch { failed.value = true }
+  const player = video.value
+  if (!player || request !== operation) return
+  if (volume !== undefined && player !== previous) {
+    player.volume = volume
+    player.muted = Boolean(muted)
+    player.playbackRate = speed || 1
+  }
+  if (resume) {
+    const bounds = player.getBoundingClientRect()
+    if (bounds.top < 72 || bounds.bottom > window.innerHeight) {
+      player.scrollIntoView({ block: 'center', behavior: 'instant' })
+    }
+    if (!previous) player.focus({ preventScroll: true })
+  }
+  if (player.error) player.load()
+  seekWhenReady()
+  if (!resume) return
+  try {
+    await player.play()
+  } catch (error) {
+    if (request === operation && (error as Error).name !== 'AbortError') failed.value = true
+  }
 }
-const page = (slug: string) => withBase(`${en.value ? '/en' : ''}/${slug}`)
+
+function switchNarration(next: Narration) {
+  const current = narration.value
+  if (next === current) return
+  if (!started.value || failed.value || video.value?.ended) {
+    operation++
+    started.value = false
+    failed.value = false
+    position.value = 0
+    seekTo = undefined
+    narration.value = next
+    return
+  }
+  const time = positionInCut(seekTo ?? video.value?.currentTime ?? position.value, current, next)
+  void play(time, next, !video.value?.paused)
+}
+
+watch(() => props.locale, switchNarration)
+watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
+  lines.value = []
+  noTranscript.value = false
+  if (!open) return
+  const controller = new AbortController()
+  cleanup(() => controller.abort())
+  try {
+    const res = await fetch(path + '.vtt', { signal: controller.signal })
+    if (!res.ok) throw Error()
+    const cues = (await res.text()).trim().split(/\r?\n\r?\n/).slice(1)
+    if (cues.length !== (timing.value.length - 1) * 3) throw Error()
+    const copy = cues.map(cue => cue.split(/\r?\n/).slice(1).join(' '))
+    lines.value = timing.value.slice(0, -1).map((_, i) =>
+      copy.slice(i * 3, i * 3 + 3).join(narration.value === 'zh' ? '' : ' '))
+  } catch {
+    if (!controller.signal.aborted) noTranscript.value = true
+  }
+})
 </script>
 
 <template>
-  <section v-if="demoFilm.ready" id="demo-film" class="kb-film" aria-labelledby="demo-film-title">
-    <h2 id="demo-film-title">{{ t('订单服务的权限、审批与用量', 'Permissions, approvals and usage for an order service') }}</h2>
-    <p id="demo-film-description">{{ t('这段实机录屏展示了管理员如何审核订单服务的 CPU 和内存配额申请、追踪操作并核对用量。演示在独立的 k3s 环境中完成。', 'This live recording shows an administrator reviewing CPU and memory quota requests for the order service, following operations and checking usage in an independent k3s environment.') }}</p>
-    <div v-if="!started" class="kb-film-cover">
-      <img :src="withBase(demoFilm.poster)" :alt="t('KubeBerth 操作演示封面', 'KubeBerth demo cover')" loading="lazy" decoding="async" width="1920" height="1080">
-      <button type="button" @click="startPlayback">{{ t('播放演示', 'Play demo') }} <span aria-hidden="true">▷</span></button>
+  <section class="kb-film" aria-labelledby="film-title">
+    <div class="film-top">
+      <h2 id="film-title">{{ t('开发版实机演练', 'Preview build') }}</h2>
+      <div class="languages" role="group" :aria-label="t('选择视频语言','Video language')">
+        <button type="button" lang="zh-CN" :aria-pressed="narration === 'zh'" @click="switchNarration('zh')">中文旁白</button>
+        <button type="button" lang="en" :aria-pressed="narration === 'en'" @click="switchNarration('en')">English</button>
+      </div>
     </div>
-    <video v-else ref="player" controls playsinline preload="none" :poster="withBase(demoFilm.poster)" :aria-label="t('KubeBerth 操作演示短片', 'KubeBerth product demo video')" aria-describedby="demo-film-description" @error="failed = true">
-      <source :src="withBase(demoFilm.source)" type="video/mp4" @error="failed = true">
-      <track v-for="track in demoFilm.captions" :key="track.language" kind="captions" :src="withBase(track.src)" :srclang="track.language" :label="track.label" :default="track.language === (en ? 'en' : 'zh-CN')">
-      {{ t('浏览器无法播放此短片，请使用下方备用链接。', 'Your browser cannot play this video. Use the fallback link below.') }}
-    </video>
-    <ol v-if="demoFilm.steps.length" class="kb-film-steps" :aria-label="t('演示步骤与操作路径', 'Demo steps and navigation paths')">
-      <li v-for="(step, index) in demoFilm.steps" :key="index">
-        <strong>{{ en ? step.titleEn : step.titleZh }}</strong>
-        <p>{{ en ? step.pathEn : step.pathZh }}</p>
-      </li>
-    </ol>
-    <p v-if="failed" role="status">{{ t('暂时无法播放，请试试下方的视频直链。', 'Unable to play the video. Try the direct link below.') }}</p>
-    <div class="kb-film-links">
-      <a :href="withBase(demoFilm.source)">{{ t('打开视频文件', 'Open video file') }}</a>
-      <a :href="withBase(preferredCaption.src)">{{ t('查看字幕', 'Read captions') }}</a>
-      <a :href="page('experience#walkthrough')">{{ t('互动体验', 'Interactive walkthrough') }}</a>
-      <a :href="page('guide/quickstart')">{{ t('安装试用', 'Install and try') }}</a>
-      <a :href="page('guide/control-scope')">{{ t('了解支持的操作', 'Supported operations') }}</a>
+    <div class="film-view">
+      <div class="stage">
+        <button type="button" v-if="!started" class="cover" @click="play(0)">
+          <img :src="base + '.webp'" :alt="narration === 'zh' ? '副本就绪，服务为何中断？' : 'Replica ready. Service down?'" decoding="async" width="1920" height="1080">
+          <span class="watch-now"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2Q3 .5 4.3 1.3L14 7Q15.4 8 14 9L4.3 14.7Q3 15.5 3 14Z"/></svg>
+            {{ t('播放', 'Play') }}<span>{{ duration }}</span>
+          </span>
+        </button>
+        <video v-else :key="narration" ref="video" controls playsinline preload="metadata"
+          :src="base + '.mp4'" :poster="base + '.webp'" :lang="narration"
+          :aria-label="t('订单应用的审批、上线与恢复', 'Approvals, release and recovery for Order Desk')"
+          aria-describedby="film-description" @loadedmetadata="seekWhenReady" @timeupdate="updatePosition"
+          @playing="failed = false" @error="failed = true">
+          <track kind="captions" :src="base + '.vtt'" :srclang="narration" :label="narration === 'zh' ? '中文' : 'English'">
+        </video>
+      </div>
+      <nav class="chapters" :aria-label="t('视频章节', 'Video chapters')">
+        <button v-for="(part, i) in chapters" :key="part.scene" type="button"
+          :aria-current="started && i === chapter ? 'step' : undefined" @click="play(timing[part.scene])">
+          <span>{{ timecode(timing[part.scene]) }}</span>{{ part[locale] }}
+        </button>
+      </nav>
     </div>
+    <p v-if="failed" role="alert">{{ t('视频播放受阻，请使用播放器的播放键或下方视频直链。', 'Try the player’s play button or the direct video link below.') }}</p>
+    <p id="film-description">{{ t(
+      '开发版预览。画面根据隔离 k3s 集群的实测数据与调用记录剪辑回放，使用合成旁白。Codex 通过 KubeBerth 申请资源，部署用的是示例仓库的受限工具。生产环节由团队在独立测试空间演练。',
+      'Development preview with synthesized narration. We replayed console states and tool calls from an isolated k3s trial. Codex requested storage through KubeBerth and used a scoped helper from the sample project to deploy. The team rehearsed production changes in a test namespace.'
+    ) }}</p>
+    <div class="film-links">
+      <a :href="page('guide/pilot')">{{ t('复现演练', 'Reproduce the trial') }} ↗</a>
+      <a :href="page('guide/field-test')">{{ t('查看 Beta 1 验证范围', 'Beta 1 test coverage') }}</a>
+      <a :href="base + '.mp4'">{{ t('打开视频', 'Open MP4') }}</a>
+      <a :href="base + '.vtt'" download>{{ t('下载字幕', 'Download captions') }}</a>
+    </div>
+    <details @toggle="transcriptOpen = ($event.target as HTMLDetailsElement).open">
+      <summary>{{ t('阅读旁白文字稿', 'Read transcript') }}</summary>
+      <p v-if="noTranscript" role="status">{{ t('文字稿暂时无法打开，可下载字幕文件。', 'Transcript unavailable. Download the captions instead.') }}</p>
+      <ol :lang="narration">
+        <li v-for="(line, index) in lines" :key="index">
+          <button type="button" :aria-label="t('跳至 ', 'Skip to ') + timecode(timing[index])" @click="play(timing[index])">{{ timecode(timing[index]) }}</button>
+          <span>{{ line }}</span>
+        </li>
+      </ol>
+    </details>
   </section>
 </template>
 
 <style scoped>
-.kb-film { margin-block: 28px; scroll-margin-top: 100px; }
-.kb-film h2 { margin-top: 0; }
-.kb-film p { color: var(--vp-c-text-2); line-height: 1.7; }
-.kb-film-cover { position: relative; }
-.kb-film-cover img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 12px; background: var(--vp-c-bg-alt); }
-.kb-film-cover button { position: absolute; inset: 0; margin: auto; width: max-content; height: 48px; padding: 0 24px; border-radius: 24px; color: white; background: #4138bc; font-weight: 600; cursor: pointer; }
-.kb-film-cover button:focus-visible { outline: 3px solid var(--vp-c-brand-1); outline-offset: 4px; }
-.kb-film video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--vp-c-bg-alt); object-fit: contain; }
-.kb-film-steps { padding-left: 24px; margin-top: 16px; }
-.kb-film-steps li { margin-block: 12px; }
-.kb-film-steps p { margin: 4px 0 0; overflow-wrap: anywhere; }
-.kb-film-links { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 14px; }
-.kb-film-links a { color: var(--vp-c-brand-1); text-decoration: underline; text-underline-offset: 3px; }
-.kb-film-links a:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 4px; }
+.kb-film { margin-block: 18px 36px; }
+.film-top, .languages, .watch-now, .film-links { display: flex; align-items: center; }
+.film-top { justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.film-top h2 { margin: 0; font-size: clamp(18px, 2.3vw, 23px); letter-spacing: -.025em; font-weight: 680; line-height: 1.3; }
+.languages { padding: 3px; background: var(--kb-wash); border-radius: 12px; border: 1px solid var(--kb-line); }
+.kb-film button, summary { cursor: pointer; }
+.kb-film :is(button, summary, a, video):focus-visible { outline: 3px solid var(--vp-c-brand-1); outline-offset: 3px; }
+.languages button { padding: 5px 15px; font-size: 14px; line-height: 24px; font-weight: 620; color: var(--kb-body); border-radius: 9px; }
+.languages [aria-pressed="true"] { background: var(--kb-action); color: #fff; }
+.stage { position: relative; background: #0a142b; border-radius: 17px; box-shadow: 0 8px 30px -15px #03123973; }
+.stage, video, .cover, .cover img { display: block; width: 100%; aspect-ratio: 16/9; height: auto; }
+video, .cover, .cover img { border-radius: inherit; }
+.cover { position: relative; }
+.watch-now { position: absolute; left: 6%; bottom: 15%; gap: .6em; background: #72f0d6; padding: .62em 1.05em; line-height: 1.3; font-size: clamp(14px, 2vw, 21px); font-weight: 720; color: #102440; border-radius: 8em; box-shadow: 0 3px 20px #061c3773; }
+.watch-now span { font-size: .87em; font-weight: 540; font-variant-numeric: tabular-nums; color: #154a52; border-left: 1px solid #14555555; padding-left: .68em; }
+.cover:hover .watch-now { background: white; }
+.chapters { margin: 20px 0 17px; display: grid; gap: 8px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.chapters button { display: grid; justify-items: start; gap: 3px; font-size: 15px; font-weight: 640; color: var(--kb-ink); text-align: start; line-height: 1.4; padding: 9px 6px; border-top: 3px solid var(--kb-line); }
+.chapters button span, li button { font: 600 13px/1.5 var(--vp-font-family-mono); color: var(--kb-body); }
+.chapters button:is(:hover,[aria-current]) { border-color: var(--vp-c-brand-1); background: var(--kb-wash); }
+.chapters button:is(:hover,[aria-current]) span, a, li button { color: var(--vp-c-brand-1); }
+.kb-film p, li { color: var(--kb-body); font-size: 15px; line-height: 1.75; }
+.kb-film [role="alert"] { color: var(--kb-red); }
+.film-links { margin: 13px 0; flex-wrap: wrap; column-gap: 23px; row-gap: 5px; }
+.film-links a, summary { line-height: 1.6; font-size: 15px; font-weight: 580; }
+a:hover, summary:hover, li button:hover { text-decoration: underline; text-underline-offset: 3px; }
+details { border-block: 1px solid var(--kb-line); margin: 20px 0 0; padding: 12px 0; }
+li { display: grid; grid-template-columns: 45px 1fr; align-items: baseline; gap: 10px; margin-block: 12px; }
+@media (min-width: 970px) {
+  .film-view { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 22px; margin-bottom: 18px; }
+  .stage { align-self: center; }
+  .chapters { margin: 0; grid-template-columns: 1fr; gap: 4px; grid-template-rows: repeat(6, 1fr); }
+  .chapters button { border-top: none; border-left: 3px solid var(--kb-line); padding: 8px 16px; border-radius: 0 9px 9px 0; align-content: center; font-size: 16px; }
+  .chapters button span { font-size: 14px; }
+}
+@media (max-width: 810px) {
+  .chapters { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px 7px; }
+  .chapters button { font-size: 14px; }
+}
+@media (max-width: 530px) {
+  .film-top { margin-bottom: 10px; }
+  .stage { border-radius: 10px; }
+  .languages button { padding: 4px 10px; font-size: 13px; }
+  .watch-now { font-size: 13px; bottom: 11%; }
+  .watch-now svg { width: 13px; height: 13px; }
+  .chapters { margin-block: 15px; }
+  .chapters button { padding-inline: 3px; font-size: 13px; }
+}
+@media (max-width: 380px) {
+  .chapters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 </style>

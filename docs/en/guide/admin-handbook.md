@@ -16,12 +16,16 @@ Have a teammate open the console URL from their own computer. If only the server
 
 Open **Teams & Access** and complete these steps.
 
-1. **Teams & Approvers → New Team**. Set quotas, an approver and contact information. Pending resource requests include those contact details.
-2. **Space Templates → New Space Template**. Select a development cluster, set CPU, memory and storage limits, choose a lifetime and limit the number of spaces per member. Keep the required guardrails. Choose **Read-Only Inspector** (`readonly`) for inspection or **Controlled Deploy (No Exec / Raw Secrets)** (`deploy`) for application deployment. Optionally select a registry and sleep schedule.
-3. **Team invites → Generate Team Invite**. Select the team, role (**DEV**, **PM** or **QA**), maximum uses and validity period. Use **Copy Portal Link** and share it privately with the member.
+1. Open **Teams & Approvers → New Team**, set quotas and fill in **Approver Name** and **Approver Contact**. Select **Save**. Pending resource requests include those contact details. A member’s role and access grants determine what they may do.
+2. Open **Space Templates → New Space Template**. Select a development cluster, set CPU, memory and storage limits, choose a lifetime and limit active spaces per member. Keep the required guardrails. Under **Token Preset**, choose **Read-Only Inspector** (`readonly`) for inspection or **Controlled Deploy (No Exec / Raw Secrets)** (`deploy`) for deployment. Optionally select a registry and sleep schedule, then select **Create**.
+3. Open **Team invites → Generate Team Invite**. Select the team and role (**DEV**, **PM** or **QA**), review **Max Uses** and **Valid Days**, then select **Create**. Select **Copy Portal Link** in the list and share it privately with the intended member.
 4. Ask the member to [claim a space and verify access](./ai-workflow.md) through **Employee Portal** (`/#/portal`) or `kubeberth login`.
 
-**Verify the result** · Open **Spaces** and compare the environment, namespace, permissions and guardrails with the member’s `get_space_context` output. If the member sees no templates, check that a template exists and is visible to their team.
+**Check template visibility** — The Beta 1 template form has no team selector. Templates created by a platform administrator are available to all teams by default. In a separate browser profile or private window, sign in as a member of each team you need to check. In **My development environments**, verify the team name and the templates under **Request a development environment**. You can check visibility without submitting a request.
+
+**Verify the result** — Open the member’s new space in **Spaces** and compare its environment, namespace, permissions and guardrails with the `get_space_context` output.
+
+**Delegate management tasks** — In **Teams & Access → Members (No Login) → Add Member**, select the team and choose **LEAD** or **OPS**. Check **Allow Admin Console Login** if the member needs console access, then select **Create**. A team lead can coordinate releases for their team, record test acceptance and request production changes. Administrators or operators review production releases and changes. Testers [report their results](./releases.md) through the team’s usual channel.
 
 ## 3. Set resource approval rules
 
@@ -34,12 +38,12 @@ Open **Clusters → Gateway & Policy Settings**. The examples below keep manual 
 | Yellow preview | Set the default lease to 24 hours. | Temporary routes expire and a background task cleans them up. |
 | Red manual review | Request storage above the threshold, expose TCP or request resources outside Dev. | An administrator reviews the reason in **Approvals → Manual Queue**. |
 
-Failed automatic provisioning can also send a request to manual review. Check **Approvals → All Requests** for results and the **Storage Ledger** and **Gateway API Routes** tabs in **Resources & Gateway** for actual volumes and routes. See [approval rules](./tri-color-approvals.md).
+Failed automatic provisioning can also send a request to manual review. Check **Approvals → All Requests** for results. In **Resources**, check **Storage Ledger** and **Gateway API Routes** for actual volumes and routes. See [approval rules](./tri-color-approvals.md).
 
 ## 4. Enable optional services
 
 - **External access**. Set the base domain under **Clusters → Gateway & Policy Settings** and configure DNS. In **Plugins**, select the target cluster and expand **Raw detection results** to find a `GatewayClass` such as `eg`. Verify controller readiness separately. Expand **View and select gateway adapter** and click **Activate Gateway** for the desired adapter. Check the HTTP port and click **Bootstrap Default Gateway**. Refresh, check `Gateway` in **Raw detection results** and test the URL after requesting a route.
-- **Image registry**. Connect an existing registry under **Resources & Gateway → Registries → Add Registry**. To deploy Zot, install `local-registry` from **Plugins → Plugin Marketplace** or use **Plugins → Import .tgz**. Bind the registry in the template or **Spaces → Guardrails & Quota**. Verify `defaultRegistry` in `get_space_context`. Source builds also need an available builder.
+- **Image registry**. Connect an existing registry under **Resources → Registries → Add Registry**. To deploy Zot, install `local-registry` from **Plugins → Plugin Marketplace** or use **Plugins → Import .tgz**. Bind the registry in the template or **Spaces → Guardrails & Quota**. Verify `defaultRegistry` in `get_space_context`. Source builds also need an available builder.
 - **Notifications**. Configure Feishu, DingTalk or WeCom under **Approvals → Notification Channels** and select **Send Test** to verify delivery.
 
 [Install plugins and import offline packages](./plugins.md)
@@ -50,5 +54,7 @@ Failed automatic provisioning can also send a request to manual review. Check **
 - Configure optional Secret / ServiceAccount allowlists and automount restrictions per space. Use listed and unlisted names to check allowed and denied workloads. Before enabling egress restrictions, review DNS and application dependencies; test actual connectivity afterward. See [control scope](./control-scope.md).
 - Enter sensitive values in **Secret Vault** and reference them in workloads with `secretKeyRef`. See [secret references and log redaction](./secret-vault.md).
 - Capture a configuration snapshot before making changes. Back up databases and persistent volume data separately because configuration rollback only restores configuration. In a development space, use **Production Lock** to restrict writes or **Sleep Mode** to free idle compute resources.
+- To **revoke one grant**, open **Teams & Access → AI Access Packs**. Check the member, space and grant, then select **Revoke** and confirm. The account and other grants remain unchanged. Select **Show revoked grants** to verify the result. To issue a replacement, select **Issue Access Pack** and choose the member, space and permissions again.
+- To **disable the account**, open **Teams & Access → Members (No Login)**. Locate the member, select **Offboard** and confirm. This ends their sessions and revokes all their tool access grants. Check that the account shows **Disabled**.
 
 [Explore release promotion](./releases.md)

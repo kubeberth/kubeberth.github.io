@@ -14,7 +14,7 @@ Before using `POST /openapi/v1/requests`, use an access pack with write permissi
 | Yellow `yellow` | HTTP preview on a simple subdomain with positive `leaseHours`, or a service awaiting readiness with HTTP auto-approval and a default lease enabled | Try to create a temporary route and schedule cleanup after expiry |
 | Red `red` | Larger storage, quota changes, TCP routes, custom domains containing dots or permitted emergency NodePort requests | Queue for human review |
 
-Failed automatic provisioning sends the request to manual review. The cluster still needs sufficient quota, storage or gateway resources to fulfill an approved request. [Production deployments](./releases.md) use a separate release track and always require review.
+Failed automatic provisioning sends the request to manual review. The cluster still needs sufficient quota, storage or gateway resources to fulfill an approved request. Team leads can review resource requests for their team’s non-production spaces. Administrators or operators review requests for production resources, [production releases](./releases.md) and [production changes](./production.md).
 
 ## Example 1 · Track a storage request {#storage-example}
 
@@ -44,9 +44,10 @@ This local console screenshot uses the sample data above. Check the space, claim
 
 ![Pending 20Gi request for pg-data in the Approvals view with Approve and Reject actions](./review-en.webp)
 
-1. Contact the reviewer listed in `approver`. Reviewers can inspect the reason and approve or reject the request in **Approvals**.
-2. Pass the actual `request.id` to `get_request_status` or call `GET /openapi/v1/requests/{id}`. Avoid resubmitting while the request is pending.
-3. Once `approved`, reference `request.claimName` in the workload and verify PVC binding and Pod readiness. For a `rejected` request, check `request.rejectReason`.
+1. Record the `request.id`. Use the contact details in `approver` to send the reviewer the ID, target space and purpose. The reviewer finds the ID in **Approvals → Manual Queue** and checks the applicant, space, claim name and capacity.
+2. To grant the request, select **Approve**, check the storage class and provisioning method, then select **Approve & Provision**. To return it for changes, choose **Reject**, enter the reason and select **Confirm Reject**.
+3. As the requester, pass the actual `request.id` to `get_request_status` or call `GET /openapi/v1/requests/{id}`. Avoid resubmitting while the request is pending. Once `approved`, reference `request.claimName` in the workload and verify PVC binding and Pod readiness. If `rejected`, read `request.rejectReason`.
+4. In **Approvals → All Requests**, expand **View timeline** to review the decision and execution result. An administrator or operator can select **Check resource status** on the approved storage request to check whether the claim is bound.
 
 See the [guardrail walkthrough](./guardrail-proxy.md) for a green-tier storage example.
 
@@ -69,6 +70,6 @@ After a successful yellow-tier request, check `request.accessUrl` and `request.e
 
 - **HTTP** uses `HTTPRoute` (`v1`) for hostname routing. Check DNS, the gateway port and the route's `Accepted` and `ResolvedRefs` conditions, then test the returned URL. A route can exist before its backend is ready.
 - **TCP** uses `TCPRoute` (`v1alpha2`). By default, KubeBerth allocates a port from the port pool and updates the gateway listener on approval. The HTTP preview lease rules apply only to HTTP.
-- **Notifications** can go to Feishu, DingTalk or WeCom. Set up and test a webhook under **Approvals → Notification Channels**. Check the current decision in Approvals at any time.
+- **Notifications** can go to Feishu, DingTalk or WeCom. Configure a channel under **Approvals → Notification Channels**, select **Send Test** and confirm receipt in the group. Check the decision in **All Requests**.
 
 Continue to [using Cursor, Claude Code and MCP](./ai-workflow.md).

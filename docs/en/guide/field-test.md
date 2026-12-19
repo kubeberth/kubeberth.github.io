@@ -2,6 +2,8 @@
 
 On December 19, 2026, we exercised **v0.1.0-beta.1** with a separate database and three temporary namespaces. These are the results of one run. To try it yourself, follow [First deployment](./first-deployment.md).
 
+For the later trial with an actual agent client, mounted storage and service recovery, see the [Order Desk results](./pilot.md#results). That trial includes development-build features.
+
 ## Environment
 
 | Component | Configuration |

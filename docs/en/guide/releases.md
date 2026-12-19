@@ -1,12 +1,12 @@
 # Release promotion and Helm delivery
 
-Save a version of the manifests in Dev, verify it in Test, then ask an approver to deploy it to Prod. This walkthrough uses application version `v1.0.0` on the `crm` track.
+This walkthrough uses version `v1.0.0` on the `crm` track. A developer identifies the tested development space and describes the changes. A team lead, administrator or operator creates the version in **Releases**. Testers report their findings to that person, who records acceptance and requests a production release. An administrator or operator reviews the request.
 
 **Cut in Dev → Verify in Test → Approve in Prod → Check the rollout**
 
 ## Set up a release track
 
-In **Release Promotion → New Release Track**, bind the Dev, Test and Prod spaces. Keep the default QA requirement and automatic production freeze for this walkthrough. The freeze restricts writes through the KubeBerth proxy.
+Open **Releases → New Release Track**. Enter a **Track Name** and choose the **Team** and **Dev Space**. For this walkthrough, also choose the **Test Space** and **Prod Space**. Keep **Require verification when a test space is configured** selected, review the settings and click **Create**.
 
 You can apply different settings to the same release in each space. Create the target Secrets and check their keys before mapping names.
 
@@ -18,12 +18,12 @@ You can apply different settings to the same release in each space. Create the t
 
 In Prod you can also set container CPU and memory limits and a registry prefix. Changing the prefix rewrites image references. Make sure the target registry already contains the images.
 
-All stages must use different spaces within the same team. Choose a test space if the production track requires test acceptance. Binding a production target immediately activates [production protection](./production.md), even on a shared development cluster.
+Each stage must use a different space from the same team. A production track that requires verification needs a test space. Binding a production target immediately activates [production protection](./production.md), even on a shared development cluster. Select **Retain a write lock even after the production target is unbound** to keep the additional restriction after deployment if you later remove the binding.
 
 ## Check and cut a release
 
 1. Inspect `hazards` from `GET /openapi/v1/readiness` or the MCP tool `check_delivery_readiness`. Look for `hostPath` volumes, `latest` tags, missing probes, suspected middleware without persistent storage and manual changes to capture in migration scripts. Run this check separately before cutting a release.
-2. In Dev, select **Create version** and enter `v1.0.0`. The release captures Deployments, StatefulSets, Services, application ConfigMaps, referenced PVC definitions, migration hook Jobs and non-temporary HTTPRoutes. Request temporary preview routes and TCPRoutes separately in the target environment.
+2. On the release track, select **Create version**. Enter `v1.0.0` in **Version Tag**, describe the changes and their impact in **Release Notes**, then select **Create version**. The release captures Deployments, StatefulSets, Services, application ConfigMaps, referenced PVC definitions, migration hook Jobs and non-temporary HTTPRoutes. Request temporary preview routes and TCPRoutes separately in the target environment.
 3. Select **View Diff** to inspect the target manifests. KubeBerth tries to resolve image digests from Pod status. Unresolved references retain their original tags. If Test and Prod must use the same images, verify that every container and init container has an `@sha256:` reference. Fix missing digests in Dev and cut a new version.
 
 ::: tip How PVCs are handled
@@ -33,9 +33,11 @@ KubeBerth reuses an existing claim with the same name in the target space or tri
 ## Verify in Test and request production approval
 
 1. Select **Promote to Test**. Migration Jobs marked `pre-install` or `pre-upgrade` run before other manifests. KubeBerth waits up to 90 seconds per Job. Prepare any required configuration, Secrets and volumes in advance.
-2. Check the Pods and services in Test. After acceptance testing, select **QA Verify**. A track with a Test space and the QA requirement enabled blocks production requests until verification.
-3. Review **Prod Diff** and select **Request production release**. Production requests require manual approval in [Approvals](./tri-color-approvals.md). Configured notification channels can alert reviewers.
-4. After approval, KubeBerth saves existing configuration and applies the approved manifests. The first release may have no previous configuration and no snapshot. Check application readiness after the manifests are applied.
+2. When the version shows **Awaiting review**, check the Pods and Services in Test. Give the tester the track name, version, an accessible test URL and the acceptance criteria. A member with the **QA** role tests the application and reports results or issues through the team’s usual ticket or communication channel. That role opens **My development environments** and has no **Releases** menu.
+3. The person handling the release reviews the test results. If the tests pass, select **QA Verify** in the **Test** column for that version and check for **Verified**. Resolve any failures before signing off. Tracks that require verification block production requests until sign-off.
+4. Check the target space and settings in **Prod Diff**, then select **Request production release**. Record the request ID and use **View approval** to follow its progress. Configured notification channels can also alert reviewers.
+5. An administrator or operator opens [Approvals](./tri-color-approvals.md) → **Manual Queue**, locates the production release request by ID and selects **Approve**. Check the version, target and acceptance record in the confirmation flow. Select **Approve release** to proceed. To return the request for changes, choose **Reject** and give a reason.
+6. KubeBerth saves existing configuration and applies the approved manifests. The first deployment may have no previous configuration and no snapshot. When the status reads **Applied to production · verification pending**, select **View application**, check the replicas and verify the application endpoint.
 
 For a Deployment named `crm`, set `$PROD_KUBECONFIG` to a file with read access to the target space and `$PROD_NAMESPACE` to the production namespace.
 
@@ -47,7 +49,7 @@ Look for `successfully rolled out`, then test a key operation through the applic
 
 ## What rollback restores
 
-The Production column offers rollback for **deployed releases with a saved pre-deployment snapshot**. It reapplies the saved Deployments, StatefulSets, Services and ConfigMaps. Recovery time depends on scheduling, image pulls and application startup.
+For **deployed releases with a saved pre-deployment snapshot**, administrators and operators select **Restore pre-deployment configuration** in the Production column. Team leads select **Request restore**. The restore reapplies the saved Deployments, StatefulSets, Services and ConfigMaps. Recovery time depends on scheduling, image pulls and application startup.
 
 ::: warning Prepare a separate data recovery plan
 A snapshot excludes PVC data, database migrations, Secrets and gateway routes. Rollback leaves newly created resources in place. An incomplete snapshot read or failed save stops the deployment. Test database backups and migration reversal before promotion. If deployment fails, inspect the resources already applied and the migration results.

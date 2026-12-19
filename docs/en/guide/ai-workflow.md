@@ -14,8 +14,8 @@ Choose either the portal or the CLI. Both create a new space. You only need one 
 
 ### My development environments
 
-1. Open your invite link or append `/#/portal` to the platform URL. Enter the invite code and username. If your team uses SSO, start from the console sign-in page.
-2. Select a template, fill in **Application name** and click **Request a development environment**.
+1. Open your invite link or append `/#/portal` to the platform URL. Check the team and role, enter the invite code and username, then select **Join Team Now**. If your team uses SSO, start from the console sign-in page.
+2. In **My development environments**, select a template, fill in **Application name** and click **Request a development environment**. If the team has no available environments, ask an administrator to [check template visibility](./admin-handbook.md).
 3. On the access card, select **Download Pack (.zip)** and then **Copy MCP Config**. The archive contains `kubeconfig.yaml`, `SKILL.md`, `SKILL.en.md` and `README.txt`. Save the MCP configuration separately in your client.
 
 ### Command line
@@ -62,11 +62,13 @@ Verify the workload and service with `inspect_space_resources`. For unhealthy Po
 | Starting from source | Verify the registry, builder and Git repository access. Run `start_source_build` and check progress with `list_space_builds`. |
 | Persistent storage | Use `request_storage`. After approval, mount the volume named in `request.claimName`. |
 | External access | Once the gateway is configured, call `request_route`. Test `request.accessUrl` after approval. |
-| A `pending` request | Pass `request.id` to `get_request_status` as `requestId`. Wait for approval or review the reason for rejection. |
+| A `pending` request | Send the reviewer the `request.id`, target space and purpose. Pass `request.id` as `requestId` to `get_request_status` to check the decision. If rejected, review the reason. |
 
 If kubectl returns a 403 with `KubeBerth guardrail:`, follow the [guardrail guidance](./guardrail-proxy.md) to adjust the manifest or request resources. Read-only credentials exclude MCP write tools.
 
-[Explore MCP tools](../reference/openapi-mcp.md) · [Promote a verified release](./releases.md)
+After verifying the development deployment, give the space name, image version and results to a team lead, administrator or operator. They create a version in **Releases** and arrange testing. If you have the **QA** role, use the supplied test URL and acceptance criteria. Send the version number, results and any issues to the person handling the release, who checks the feedback and records acceptance in the console.
+
+[Explore MCP tools](../reference/openapi-mcp.md) · [Test sign-off and production release](./releases.md)
 
 
 [Platform release notes](./changelog.md) · [Environment compatibility](./compatibility.md) · [Browser walkthrough](../experience.md)
@@ -81,7 +83,7 @@ If the server uses a private CA, obtain its public certificate through a trusted
 
 Skill files use placeholders such as `KUBECONFIG`, `KB_API`, `KB_TOKEN` and `KB_REGISTRY`. They describe how to use configured tools without embedding authorization values. This does not make `kubeconfig.yaml`, `mcp.json` or actual environment values suitable for AI input.
 
-Use HTTPS for remote access. HTTP access URLs can contain credentials in the path. Keep full URLs and access packs private. If either is exposed, revoke the affected grant and issue a new one.
+Use HTTPS for remote access. HTTP access URLs can contain credentials in the path. Keep full URLs and access packs private. If either is exposed, check the grant name and space in **My development environments → My access grants**. Ask an administrator to [revoke the affected grant and issue a replacement](./admin-handbook.md). Keep the access pack and full URL out of the report.
 
 <!-- Preserve existing section links. -->
 <span id="stable-release-certificates-and-approval-history"></span>

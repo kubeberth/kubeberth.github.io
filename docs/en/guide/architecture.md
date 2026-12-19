@@ -2,6 +2,12 @@
 
 One Go binary serves the console, guardrail proxy, OpenAPI and MCP. KubeBerth stores platform data in SQLite by default and also supports PostgreSQL and MySQL. Applications run in the target Kubernetes cluster.
 
+[![Three paths for scoped deployments, resource requests and production changes](/media/architecture.en.svg)](/media/architecture.en.svg)
+
+[Open full-size diagram](/media/architecture.en.svg) · [Run a team pilot](./pilot.md)
+
+**Trust boundary**  KubeBerth checks the grant, member, space and operation. A task label correlates events without proving who wrote a prompt. Isolate independent credentials from the agent workspace and control other access paths at the network and cluster. If the platform is unavailable, pause governed operations. Reconcile outstanding requests before resuming.
+
 ## How requests reach the cluster
 
 | Caller | KubeBerth | Cluster result |
