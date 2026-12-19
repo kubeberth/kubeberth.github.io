@@ -12,6 +12,8 @@ title: 免费在线体验 KubeBerth
 
 <p class="kb-experience-intro">观看独立 k3s 演示服务的真实控制台录屏，再用下方的浏览器交互示例了解申请与审批。</p>
 
+<p class="kb-experience-intro">录像使用早期测试界面，当前测试版的验证范围请看<a href="/guide/field-test">实机验证记录</a>。</p>
+
 <DemoFilm locale="zh" />
 
 <h2>浏览器交互示例</h2>

@@ -1,6 +1,6 @@
 # Release promotion and Helm delivery
 
-Save a version of the manifests in Dev, verify it in Test, then ask an approver to deploy it to Prod. This walkthrough uses version `v1.0.0` on the `crm` track.
+Save a version of the manifests in Dev, verify it in Test, then ask an approver to deploy it to Prod. This walkthrough uses application version `v1.0.0` on the `crm` track.
 
 **Cut in Dev → Verify in Test → Approve in Prod → Check the rollout**
 
@@ -47,7 +47,7 @@ Look for `successfully rolled out`, then test a key operation through the applic
 
 ## What rollback restores
 
-The Prod column offers rollback for **deployed releases with a saved pre-deployment snapshot**. It reapplies the saved Deployments, StatefulSets, Services and ConfigMaps. Recovery time depends on scheduling, image pulls and application startup.
+The Production column offers rollback for **deployed releases with a saved pre-deployment snapshot**. It reapplies the saved Deployments, StatefulSets, Services and ConfigMaps. Recovery time depends on scheduling, image pulls and application startup.
 
 ::: warning Prepare a separate data recovery plan
 A snapshot excludes PVC data, database migrations, Secrets and gateway routes. Rollback leaves newly created resources in place. An incomplete snapshot read or failed save stops the deployment. Test database backups and migration reversal before promotion. If deployment fails, inspect the resources already applied and the migration results.
@@ -71,4 +71,4 @@ For an air-gapped installation, use the console API `POST /api/v1/charts/{id}/of
 Continue to [plugin installation and offline import](./plugins.md).
 
 
-Continue reading: [platform changelog](./changelog.md) · [compatibility and upgrades](./compatibility.md) · [browser walkthrough](../experience.md)
+[Platform release notes](./changelog.md) · [Environment compatibility](./compatibility.md) · [Browser walkthrough](../experience.md)

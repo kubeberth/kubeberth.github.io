@@ -1,5 +1,7 @@
 # Administrator guide
 
+Already connected your cluster? [Set up a team and test an application](./first-deployment.md#team).
+
 Help your first teammate claim a development space and verify its permissions. Complete the [quickstart](./quickstart.md) first, then configure storage, gateways and registries as needed.
 
 ## 1. Verify the cluster and platform URL
@@ -45,7 +47,7 @@ Failed automatic provisioning can also send a request to manual review. Check **
 ## 5. Maintain existing spaces
 
 - In **Guardrails & Quota**, review the rules for direct storage creation, external exposure, `hostPath` mounts and deleting stateful resources.
-- In v1.1.0, configure optional Secret / ServiceAccount allowlists and automount restrictions per space. Use listed and unlisted names to check allowed and denied workloads. Before enabling egress restrictions, review DNS and application dependencies; test actual connectivity afterward. See [control scope](./control-scope.md).
+- Configure optional Secret / ServiceAccount allowlists and automount restrictions per space. Use listed and unlisted names to check allowed and denied workloads. Before enabling egress restrictions, review DNS and application dependencies; test actual connectivity afterward. See [control scope](./control-scope.md).
 - Enter sensitive values in **Secret Vault** and reference them in workloads with `secretKeyRef`. See [secret references and log redaction](./secret-vault.md).
 - Capture a configuration snapshot before making changes. Back up databases and persistent volume data separately because configuration rollback only restores configuration. In a development space, use **Production Lock** to restrict writes or **Sleep Mode** to free idle compute resources.
 

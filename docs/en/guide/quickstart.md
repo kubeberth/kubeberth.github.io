@@ -1,10 +1,13 @@
 # Quickstart
 
+New to KubeBerth? Follow [First deployment](./first-deployment.md) from setup to a working application. Already have an access pack? [Check access and deploy the example](./first-deployment.md#verify).
+
+
 ::: tip First launch: create the first platform administrator
 With a fresh empty database and default startup settings, the first page is **Create First Platform Admin**. `admin` is an editable prefilled username, and there is **no built-in shared password**. Create the administrator to enter the console directly; use that existing account on later visits. If the connected database already contains an administrator, a sign-in page is expected; do not create another first administrator. Keep the console accessible only locally or through restricted access until initialization is complete.
 :::
 
-The installation commands pin **v1.2.0**. Before downloading, check that the required files are available on [GitHub Releases](https://github.com/kubeberth/kubeberth/releases) or [CNB](https://cnb.cool/kubeberth/releases).
+**v0.1.0-beta.1** is the first KubeBerth beta. There is no stable release yet. The installer defaults to this exact version, and the commands below pin it explicitly. Check the [GitHub release](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.1) or [CNB release](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0-beta.1) for the files you need before installing.
 
 ## Choose your path
 
@@ -18,17 +21,19 @@ The installation commands pin **v1.2.0**. Before downloading, check that the req
 
 Invited members can go straight to [AI onboarding](./ai-workflow.md).
 
+<span id="install"></span>
+
 ## 1. Install KubeBerth
 
 Choose one option on the control plane host. The installer selects a binary for your operating system and CPU architecture and installs it in `/usr/local/bin` by default. SQLite is built in. For mainland China, start with the [domestic download and offline guide](./china-install.md). The examples below use GitHub; the optional proxy must be supplied by your organization.
 
 ::: code-group
 ```bash [Online]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.2.0 sh
+curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v0.1.0-beta.1 sh
 ```
 
 ```bash [Optional GitHub proxy]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v1.2.0 GH_PROXY="${TRUSTED_GH_PROXY:?Set a trusted HTTPS proxy base}" sh
+curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v0.1.0-beta.1 GH_PROXY="${TRUSTED_GH_PROXY:?Set a trusted HTTPS proxy base}" sh
 ```
 
 ```bash [Offline · Linux AMD64]
@@ -36,11 +41,13 @@ sudo install -m 0755 ./kubeberth-linux-amd64 /usr/local/bin/kubeberth
 ```
 :::
 
-The mirror uses a third-party proxy for GitHub downloads. For offline installation, download the matching Linux or macOS binary for AMD64 or ARM64 from [GitHub Releases](https://github.com/kubeberth/kubeberth/releases), verify it against `sha256sums.txt` and transfer it to the host. To build from source, `make build-linux` produces `bin/kubeberth-linux-amd64`.
+The optional proxy routes GitHub downloads through a third party you choose. For offline installation, download the Linux or macOS binary for the target architecture (AMD64 or ARM64) from the [GitHub release](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.1). Verify it against `sha256sums.txt` from the same release before transferring it to the host. To build from source, run `make build-linux` in the `v0.1.0-beta.1` source directory to generate `bin/kubeberth-linux-amd64`.
 
-Run `kubeberth version`; a pinned installation should report `v1.2.0`. Omitting `KUBEBERTH_VERSION` follows future stable releases through GitHub `latest`. For slow or restricted downloads, use the [domestic or offline guide](./china-install.md). Existing installations should follow the [upgrade steps](./changelog.md#upgrades-and-recovery).
+Run `kubeberth version` and check that the output includes `v0.1.0-beta.1`. For slow or restricted downloads, use the [domestic or offline guide](./china-install.md).
 
 Then choose **2A or 2B**.
+
+<span id="existing"></span>
 
 ## 2A. Existing development cluster
 
@@ -62,10 +69,12 @@ kubeberth doctor --kubeconfig ~/.kube/config --db-dsn ./data/kubeberth.db
 
 This address only works on your machine. Before inviting remote teammates, configure a reachable HTTPS URL as shown below.
 
+<span id="empty-host"></span>
+
 ## 2B. Fresh Linux host
 
 ::: warning Existing Gateway installations
-Use 2A for an existing cluster. v1.1.0 reuses complete Gateway API CRDs and stops if required served versions are missing. Review existing controllers and shared Gateways before adding components; CRD changes affect the whole cluster. See [deployment constraints](./compatibility.md#in-development).
+Use 2A for an existing cluster. The bootstrap command reuses complete Gateway API CRDs and stops if required `served` versions are missing. Review existing controllers and shared Gateways before adding components. CRD changes affect the whole cluster. See [deployment constraints](./compatibility.md#in-development).
 :::
 
 
@@ -79,7 +88,7 @@ sudo kubeberth init-cluster \
   --dry-run
 ```
 
-Review the planned changes, then remove `--dry-run` to apply them. Add `--china-mirror` for mainland China networks. Keep the management port local or restricted before creating the first administrator; do not expose the setup page publicly. Use an SSH tunnel to reach a remote host locally. Complete setup and HTTPS configuration before inviting teammates. The v1.1.0 systemd service listens on `127.0.0.1:8080` by default. `--public-host` changes the output URL, not the listening address. The service uses these paths:
+Review the planned changes, then remove `--dry-run` to apply them. Add `--china-mirror` for mainland China networks. Keep the management port local or restricted before creating the first administrator. Use an SSH tunnel to reach a remote host locally. Complete setup and HTTPS configuration before inviting teammates. The generated systemd service listens on `127.0.0.1:8080` by default. `--public-host` only changes the URL shown in the output. The listening address stays the same. Use the following paths to check the service configuration.
 
 ```bash
 sudo kubeberth doctor \
@@ -89,7 +98,7 @@ sudo kubeberth doctor \
 
 ## Bootstrap download sources
 
-In v1.1.0, `--china-mirror` configures the k3s source and container registries. It does not proxy Gateway API / Envoy GitHub manifests or inherit the installer's `GH_PROXY`.
+`--china-mirror` configures the k3s source and container registries. It does not proxy Gateway API or Envoy manifests on GitHub or inherit the installer's `GH_PROXY`.
 
 - `--github-release-proxy`: an explicit trusted HTTP(S) prefix prepended to a full GitHub Release URL. No automatic third-party selection or switching.
 - `--gateway-api-source` / `--envoy-gateway-source`: a trusted manifest HTTP(S) URL or absolute file path on the **target host**, taking precedence over the proxy.
@@ -133,10 +142,10 @@ kubeberth serve \
 
 - MySQL is also supported. For testing, replace the certificate flags with `--tls-self-signed` and configure clients to trust the certificate.
 - For SQLite, run [`kubeberth backup`](../reference/cli.md) with the actual database path. The compressed archive may contain both the database and `.kubeberth.key`. Encrypt the archive and restrict access.
-- For account recovery, use the v1.1.0 standard-input method described in [CLI password reset](../reference/cli.md#kubeberth-reset-password).
+- For account recovery, use the standard-input method described in [CLI password reset](../reference/cli.md#kubeberth-reset-password).
 
 
-Continue reading: [platform changelog](./changelog.md) · [compatibility and upgrades](./compatibility.md) · [browser walkthrough](../experience.md)
+[Beta release notes](./changelog.md) · [Compatibility](./compatibility.md) · [Browser walkthrough](../experience.md)
 
 
 Use HTTP only for loopback evaluation. Use HTTPS for remote access and keep access-pack files and complete access URLs private.

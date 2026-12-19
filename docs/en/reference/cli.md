@@ -1,6 +1,6 @@
 # CLI reference
 
-This reference describes v1.2.0.
+This reference covers **v0.1.0-beta.1**, the first KubeBerth beta.
 
 Administrators start the platform with `serve` and diagnose it with `doctor`. Team members use `login` to request a development space. See the [quick start](../guide/quickstart.md) for installation.
 
@@ -62,7 +62,9 @@ Look for `no commands executed`. After checking the host and plan, run with admi
 | `--public-host` | Empty | Host IP or domain for the service URL |
 | `--addr` | `127.0.0.1:8080` | Listen address written to the systemd service |
 
-### Bootstrap source controls (v1.1.0)
+<span id="bootstrap-source-controls-v1-1-0"></span>
+
+### Bootstrap source controls
 
 | Flag | Default | Purpose |
 | --- | --- | --- |
@@ -147,9 +149,9 @@ The archive contains `kubeberth.db`, `manifest.json` and any `.kubeberth.key` fo
 
 ## `kubeberth reset-password`
 
-This command updates an account directly in the database and enables login. Check the database path, target username and backup first. Published v1.0.2 only supports `--password`, requiring at least six characters. Arguments can appear in process listings: keep actual passwords out of commands, history and script files.
+This command updates an account directly in the database and enables login. Check the database path, target username and backup first. The new password must contain at least six characters. Command-line arguments may appear in process listings. Keep actual passwords out of commands, history and script files.
 
-**v1.1.0:** `--password-stdin` reads plain text to EOF, accepts a trailing LF/CRLF, and does not use JSON. Combining it with `--password` or supplying blank input is rejected. A successful reset revokes that target user's existing console sessions, leaving other users unaffected.
+`--password-stdin` reads plain text until EOF and accepts a trailing LF or CRLF. Supply the text directly without JSON encoding. Combining it with `--password` or supplying blank input is rejected. A successful reset revokes that target user's existing console sessions, leaving other users unaffected.
 
 Use a trusted prompt program or credential manager to supply input through a process pipe. This example passes the value in memory without a shell. Set `ISOLATED_DB` to an isolated restored database and `ADMIN_USERNAME` to the target account first. The password is not saved in arguments, files or output.
 
@@ -168,9 +170,9 @@ subprocess.run([
 ], input=(password + "\n").encode(), check=True)
 ```
 
-For an older database, validate the target CLI against an isolated restored copy before account recovery. Keep the binary version, database and encryption material matched.
+Before recovering an account, test the CLI against an isolated copy of the restored database. Keep the binary version, database and encryption material matched.
 
-[Access files and v1.1.0 skill text](../guide/ai-workflow.md#skill-safety)
+[Access files and skill text](../guide/ai-workflow.md#skill-safety)
 
 <!-- Preserve existing section links. -->
 <span id="bootstrap-source-controls-v1-1-0-stable-release"></span>

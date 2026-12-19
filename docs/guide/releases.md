@@ -1,6 +1,6 @@
 # 发布晋级与 Helm 交付
 
-把开发空间的应用清单保存为一个版本，在测试空间验收，再由审批人决定是否发布到生产。下面用 `crm` 通道的 `v1.0.0` 演示。
+把开发空间的应用清单保存为一个版本，在测试空间验收，再由审批人决定是否发布到生产。下面以 `crm` 通道的应用版本 `v1.0.0` 为例。
 
 **Dev 定版 → Test 验收 → Prod 审批 → 验证应用**
 
@@ -21,7 +21,7 @@
 ## 检查并创建发布版本
 
 1. 通过 `GET /openapi/v1/readiness` 或 MCP 工具 `check_delivery_readiness` 查看 `hazards`。重点检查 `hostPath`、使用 `latest` 的镜像、缺少健康探针、疑似中间件缺少持久卷，以及需要写入迁移脚本的手工操作。自检是独立步骤，定版时不会自动强制执行。
-2. 在 Dev 栏点 **创建发布版本**，填写 `v1.0.0`。版本包含 Deployment、StatefulSet、Service、应用 ConfigMap、引用的 PVC 声明、带迁移标记的 Job 和非临时 HTTPRoute。限时预览路由和 TCPRoute 需在目标环境另行申请。
+2. 在发布通道右上角点 **创建发布版本**，填写 `v1.0.0`。版本包含 Deployment、StatefulSet、Service、应用 ConfigMap、引用的 PVC 声明、带迁移标记的 Job 和非临时 HTTPRoute。限时预览路由和 TCPRoute 需在目标环境另行申请。
 3. 点 **查看测试变更**，核对目标清单。KubeBerth 尝试从 Pod 状态解析镜像摘要，未解析到时会保留原引用。若要求测试和生产使用同一镜像，请确认每个容器和初始化容器的镜像都带有 `@sha256:`。如有遗漏，先在 Dev 修正并重新定版。
 
 ::: tip 同名 PVC 的处理
@@ -45,7 +45,7 @@ kubectl --kubeconfig "$PROD_KUBECONFIG" -n "$PROD_NAMESPACE" rollout status depl
 
 ## 回滚能恢复什么
 
-**已有发布前快照的已部署版本**可在 Prod 栏发起回滚。平台会重新应用快照中的 Deployment、StatefulSet、Service 和 ConfigMap。恢复时间取决于集群调度、镜像拉取和应用启动。
+**已有发布前快照的已部署版本**可在对应版本的生产栏发起配置恢复。平台会重新应用快照中的 Deployment、StatefulSet、Service 和 ConfigMap。恢复时间取决于集群调度、镜像拉取和应用启动。
 
 ::: warning 上线前单独准备数据恢复方案
 快照不包含 PVC 数据、数据库迁移、Secret 或网关路由，也不会删除发布后新增的资源。无法完整读取或保存已有配置时停止发布。涉及数据库变更时，请先验证备份和迁移回退方案。发布失败后请检查已应用的资源和迁移结果。
@@ -69,4 +69,4 @@ helm template crm ./crm-1.0.0.tgz --namespace crm-test
 继续阅读[插件安装与离线导入](./plugins.md)。
 
 
-继续阅读：[平台版本更新](./changelog.md) · [兼容性与升级](./compatibility.md) · [浏览器体验](../experience.md)
+[平台版本说明](./changelog.md) · [环境兼容性](./compatibility.md) · [浏览器体验](../experience.md)

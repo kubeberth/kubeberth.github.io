@@ -35,6 +35,11 @@
 /* Keep long governance tables readable inside their own mobile scroller. */
 @media (max-width: 640px) {
   .vp-doc table :is(th, td) { min-width: 180px; }
+  .vp-doc table:not(:has(th:nth-child(3))) :is(th,td) {
+    min-width: 0;
+    padding: 10px 12px;
+    overflow-wrap: anywhere;
+  }
 }
 .vp-doc div[class*='language-'] > button.copy { opacity: 1; }
 .vp-doc div[class*='language-'] > button.copy + span.lang { display: none; }
@@ -55,7 +60,7 @@
 }
 .kb-hero {
   display: grid;
-  grid-template-columns: 46% 54%;
+  grid-template-columns: 52% 48%;
   gap: 0;
   align-items: center;
   padding-block: clamp(50px, 6.1vw, 92px);
@@ -76,20 +81,20 @@
   margin-right: 10px;
 }
 .kb-pitch h1 {
-  font-size: clamp(32px, 3.2vw, 44px);
+  font-size: clamp(29px, 3.03vw, 40px);
   line-height: 1.2;
   letter-spacing: -.035em;
   margin: 22px 0;
   font-weight: 780;
 }
-.kb-english h1 { font-size: clamp(28px, 2.65vw, 38px); letter-spacing: -.04em; }
-.kb-pitch h1 > span { display: block; white-space: nowrap; }
+.kb-english h1 { font-size: clamp(31px, 3vw, 43px); letter-spacing: -.04em; }
+.kb-pitch h1 > span { display: block; text-wrap: balance; word-break: keep-all; }
 .kb-title-intro { color: var(--kb-ink); }
 .kb-title-focus { color: var(--vp-c-brand-1); }
 .kb-version { margin-top: 16px; }
 .kb-version .kb-link { color: var(--kb-body); font-size: 14px; font-weight: 500; }
 .kb-lead { max-width: 520px; font-size: 17px; line-height: 1.8; }
-.kb-actions { display: flex; gap: 14px; margin-top: 32px; }
+.kb-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
 .kb-home .kb-button, .kb-review button {
   display: inline-flex;
   align-items: center;
@@ -227,7 +232,7 @@
   .kb-hero .kb-lead { margin-inline: auto; }
   .kb-hero .kb-actions { justify-content: center; }
   .kb-hero .kb-diagram { max-width: 480px; margin-inline: auto; }
-  .kb-pitch h1 { font-size: clamp(32px, 5.7vw, 44px); }
+  .kb-pitch h1 { font-size: clamp(32px, 5vw, 42px); }
   .kb-english h1 { font-size: clamp(30px, 5vw, 40px); }
   .kb-width { width: 92%; }
   .kb-lead { font-size: 16px; }
@@ -241,11 +246,12 @@
   .kb-width { width: min(89%, 550px); }
   .kb-hero, .kb-demo, .kb-start { grid-template-columns: 1fr; gap: 32px; }
   .kb-hero { text-align: center; padding: 46px 0 24px; }
-  .kb-pitch h1 { font-size: clamp(29px, 8vw, 43px); margin-block: 16px; }
+  .kb-pitch h1 { font-size: clamp(27px, 7.5vw, 38px); margin-block: 16px; }
   .kb-english h1 { font-size: clamp(24px, 6.5vw, 36px); }
   .kb-lead { margin-inline: auto; }
   .kb-actions { justify-content: center; margin-top: 22px; gap: 10px; }
-  .kb-home .kb-button { font-size: 15px; padding-inline: 17px; }
+  .kb-home .kb-button { font-size: 15px; padding-inline: clamp(10px, 3.5vw, 17px); }
+  .kb-english .kb-button { font-size: 14px; padding-inline: 10px; gap: 5px; }
   .kb-diagram { max-width: 435px; margin: auto; }
   .kb-diagram g[text-anchor] { font-size: 24px; }
   .kb-features { padding-block: 36px; gap: 28px 18px; }

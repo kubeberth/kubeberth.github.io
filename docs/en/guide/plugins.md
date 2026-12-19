@@ -4,7 +4,7 @@ Start with the services already in your cluster. If `init-cluster` installed Env
 
 ## Choose a plugin
 
-The links below download the v0.1.0 packages hosted on this site. Check the [catalog index](/plugins/index.json) for versions, image dependencies and SHA-256 checksums.
+Plugin packages have their own version numbers. The links below download the v0.1.0 plugin packages hosted on this site. Check the [catalog index](/plugins/index.json) for versions, image dependencies and SHA-256 checksums.
 
 | Goal | Download | Verify the installation |
 | --- | --- | --- |
@@ -57,4 +57,4 @@ python3 scripts/build-index.py --base-url "${KB_PLUGIN_BASE_URL:?Set KB_PLUGIN_B
 The script updates the root `index.json` and generates `dist/index.json` and `dist/*.tgz`. Publish the generated files together, point Catalog Source at the new index and verify that the control plane can reach each `packageUrl`.
 
 
-Continue reading: [platform changelog](./changelog.md) · [compatibility and upgrades](./compatibility.md) · [browser walkthrough](../experience.md)
+[Platform release notes](./changelog.md) · [Environment compatibility](./compatibility.md) · [Browser walkthrough](../experience.md)

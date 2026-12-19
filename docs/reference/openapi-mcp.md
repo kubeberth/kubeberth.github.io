@@ -1,6 +1,6 @@
 # OpenAPI v1 与 MCP 参考
 
-本文适用于 v1.2.0。
+本页适用于 KubeBerth 首个测试版 **v0.1.0-beta.1**。
 
 **选入口**。脚本用 OpenAPI，AI 客户端通过 MCP 发现和调用工具，Kubernetes 原生资源清单通过接入包的 `kubeconfig.yaml` 提交给[护栏代理](../guide/guardrail-proxy.md)。
 
@@ -66,7 +66,7 @@ curl -sS "$KB_API/space" -H "Authorization: Bearer $KB_TOKEN"
 
 ### 启动源码构建
 
-先为空间绑定镜像仓库。将示例仓库替换为集群可访问的 Git 地址，以此为请求体调用 `POST /builds`。也可以将这些字段传给v1.1.0 的 `start_source_build`。
+先为空间绑定镜像仓库。将示例仓库替换为集群可访问的 Git 地址，以此为请求体调用 `POST /builds`。也可以将这些字段传给 `start_source_build`。示例中的 `imageTag` 指应用镜像的标签。
 
 ```json
 {
@@ -74,7 +74,7 @@ curl -sS "$KB_API/space" -H "Authorization: Bearer $KB_TOKEN"
   "gitUrl": "https://git.example.com/team/crm-api.git",
   "gitRef": "main",
   "dockerfilePath": "Dockerfile",
-  "imageTag": "v1.2.0"
+  "imageTag": "demo-20261219"
 }
 ```
 
@@ -105,13 +105,15 @@ curl -sS "$KB_API/space" -H "Authorization: Bearer $KB_TOKEN"
 | `list_space_builds` | 查看空间中的构建任务 |
 | `check_delivery_readiness` | 查看交付风险和 `readyForHelmExport`。后者要求风险项总数为零 |
 
-::: info v1.0.2 兼容说明
-v1.0.2 的 MCP 构建工具声明 `imageName`、`dockerfile`，与 REST 请求体字段有差异。使用该版本时优先按上面的 REST 示例发起构建。路由申请仍需提供用途，HTTP 还需提供子域名。该版本的 REST 资源申请与 MCP 写权限校验也存在差异，部署时请核对所用版本和授权策略。
+::: info 路由申请
+提交路由申请时需说明用途。申请 HTTP 路由还需提供子域名。
 :::
 
 继续阅读 [CLI 命令行参考](./cli.md)。
 
-## 显式任务审计（v1.1.0） {#显式任务审计-v1-1-0-正式版}
+<span id="显式任务审计-v1-1-0-正式版"></span>
+
+## 显式任务审计 {#task-audit}
 
 任务标识是用户主动提供的非敏感短标签：`[A-Za-z0-9][A-Za-z0-9._-]{0,63}`。不要填写提示词、凭据、个人信息或业务正文；平台不会从内容或时间推测任务，也不会据此将操作者标为 AI。历史无标识记录保留。
 
@@ -140,4 +142,4 @@ kubectl --kubeconfig="$KUBEBERTH_KUBECONFIG" \
 
 同目标申请仍幂等去重。复用响应含 `reused: true`、`requestId`、本次 `taskId`；原申请及其审批不改绑。当前任务留下 `verb: reuse`、`resource: requests`、`name: <真实申请ID>` 的独立审计事件，不复制原审批。任务详情不额外返回原因正文、仓库 URL 或构建错误原文。
 
-任务标签随申请、构建或审计记录保存；没有标签的旧记录保持未关联。审计列表和导出先按条件过滤再截断，较大的历史记录可能需要更长扫描时间。列表最多返回 200 条匹配审计，任务详情最多 500 条，并使用空间最近 100 条构建记录。这些视图不跨凭据合并，也不提供每个构建步骤的不可变完整历史。[数据库实测组合](../guide/compatibility.md#integration-evidence)另列。
+任务标签随申请、构建或审计记录保存。没有标签的记录保持未关联。审计列表和导出先按条件过滤再截断，较大的历史记录可能需要更长扫描时间。列表最多返回 200 条匹配审计，任务详情最多 500 条，并使用空间最近 100 条构建记录。这些视图不跨凭据合并，也不提供每个构建步骤的不可变完整历史。另见[环境验证范围](../guide/compatibility.md#integration-evidence)。

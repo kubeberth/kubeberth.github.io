@@ -7,20 +7,22 @@ function navigation(en: boolean) {
     link: (en ? '/en/' : '/') + path,
   })
   const guide = page('文档', 'Docs', 'guide/what-is-kubeberth')
+  const first = page('首次部署指南', 'First deployment', 'guide/first-deployment')
   const quickstart = page('快速开始', 'Quickstart', 'guide/quickstart')
   const plugins = page('插件', 'Plugins', 'guide/plugins')
   const reference = page('API 与 CLI', 'API & CLI', 'reference/openapi-mcp')
   return {
-    nav: [page('在线体验', 'Try it', 'experience#walkthrough'), quickstart, guide, plugins, reference],
+    nav: [page('在线体验', 'Try it', 'experience#walkthrough'), first, guide, plugins, reference],
     sidebar: [
       {
         text: t('开始使用', 'Get started'),
         items: [
           { ...guide, text: t('认识 KubeBerth', 'About KubeBerth') },
+          first,
           quickstart,
           page('国内网络安装', 'Installation in China', 'guide/china-install'),
           page('浏览器体验', 'Browser walkthrough', 'experience#walkthrough'),
-          page('实测交付教程', 'Field tutorial', 'guide/field-test'),
+          page('实机验证记录', 'Field test', 'guide/field-test'),
           page('管理员配置', 'Administrator setup', 'guide/admin-handbook'),
           page('接入 AI 助手', 'Connect an AI agent', 'guide/ai-workflow'),
         ],
@@ -28,7 +30,7 @@ function navigation(en: boolean) {
       {
         text: t('治理与交付', 'Governance and delivery'),
         items: [
-          page('管控范围与验证（正式版）', 'Control scope (stable release)', 'guide/control-scope'),
+          page('管控范围与验证', 'Control scope and checks', 'guide/control-scope'),
           page('架构概览', 'Architecture', 'guide/architecture'),
           page('护栏与 403 处理', 'Guardrails and 403s', 'guide/guardrail-proxy'),
           page('密钥与日志脱敏', 'Secrets and log masking', 'guide/secret-vault'),
@@ -43,8 +45,8 @@ function navigation(en: boolean) {
         items: [
           { ...reference, text: 'OpenAPI & MCP' },
           page('命令行 CLI', 'CLI commands', 'reference/cli'),
-          page('版本更新日志', 'Platform changelog', 'guide/changelog'),
-          page('兼容性与升级', 'Compatibility and upgrades', 'guide/compatibility'),
+          page('版本说明', 'Release notes', 'guide/changelog'),
+          page('兼容性与部署检查', 'Compatibility and deployment', 'guide/compatibility'),
         ],
       },
     ],
@@ -70,7 +72,7 @@ export default defineConfig({
     root: {
       label: '简体中文',
       lang: 'zh-CN',
-      description: '让编程助手使用受限授权部署 Kubernetes 应用，按规则申请资源。团队可核对审批与操作记录，由管理员和运维接手生产变更。',
+      description: '让 AI Agent 在授权范围内部署 Kubernetes 应用，按规则申请资源。团队可核对审批与操作记录，由管理员和运维接手生产变更。',
       themeConfig: {
         ...navigation(false),
         sidebarMenuLabel: '菜单',

@@ -1,9 +1,11 @@
 # 让 Cursor 或 Claude Code 接入开发空间
 
+已有接入包？直接[用示例应用验证访问](./first-deployment.md#verify)。
+
 拿到团队邀请后，先领取空间、验证 AI 可以访问的范围，再尝试部署。管理员需提前在 **团队与权限** 中[创建开发环境模板](./admin-handbook.md)。已拿到接入包的成员可以直接进入第 2 步。
 
 ::: tip 接入文件
-本文适用于 v1.2.0。CLI 与服务端建议使用相同版本。kubeconfig 与 MCP 配置应保存在 AI 可读目录和版本控制之外，由操作员私下配置可信工具，再让助手调用。旧接入包见[迁移说明](#skill-safety)。
+建议使用相同版本的 CLI 和服务端。将 kubeconfig 与 MCP 配置保存在 AI 可读目录和版本控制之外，由操作员私下配置可信工具，再让助手调用。详见[技能说明与接入包安全](#skill-safety)。
 :::
 
 ## 1. 领取接入包
@@ -67,19 +69,19 @@ kubectl --kubeconfig ./kubeconfig.yaml get pods
 [查看全部 MCP 工具](../reference/openapi-mcp.md) · [把验证过的版本晋级到其他环境](./releases.md)
 
 
-继续阅读：[平台版本更新](./changelog.md) · [兼容性与升级](./compatibility.md) · [浏览器体验](../experience.md)
+[平台版本说明](./changelog.md) · [环境兼容性](./compatibility.md) · [浏览器体验](../experience.md)
 
 ## HTTPS 证书
 
 使用公开可信 HTTPS 时，新签发的 kubeconfig 默认使用系统信任。原生 `--tls-self-signed` 部署可嵌入公开证书；管理员也可指定 `--access-pack-ca /path/public-ca.pem`，或在公开可信反代后使用 `--access-pack-ca system`。证书 SAN 必须匹配 `--public-url`。
 
-服务端使用私有 CA 时，v1.1.0 CLI 登录可增加 `--ca-file /path/public-ca.pem`，公开 CA 应通过可信渠道取得。MCP / OpenAPI 客户端需各自配置信任。更改 `--public-url` 不会重建已有证书或接入包；请管理员配置匹配证书并重新签发，不要关闭证书验证。
+服务端使用私有 CA 时，先通过可信渠道取得 CA 公开证书，再在 CLI 登录时添加 `--ca-file /path/public-ca.pem`。MCP / OpenAPI 客户端需各自配置信任。更改 `--public-url` 不会重建已有证书或接入包；请管理员配置匹配证书并重新签发，不要关闭证书验证。
 
-## 技能说明与旧接入包 {#skill-safety}
+## 技能说明与接入包安全 {#skill-safety}
 
-v1.1.0 技能文件使用 `KUBECONFIG`、`KB_API`、`KB_TOKEN`、`KB_REGISTRY` 等占位符，描述如何调用已配置的工具，不嵌入授权值。这不意味着 `kubeconfig.yaml`、`mcp.json` 或环境实际值可以交给 AI。
+技能文件使用 `KUBECONFIG`、`KB_API`、`KB_TOKEN`、`KB_REGISTRY` 等占位符，描述如何调用已配置的工具，不嵌入授权值。这不意味着 `kubeconfig.yaml`、`mcp.json` 或环境实际值可以交给 AI。
 
-v1.0.2 技能文件可能包含授权信息，HTTP 接入 URL 也可能在路径中携带授权。升级并重新签发接入包后，再向助手提供技能说明；已有文件不会自动改写。旧包若已共享，应撤销相应授权并重新签发。远程接入使用 HTTPS。
+远程接入请使用 HTTPS。HTTP 接入地址的路径可能含有授权信息，请勿分享完整地址或接入包。如果已经泄露，请撤销对应授权并重新签发。
 
 <!-- Preserve existing section links. -->
 <span id="正式版-接入证书与审批历史"></span>

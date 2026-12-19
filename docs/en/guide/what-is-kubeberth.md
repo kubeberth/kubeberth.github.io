@@ -6,7 +6,7 @@ Developers initiate deployments from Cursor or Claude Code on their own computer
 
 Take an orders service as an example. Give this connection access to test only, then let the assistant update the test application. Submit a request before making the service publicly accessible. Administrators open the audit log and use a deployment task ID to inspect existing request, approval and resource records. Requested CPU and memory are shown separately from actual usage for the project space.
 
-**v1.2.0** is the current stable release. Developers can configure MCP in Cursor or Claude Code, or use authorized kubectl and API access to a project space.
+**v0.1.0-beta.1** is the first KubeBerth beta. Developers can configure MCP in Cursor or Claude Code, or use authorized kubectl and API access to a project space.
 
 For operations after deployment, see [Production operations](./production.md). Team leads can request changes. Administrators and operators review and execute them.
 
@@ -30,7 +30,7 @@ For example, when an application needs database storage, the developer requests 
 
 Administrators set space quotas, restrict which secrets, service accounts and outbound connections apps can use, and review storage, public access and production requests. Operations carrying a task label can be inspected alongside related requests and reviews. Unlabelled historical records are not automatically assigned to tasks.
 
-Resource views group usage by team, space and owner. Actual CPU/memory samples are shown separately from configured requests; absent samples remain unknown. Requested storage capacity is not application data volume. Idle clues support human review and do not automatically delete data or reclaim resources. See the [control checklist](./control-scope.md) for permissions, limits and tested environments.
+Resource views group usage by team, space and owner. Actual CPU/memory samples are shown separately from configured requests; absent samples remain unknown. Requested storage capacity is not application data volume. Idle clues support human review and do not automatically delete data or reclaim resources. See the [control checklist](./control-scope.md) for permissions, limits and verification steps.
 
 ## Move from development to production, or deliver to customers
 
@@ -43,6 +43,6 @@ For customer delivery, export a Helm chart and separately prepare images, destin
 - Access rules apply to operations routed through KubeBerth. Independent cluster credentials and external pipelines need their own access controls.
 - Network restrictions require support and enforcement by your cluster’s CNI. A submitted policy does not prove that traffic is blocked.
 - Applications can use the secrets mounted into them. Scope execution and secret access to the application’s trust level; log redaction also has matching limits.
-- Application snapshots cover resource definitions, not business database or volume recovery. Reported tests cover only their stated versions and environments.
+- Application snapshots cover resource definitions. Test database and volume recovery separately in the target environment.
 
 [Free online walkthrough](../experience.md) · [Install in a development environment](./quickstart.md) · [Administrator setup](./admin-handbook.md)

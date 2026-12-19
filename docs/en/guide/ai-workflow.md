@@ -1,9 +1,11 @@
 # Connect Cursor or Claude Code to a development space
 
+Already have an access pack? [Run the sample application and check the response](./first-deployment.md#verify).
+
 Claim a space with your team invitation, check the AI assistant’s permissions, then deploy. An administrator must first [create a space template](./admin-handbook.md) in **Teams & Access**. If you already have an access pack, skip to step 2.
 
 ::: tip Access files
-This guide covers v1.2.0. Use matching CLI and server versions. Keep kubeconfig and MCP configuration outside AI-readable files and version control. An operator configures trusted tools privately; the assistant uses them without reading their configuration. For older packs, see [migration](#skill-safety).
+Use matching CLI and server versions. Keep kubeconfig and MCP configuration outside AI-readable directories and version control. An operator sets up trusted tools privately so the assistant can use them without reading their configuration. See [skill text and access pack safety](#skill-safety).
 :::
 
 ## 1. Get an access pack
@@ -67,19 +69,19 @@ If kubectl returns a 403 with `KubeBerth guardrail:`, follow the [guardrail guid
 [Explore MCP tools](../reference/openapi-mcp.md) · [Promote a verified release](./releases.md)
 
 
-Continue reading: [platform changelog](./changelog.md) · [compatibility and upgrades](./compatibility.md) · [browser walkthrough](../experience.md)
+[Platform release notes](./changelog.md) · [Environment compatibility](./compatibility.md) · [Browser walkthrough](../experience.md)
 
 ## HTTPS certificates
 
 For publicly trusted HTTPS, newly issued kubeconfigs use system trust. Native `--tls-self-signed` deployments can embed the public certificate. Administrators can specify `--access-pack-ca /path/public-ca.pem`, or `--access-pack-ca system` behind a publicly trusted reverse proxy. The certificate SAN must match `--public-url`.
 
-When the server uses a private CA, the v1.1.0 CLI accepts `login --ca-file /path/public-ca.pem`; obtain that public CA through a trusted channel. Configure MCP / OpenAPI client trust separately. Changing `--public-url` does not regenerate existing certificates or access packs. Ask the administrator for a matching certificate and reissued pack rather than disabling verification.
+If the server uses a private CA, obtain its public certificate through a trusted channel and add `--ca-file /path/public-ca.pem` to the CLI login command. Configure MCP / OpenAPI client trust separately. Changing `--public-url` does not regenerate existing certificates or access packs. Ask the administrator for a matching certificate and reissued pack rather than disabling verification.
 
-## Skill text and older access packs {#skill-safety}
+## Skill text and access pack safety {#skill-safety}
 
-v1.1.0 skill files use placeholders such as `KUBECONFIG`, `KB_API`, `KB_TOKEN` and `KB_REGISTRY`. They describe how to use configured tools without embedding authorization values. This does not make `kubeconfig.yaml`, `mcp.json` or actual environment values suitable for AI input.
+Skill files use placeholders such as `KUBECONFIG`, `KB_API`, `KB_TOKEN` and `KB_REGISTRY`. They describe how to use configured tools without embedding authorization values. This does not make `kubeconfig.yaml`, `mcp.json` or actual environment values suitable for AI input.
 
-v1.0.2 skill files may contain authorization material, and HTTP access URLs may embed it in the path. Upgrade and reissue the pack before sharing skill text with an assistant. Existing files are not rewritten automatically. If an old pack was shared, revoke the affected grant and issue a new one. Use HTTPS for remote access.
+Use HTTPS for remote access. HTTP access URLs can contain credentials in the path. Keep full URLs and access packs private. If either is exposed, revoke the affected grant and issue a new one.
 
 <!-- Preserve existing section links. -->
 <span id="stable-release-certificates-and-approval-history"></span>

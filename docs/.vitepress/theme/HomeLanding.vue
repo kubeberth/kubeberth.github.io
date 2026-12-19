@@ -49,14 +49,14 @@ function chooseSize(value: number) {
     <div class="kb-intro">
       <section class="kb-width kb-hero">
         <div class="kb-pitch">
-          <p class="kb-label">{{ t('KubeBerth · Kubernetes 权限管控与审计', 'KubeBerth · Kubernetes access & audit') }}</p>
-          <h1><span class="kb-title-intro">{{ t('AI 助手能改什么？', 'What can your AI change?') }}</span><span class="kb-title-focus">{{ t('它实际改了什么？', 'What did it change?') }}</span></h1>
-          <p class="kb-lead">{{ t('让编程助手在授权范围内更新测试应用。需要存储时先申请，获批后继续部署。生产变更由人复核，团队能查到经平台执行的操作和结果。', 'Give coding agents scoped access to update test applications. They can request storage and resume after approval. People review production changes, and teams can trace operations routed through KubeBerth.') }}</p>
+          <p class="kb-label">{{ t('KubeBerth · 开源基础设施', 'KubeBerth · Open source') }}</p>
+          <h1><span class="kb-title-intro">{{ t('面向 AI Agent 的', 'Kubernetes governance') }}</span><span class="kb-title-focus">{{ t('Kubernetes 管控与应用交付平台', 'and delivery for AI agents') }}</span></h1>
+          <p class="kb-lead">{{ t('无需交出集群管理员权限，Codex、Claude Code 就能部署应用、申请资源。团队可审批生产发布，追溯平台内的变更。', 'Give coding agents like Codex and Claude Code scoped access to deploy apps without cluster admin privileges. Review resource requests, approve production releases and trace changes made through KubeBerth.') }}</p>
           <div class="kb-actions">
-            <a class="kb-button kb-primary" :href="link('guide/quickstart')">{{ t('快速开始', 'Get started') }} <span aria-hidden="true">→</span></a>
+            <a class="kb-button kb-primary" :href="link('guide/first-deployment')">{{ t('首次部署指南', 'Deploy your first app') }} <span aria-hidden="true">→</span></a>
             <a v-if="demoFilm.ready" class="kb-button" :href="link('experience#demo-film')">{{ t('观看演示', 'Watch demo') }} <span aria-hidden="true">→</span></a>
           </div>
-          <p class="kb-version"><a class="kb-link" href="https://github.com/kubeberth/kubeberth">GitHub</a><span aria-hidden="true"> · </span><a class="kb-link" :href="link('guide/changelog')">{{ t('v1.2.0 正式版 · 查看版本说明', 'v1.2.0 stable · Release notes') }} →</a></p>
+          <p class="kb-version"><a class="kb-link" href="https://github.com/kubeberth/kubeberth">GitHub</a><span aria-hidden="true"> · </span><a class="kb-link" :href="link('guide/changelog')">{{ t('v0.1.0-beta.1 测试版 · 版本说明', 'v0.1.0-beta.1 · Beta release notes') }} →</a></p>
         </div>
         <div class="kb-hero-visual">
           <DeliveryDiagram :english="en" />
@@ -76,7 +76,7 @@ function chooseSize(value: number) {
       <section id="demo" class="kb-demo kb-section">
         <div>
           <p class="kb-label">{{ t('交互示例 · 不连接集群', 'Interactive example · No live cluster') }}</p>
-          <h2>{{ t('助手申请存储，谁来批准？', 'Who approves a storage request?') }}</h2>
+          <h2>{{ t('Agent 申请存储，谁来批准？', 'Who approves a storage request?') }}</h2>
           <p>{{ t('这是浏览器内的模拟，不连接集群。假设开发空间配额充足，单次申请不超过 10 GiB 可以自动批准。', 'This browser simulation makes no cluster changes. A development space with sufficient quota approves requests up to 10 GiB automatically.') }}</p>
           <div class="kb-choices" role="group" :aria-label="t('申请容量', 'Volume size')">
             <button v-for="n in [5, 20]" :key="n" :aria-pressed="size === n" @click="chooseSize(n)">{{ n }} GiB</button>
@@ -120,6 +120,7 @@ function chooseSize(value: number) {
           <p><a class="kb-link" :href="link('guide/china-install')">{{ t('国内下载与离线安装', 'Domestic downloads and offline installation') }} →</a></p>
         </div>
         <div class="kb-paths">
+          <a :href="link('guide/first-deployment')">{{ t('第一次使用 · 从安装到访问应用', 'First deployment · From install to a working app') }} <span>→</span></a>
           <a :href="link('guide/admin-handbook')">{{ t('管理员 · 接入集群与邀请成员', 'Administrators · Connect a cluster and invite members') }} <span>→</span></a>
           <a :href="link('guide/ai-workflow')">{{ t('开发者 · 领取空间并连接工具', 'Developers · Claim a space and connect your tools') }} <span>→</span></a>
           <a :href="link('guide/production')">{{ t('值班人员 · 核对生产变更与恢复范围', 'Operators · Review production and restore scope') }} <span>→</span></a>

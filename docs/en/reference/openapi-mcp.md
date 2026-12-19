@@ -1,6 +1,6 @@
 # OpenAPI v1 and MCP reference
 
-This reference describes v1.2.0.
+This reference covers **v0.1.0-beta.1**, the first KubeBerth beta.
 
 Use OpenAPI for scripts and MCP for tool discovery and calls from AI clients. Apply native Kubernetes manifests using the access pack's `kubeconfig.yaml` through the [guardrail proxy](../guide/guardrail-proxy.md).
 
@@ -66,7 +66,7 @@ New requests return HTTP 201. A duplicate pending request may return HTTP 200 an
 
 ### Start a source build
 
-Bind a registry to the space. Replace the sample repository with a Git URL accessible to the cluster and submit this JSON to `POST /builds`. The v1.1.0 version of `start_source_build` accepts the same fields.
+Bind a registry to the space. Replace the sample repository with a Git URL accessible to the cluster and submit this JSON to `POST /builds`. `start_source_build` accepts the same fields. The example uses `imageTag` for the application image tag.
 
 ```json
 {
@@ -74,7 +74,7 @@ Bind a registry to the space. Replace the sample repository with a Git URL acces
   "gitUrl": "https://git.example.com/team/crm-api.git",
   "gitRef": "main",
   "dockerfilePath": "Dockerfile",
-  "imageTag": "v1.2.0"
+  "imageTag": "demo-20261219"
 }
 ```
 
@@ -105,13 +105,15 @@ Follow the [client setup guide](../guide/ai-workflow.md) to connect to `/mcp` on
 | `list_space_builds` | List builds in the space |
 | `check_delivery_readiness` | Inspect hazards and `readyForHelmExport`, which requires zero hazards |
 
-::: info Compatibility with v1.0.2
-The v1.0.2 MCP build schema advertises `imageName` and `dockerfile`, which differ from the REST fields. Prefer the REST example above on that version. Include a reason for routes and a subdomain for HTTP. The REST and MCP resource request paths in v1.0.2 also differ in their write permission checks. Confirm the deployed version and grant policy.
+::: info Route requests
+Include a reason with each route request. HTTP routes also require a subdomain.
 :::
 
 Continue to the [CLI reference](./cli.md).
 
-## Explicit task audit (v1.1.0) {#explicit-task-audit-v1-1-0-stable-release}
+<span id="explicit-task-audit-v1-1-0-stable-release"></span>
+
+## Explicit task audit {#task-audit}
 
 Supply a non-sensitive label matching `[A-Za-z0-9][A-Za-z0-9._-]{0,63}`. Never include prompts, credentials, personal information or business payloads. Labels do not classify an actor as AI; unlabelled historical records remain available.
 
@@ -133,4 +135,4 @@ Details return `items` (proxy/reuse audit), `timeline` (minimal request/build pr
 
 Identical resource requests still deduplicate. Reuse responses contain `reused: true`, the actual `requestId` and the current `taskId`. The original request and approval keep their ownership. The current task gets a separate audit with `verb: reuse`, `resource: requests`, and the actual request ID as `name`; it does not inherit the original approval. Timeline projections omit reason text, repository URLs and raw build errors.
 
-Task labels are stored with the request, build or audit record. Older records without labels remain unassociated. Audit list/export filters are applied before limiting results; large histories may take longer to scan. Lists return at most 200 matching audit events; task details return at most 500 and use the latest 100 builds in the space. These views do not merge credentials or provide an immutable history of every build step. See [tested database combinations](../guide/compatibility.md#integration-evidence).
+Task labels are stored with the request, build or audit record. Records without labels remain unassociated. Audit lists and exports apply filters before limiting results. Large histories may take longer to scan. Lists return at most 200 matching audit events. Task details return at most 500 and use the latest 100 builds in the space. These views do not merge credentials or provide an immutable history of every build step. See the [scope of environment verification](../guide/compatibility.md#integration-evidence).

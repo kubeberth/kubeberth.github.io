@@ -12,6 +12,8 @@ title: Try KubeBerth online for free
 
 <p class="kb-experience-intro">Watch the real console recording from an independent k3s demo service, then explore requests and approvals with the browser example below.</p>
 
+<p class="kb-experience-intro">The recording shows an earlier test interface. See the <a href="/en/guide/field-test">current beta field test</a> for verified results.</p>
+
 <DemoFilm locale="en" />
 
 <h2>Interactive browser example</h2>

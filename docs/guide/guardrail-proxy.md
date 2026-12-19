@@ -7,7 +7,7 @@ AI 可以用接入包里的 `kubeconfig.yaml` 部署应用。遇到受管资源�
 直接创建 PVC → 代理返回 403 → AI 提交存储申请 → 策略自动批准或管理员审批 → 工作负载引用获批的卷
 
 
-v1.2.0 会按当前[生产目标](./production.md)重新判断范围。即使之前签发了开发授权，也不能直接修改被保护的应用。运行调整可请团队负责人提交申请，已验收的版本走发布审批。空间响应中的 `productionReasons` 和 `directWritesRestricted` 给出当前保护状态，需与最初的授权标志一起判断。
+代理会按当前[生产目标](./production.md)重新判断范围。即使之前签发了开发授权，也不能直接修改被保护的应用。运行调整可请团队负责人提交申请，已验收的版本走发布审批。空间响应中的 `productionReasons` 和 `directWritesRestricted` 给出当前保护状态，需与最初的授权标志一起判断。
 
 ## 代理检查什么
 
@@ -36,7 +36,7 @@ v1.2.0 会按当前[生产目标](./production.md)重新判断范围。即使之
 
 ## 可选的工作负载限制
 
-v1.1.0 支持按空间配置 Secret、ServiceAccount 名称许可清单，以及禁止 ServiceAccount 自动挂载。开启名称限制后，空清单拒绝全部对应引用；省略账户名时按 `default` 检查。启用这些规则后，使用完整原生清单执行 `kubectl create` 或 `kubectl replace`。PATCH 和 server-side apply 无法可靠检查保留字段时会被拒绝。支持的工作负载及出口策略见[管控范围](./control-scope.md)。
+管理员可按空间配置 Secret、ServiceAccount 名称许可清单，以及禁止 ServiceAccount 自动挂载。开启名称限制后，空清单拒绝全部对应引用；省略账户名时按 `default` 检查。启用这些规则后，使用完整原生清单执行 `kubectl create` 或 `kubectl replace`。PATCH 和 server-side apply 无法可靠检查保留字段时会被拒绝。支持的工作负载及出口策略见[管控范围](./control-scope.md)。
 
 ## 示例一 · 申请存储 {#storage-example}
 

@@ -1,6 +1,8 @@
 # Manage production applications
 
-**Applies to v1.2.0.** When someone reports a production issue, open **Production** and select the affected space. On-call staff can inspect running pods, diagnostics, logs and recent releases even when the local coding assistant is offline. Check the actual cluster, space and workload names to identify the target.
+**v0.1.0-beta.1** is a beta. Rehearse approval, restarts and recovery on an isolated cluster. Verify independent backups of the application and its persistent data.
+
+When someone reports a production issue, open **Production** and select the affected space. On-call staff can inspect running pods, diagnostics, logs and recent releases even when the local coding assistant is offline. Check the actual cluster, space and workload names to identify the target.
 
 ## Which spaces are protected
 
@@ -37,7 +39,7 @@ Even when the pods look healthy, test the application endpoint from an actual cl
 
 Select **Restore → Review restore scope**. A restore applies to the entire space and may affect several applications. KubeBerth reapplies only the Deployments, StatefulSets, Services and ConfigMaps in the snapshot. A restore requires valid configuration. There may be no snapshots before the first deployment.
 
-Snapshots exclude databases, volume data, Secrets and gateway routes. Restoring a snapshot leaves resources created after deployment in place. Updates across multiple objects are not guaranteed to be atomic. If a restore fails partway through, check which objects changed, the state of database migrations and whether clients can reach the application before deciding whether to continue. For platform upgrade rollback, see [Compatibility and upgrades](./compatibility.md).
+Snapshots exclude databases, volume data, Secrets and gateway routes. Restoring a snapshot leaves resources created after deployment in place. Updates across multiple objects are not guaranteed to be atomic. If a restore fails partway through, check which objects changed, the state of database migrations and whether clients can reach the application before deciding whether to continue. See [environment compatibility](./compatibility.md) for platform requirements.
 
 ## Releases and production operations
 

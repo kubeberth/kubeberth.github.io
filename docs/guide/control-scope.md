@@ -1,6 +1,6 @@
 # 管控范围
 
-本页适用于 **v1.2.0**。管理员在集群、团队、空间和接入授权上配置规则，开发者与 AI 通过受控入口部署和申请资源。
+管理员在集群、团队、空间和接入授权上配置规则，开发者与 AI 通过受控入口部署和申请资源。
 
 ## 哪些操作受管控
 
@@ -41,7 +41,7 @@
 
 - OpenAPI / 代理使用 `X-KubeBerth-Task-ID`，MCP 工具使用 `taskId`。
 - 标签匹配 `[A-Za-z0-9][A-Za-z0-9._-]{0,63}`；不同入口同时给出标签时必须一致。
-- 任务按空间、发起凭据记录和标签关联，不同成员或凭据的同名任务不会合并。没有标签的旧记录不自动归入任务。
+- 任务按空间、发起凭据记录和标签关联，不同成员或凭据的同名任务不会合并。没有标签的记录不自动归入任务。
 
 原生 kubectl 可复用已签发的 HTTPS kubeconfig，并通过任务路径提交操作。下列地址仅含示例域名和集群 ID，不含授权信息：
 
@@ -50,7 +50,7 @@ kubectl --kubeconfig "${KUBECONFIG:?请先配置已签发的客户端配置路�
   --server https://kb.example.com/k8s-proxy/CLUSTER_ID/tasks/deploy-01 get pods
 ```
 
-`--raw` 不适用这一任务路径用法。任务详情与接口字段见[OpenAPI / MCP 参考](../reference/openapi-mcp.md#显式任务审计-v1-1-0-正式版)。
+`--raw` 不适用这一任务路径用法。任务详情与接口字段见[OpenAPI / MCP 参考](../reference/openapi-mcp.md#task-audit)。
 
 审批记录显示申请人、空间、提交时间、审核人、审核时间和决定。批准后仍需检查 PVC 绑定、路由可达及应用就绪。任务标签由调用方提供，不证明操作者一定是 AI，也不证明业务成功；同空间内相近时间的操作不能当作审批因果链。租期届满记录不等于资源已回收。
 
@@ -82,13 +82,13 @@ SQLite 文件锁适用于访问同一本地数据库文件的进程；PostgreSQL
 
 管理员先在开发空间核对授权范围和配额，再分别尝试一项允许操作与一项被禁止操作；检查响应码、资源状态和审计。启用 Secret/账户限制时，用允许和未允许的名称提交完整工作负载；启用网络限制时，检查 DNS 和应用依赖的实际连通性。
 
-已完成的环境测试及其版本见[兼容性与升级](./compatibility.md)。[v1.0.2 实测教程](./field-test.md)保留原版本；[浏览器体验](../experience.md)用于了解流程，不连接真实集群。
+先核对[环境兼容性](./compatibility.md)，再参考[部署验证步骤](./field-test.md)检查自己的集群。[浏览器体验](../experience.md)演示操作流程，不连接真实集群。
 
 <span id="integration-evidence"></span>
 <span id="rc-cluster-check"></span>
 <span id="resource-round3"></span>
 
-历史测试记录已集中到[兼容性实测表](./compatibility.md#integration-evidence)。
+查看[验证范围](./compatibility.md#integration-evidence)时，请核对平台版本、数据库和集群环境。
 
 <!-- Preserve existing section links. -->
 <span id="管控范围与验证清单"></span>

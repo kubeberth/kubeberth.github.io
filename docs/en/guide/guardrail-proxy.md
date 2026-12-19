@@ -7,7 +7,7 @@ An assistant can deploy workloads with the `kubeconfig.yaml` in its access pack.
 Direct PVC creation → 403 response → storage request → policy or human approval → workload mounts the approved claim
 
 
-In v1.2.0, a [production target](./production.md) cannot receive direct tool writes, even with a previously issued development grant. A team lead may request an approved change. Use the release workflow to deliver tested versions. The space response includes `productionReasons` and `directWritesRestricted`, independent of the grant's original permission flags.
+A [production target](./production.md) cannot receive direct tool writes, even with a previously issued development grant. A team lead may request an approved change. Use the release workflow to deliver tested versions. The space response includes `productionReasons` and `directWritesRestricted`, independent of the grant's original permission flags.
 
 ## What the proxy checks
 
@@ -36,7 +36,7 @@ The proxy also checks Pods and common workloads for high-risk settings such as `
 
 ## Optional workload restrictions
 
-In v1.1.0, administrators can allowlist Secret and ServiceAccount names or disable ServiceAccount automount per space. Empty enabled allowlists deny all corresponding references; an omitted account is checked as `default`. With these rules enabled, use complete native manifests with `kubectl create` or `kubectl replace`. PATCH and server-side apply are rejected when the proxy cannot safely inspect retained fields. See [control scope](./control-scope.md) for supported workloads and egress behavior.
+Administrators can allowlist Secret and ServiceAccount names or disable ServiceAccount automount per space. Empty enabled allowlists deny all corresponding references; an omitted account is checked as `default`. With these rules enabled, use complete native manifests with `kubectl create` or `kubectl replace`. PATCH and server-side apply are rejected when the proxy cannot safely inspect retained fields. See [control scope](./control-scope.md) for supported workloads and egress behavior.
 
 ## Request storage after a 403 {#storage-example}
 

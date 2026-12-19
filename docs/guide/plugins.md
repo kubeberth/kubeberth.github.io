@@ -4,7 +4,7 @@
 
 ## 按需求选择
 
-下表的下载链接指向本站发布的 v0.1.0 插件包。安装前请查看[目录索引](/plugins/index.json)中的版本、依赖镜像和 SHA-256 校验值。
+插件包独立于平台版本发布。下表提供 v0.1.0 插件包的下载链接。安装前请查看[目录索引](/plugins/index.json)中的版本、依赖镜像和 SHA-256 校验值。
 
 | 需求 | 插件包下载 | 如何验证 |
 | --- | --- | --- |
@@ -57,4 +57,4 @@ python3 scripts/build-index.py --base-url "${KB_PLUGIN_BASE_URL:?请先设置 KB
 脚本会更新仓库根目录的 `index.json`，并生成 `dist/index.json` 和 `dist/*.tgz`。一起发布这些文件，再把插件源指向新索引，确认其中的 `packageUrl` 可由控制平面访问。
 
 
-继续阅读：[平台版本更新](./changelog.md) · [兼容性与升级](./compatibility.md) · [浏览器体验](../experience.md)
+[平台版本说明](./changelog.md) · [环境兼容性](./compatibility.md) · [浏览器体验](../experience.md)

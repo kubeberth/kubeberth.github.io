@@ -1,6 +1,6 @@
 # Control scope
 
-This page describes **v1.2.0**. Administrators configure clusters, teams, spaces and access grants. Developers and agents use controlled entry points to deploy workloads and request resources.
+Administrators configure clusters, teams, spaces and access grants. Developers and agents use controlled entry points to deploy workloads and request resources.
 
 ## Which operations are controlled
 
@@ -50,7 +50,7 @@ kubectl --kubeconfig "${KUBECONFIG:?Set the issued client configuration path}" \
   --server https://kb.example.com/k8s-proxy/CLUSTER_ID/tasks/deploy-01 get pods
 ```
 
-This task-path method does not apply to `--raw`. See the [OpenAPI / MCP reference](../reference/openapi-mcp.md#explicit-task-audit-v1-1-0-stable-release) for detail APIs and fields.
+This task-path method does not apply to `--raw`. See the [OpenAPI / MCP reference](../reference/openapi-mcp.md#task-audit) for detail APIs and fields.
 
 Approval records show the requester, space, submission time, reviewer, review time and decision. Check PVC binding, route connectivity and application readiness after approval. Caller-supplied labels do not identify an actor as AI or prove application success. Nearby timestamps within one space do not establish causality. An elapsed lease record does not prove resource reclamation.
 
@@ -82,13 +82,13 @@ SQLite file locks coordinate processes accessing the same local database file. P
 
 In a development space, check authorization and quota, then try one allowed and one denied operation. Inspect responses, resources and audit events. For Secret/account rules, submit complete workloads using listed and unlisted names. For egress rules, test DNS and required application connections.
 
-See [Compatibility](./compatibility.md) for tested versions and environments. The [v1.0.2 field tutorial](./field-test.md) retains its original version. The [browser walkthrough](../experience.md) explains the workflow without connecting to a cluster.
+Review [environment compatibility](./compatibility.md), then follow the [deployment checks](./field-test.md) on your own cluster. The [browser walkthrough](../experience.md) shows the workflow without connecting to a live cluster.
 
 <span id="integration-evidence"></span>
 <span id="rc-cluster-check"></span>
 <span id="resource-round3"></span>
 
-Historical test results are now listed in the [compatibility table](./compatibility.md#integration-evidence).
+When reviewing the [scope of verification](./compatibility.md#integration-evidence), check the platform version, database and cluster environment.
 
 <!-- Preserve existing section links. -->
 <span id="control-scope-and-verification-checklist"></span>
