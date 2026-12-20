@@ -2,11 +2,11 @@
 
 **Kubernetes access control and audit**
 
-Developers initiate deployments from Cursor or Claude Code on their own computers. When a request passes through KubeBerth, the platform checks permissions before forwarding it to Kubernetes. The cluster runs the applications. KubeBerth governs only requests routed through it.
+Developers can start a deployment with Codex or another AI agent on their own workstation. When a request passes through KubeBerth, the platform checks permissions before forwarding it to Kubernetes. The cluster runs the applications. KubeBerth governs only requests routed through it.
 
 Take an orders service as an example. Give this connection access to test only, then let the assistant update the test application. Submit a request before making the service publicly accessible. Administrators open the audit log and use a deployment task ID to inspect existing request, approval and resource records. Requested CPU and memory are shown separately from actual usage for the project space.
 
-**v0.1.0-beta.1** is the first KubeBerth beta. Developers can configure MCP in Cursor or Claude Code, or use authorized kubectl and API access to a project space.
+The current KubeBerth beta is **v0.1.0-beta.2**. Developers can use an MCP client such as Codex, or use authorized kubectl and API access to a project space.
 
 For operations after deployment, see [Production operations](./production.md). Team leads can request changes. Administrators and operators review and execute them.
 
@@ -28,7 +28,7 @@ For example, when an application needs database storage, the developer requests 
 
 ## Administrators: limit resources and review requests
 
-Administrators set space quotas, restrict which secrets, service accounts and outbound connections apps can use, and review storage, public access and production requests. Operations carrying a task label can be inspected alongside related requests and reviews. Unlabelled historical records are not automatically assigned to tasks.
+Administrators set space quotas, restrict which secrets, service accounts and outbound connections apps can use, and review storage, public access and production requests. MCP audit records show the member associated with the grant, the tool and the result. Task labels link operations to requests and reviews. The channel and task label alone cannot identify the person or assistant that initiated a call. Unlabelled records remain separate.
 
 Resource views group usage by team, space and owner. Actual CPU/memory samples are shown separately from configured requests; absent samples remain unknown. Requested storage capacity is not application data volume. Idle clues support human review and do not automatically delete data or reclaim resources. See the [control checklist](./control-scope.md) for permissions, limits and verification steps.
 

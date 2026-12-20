@@ -16,7 +16,7 @@ Choose either the portal or the CLI. Both create a new space. You only need one 
 
 1. Open your invite link or append `/#/portal` to the platform URL. Check the team and role, enter the invite code and username, then select **Join Team Now**. If your team uses SSO, start from the console sign-in page.
 2. In **My development environments**, select a template, fill in **Application name** and click **Request a development environment**. If the team has no available environments, ask an administrator to [check template visibility](./admin-handbook.md).
-3. On the access card, select **Download Pack (.zip)** and then **Copy MCP Config**. The archive contains `kubeconfig.yaml`, `SKILL.md`, `SKILL.en.md` and `README.txt`. Save the MCP configuration separately in your client.
+3. On the access card, select **Download Pack (.zip)**. The archive contains `kubeconfig.yaml`, `SKILL.md`, `SKILL.en.md` and `README.txt`. For MCP, also select **Copy MCP config (sensitive)** and confirm. Paste the configuration only into a trusted local client.
 
 ### Command line
 
@@ -34,6 +34,12 @@ kubeberth login \
 Look for `Dev Sandbox Ready` and check that `./.kubeberth/` contains `kubeconfig.yaml`, `SKILL.md` and `mcp.json`. The CLI uses the first available template unless you specify its ID with `--template`. If you see `No Space Templates configured yet`, ask the administrator to check the templates. No files have been generated yet.
 
 Keep the generated files private and exclude them from version control. Do not paste their contents into chat.
+
+### Replace an access pack before it expires {#renew-access}
+
+In **My development environments → My access grants**, check the space and expiry. For an active development grant with an expiry date, select **Renew access** and confirm. The replacement keeps the same space and permissions. Its 30-day term starts immediately, so renewing early can shorten the remaining term. Grants with no expiry have no renewal button.
+
+Successful renewal or administrator rotation immediately invalidates the old pack. Download the new pack, replace the kubeconfig your client uses, update the MCP configuration separately and verify access as described below. If the grant has expired, ask an administrator to [reissue access to the existing space](./admin-handbook.md#access-grants). Revoked grants are also ineligible for self-service renewal.
 
 ## 2. Verify access without changing resources
 
@@ -68,6 +74,16 @@ If kubectl returns a 403 with `KubeBerth guardrail:`, follow the [guardrail guid
 
 After verifying the development deployment, give the space name, image version and results to a team lead, administrator or operator. They create a version in **Releases** and arrange testing. If you have the **QA** role, use the supplied test URL and acceptance criteria. Send the version number, results and any issues to the person handling the release, who checks the feedback and records acceptance in the console.
 
+### Trace MCP tool calls {#mcp-audit}
+
+To correlate operations, pass a non-sensitive `taskId` as a tool argument or set the `X-KubeBerth-Task-ID` header. Both values must match if supplied together. Use 1–64 characters. Start with an ASCII letter or digit. Subsequent characters may also include periods, underscores and hyphens. Keep prompts and credentials out of the ID.
+
+Administrators, operators and team leads can open **Audit Log**, select a space, set **Action** to **call** and choose **Search operations**. Expand **Operation details** to check the tool, actor, request ID, tool status and duration. Under **Advanced filters**, select the credential and enter the task ID to open **Task details**. The timeline groups records by space, grant and task ID. The ID alone cannot establish who wrote the prompt.
+
+- KubeBerth records the outcome of authenticated MCP `tools/call` requests with parseable parameters. The audit event omits tool arguments, prompts, response content and raw downstream diagnostics. Check client-side tools separately.
+- `request_storage`, `request_route` and `start_source_build` first record **Started** (102). If that event cannot be saved, the platform stops before submitting the operation. **Tool returned** (200) indicates a completed call. Check approval, volume binding or build status separately.
+- The start and result events share the same MCP request ID. If you see only the start event, the client times out or the outcome could not be recorded, check the original request or build with `list_resource_requests`, `get_request_status` or `list_space_builds` before retrying. Use the MCP request ID to trace a call and the resource request’s `request.id` to look up its status.
+
 [Explore MCP tools](../reference/openapi-mcp.md) · [Test sign-off and production release](./releases.md)
 
 
@@ -83,7 +99,7 @@ If the server uses a private CA, obtain its public certificate through a trusted
 
 Skill files use placeholders such as `KUBECONFIG`, `KB_API`, `KB_TOKEN` and `KB_REGISTRY`. They describe how to use configured tools without embedding authorization values. This does not make `kubeconfig.yaml`, `mcp.json` or actual environment values suitable for AI input.
 
-Use HTTPS for remote access. HTTP access URLs can contain credentials in the path. Keep full URLs and access packs private. If either is exposed, check the grant name and space in **My development environments → My access grants**. Ask an administrator to [revoke the affected grant and issue a replacement](./admin-handbook.md). Keep the access pack and full URL out of the report.
+Use HTTPS for remote access. HTTP access URLs can contain credentials in the path. Keep full URLs and access packs private. If either is exposed, check the grant name and space in **My development environments → My access grants**. Ask an administrator to [revoke the affected grant and issue a replacement](./admin-handbook.md#access-grants). Keep the access pack and full URL out of the report.
 
 <!-- Preserve existing section links. -->
 <span id="stable-release-certificates-and-approval-history"></span>

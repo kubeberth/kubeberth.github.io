@@ -1,6 +1,6 @@
 # CLI reference
 
-This reference covers **v0.1.0-beta.1**, the first KubeBerth beta.
+This reference covers KubeBerth **v0.1.0-beta.2**.
 
 Administrators start the platform with `serve` and diagnose it with `doctor`. Team members use `login` to request a development space. See the [quick start](../guide/quickstart.md) for installation.
 
@@ -38,6 +38,7 @@ curl -fsS http://127.0.0.1:8080/api/v1/health
 | `--encryption-key` | Managed automatically | Master key for sensitive database fields. Falls back to `KUBEBERTH_ENCRYPTION_KEY`, then a local `.kubeberth.key` file |
 | `--tls-cert`, `--tls-key` | Empty | Supply both PEM paths for HTTPS |
 | `--tls-self-signed` | `false` | Generate a self-signed certificate for local testing |
+| `--access-pack-ca` | Empty | Path to the public CA certificate in PEM format for the platform HTTPS endpoint. New kubeconfigs embed the server certificate by default in self-signed mode. Use `system` for a reverse proxy trusted by the system |
 | `--memory` | `false` | Use an ephemeral store. Platform data disappears on exit |
 | `--admin-user`, `--admin-password` | `admin`, empty | Used only when an initial password is supplied. Prefer creating the administrator in the browser on first launch |
 
@@ -76,7 +77,7 @@ These flags reject embedded URL credentials, queries and fragments. `--china-mir
 
 ## `kubeberth login`
 
-Ask your administrator to configure a team invite and a space template. Set the server base URL, invite and username in your local environment. This command joins the team, requests a development space and writes access files.
+Ask your administrator to configure a team invite and a space template. Run the command in a private directory outside your project. Set the server base URL, invite and username in your local environment. Use HTTPS for remote access. This command joins the team, requests a development space and writes access files.
 
 ```bash
 kubeberth login --server "$KB_SERVER" --invite "$KB_INVITE" --username "$KB_USERNAME"
@@ -91,6 +92,7 @@ kubectl --kubeconfig ./.kubeberth/kubeconfig.yaml get pods
 | Flag | Default | Purpose |
 |---|---|---|
 | `--server`, `--invite`, `--username` | Required | Server base URL, team invite and username |
+| `--ca-file` | Empty | Path to an additional public CA certificate in PEM format for login. TLS verification stays enabled. Configure trust separately for MCP and OpenAPI clients |
 | `--display-name` | Empty | Optional display name |
 | `--password` | Empty | Optional portal password, at least six characters if set |
 | `--template` | First available template | Space template ID |
@@ -98,7 +100,7 @@ kubectl --kubeconfig ./.kubeberth/kubeconfig.yaml get pods
 | `--output-dir` | `./.kubeberth` | Writes `kubeconfig.yaml`, `SKILL.md` and `mcp.json`, replacing existing files of the same names |
 
 ::: warning Protect the access pack
-Add `.kubeberth/` to `.gitignore` and keep its contents private. Command arguments may appear in process listings. On shared systems, consider using **Employee Portal**.
+Keep the files in a directory only you can read. Never upload or paste the files or give an assistant access to them. After rotating or renewing a grant, update your client with the new pack. Command arguments may appear in process listings. On shared systems, consider using **Employee Portal**.
 :::
 
 ## `kubeberth doctor`

@@ -7,7 +7,7 @@ New to KubeBerth? Follow [First deployment](./first-deployment.md) from setup to
 With a fresh empty database and default startup settings, the first page is **Create First Platform Admin**. `admin` is an editable prefilled username, and there is **no built-in shared password**. Create the administrator to enter the console directly; use that existing account on later visits. If the connected database already contains an administrator, a sign-in page is expected; do not create another first administrator. Keep the console accessible only locally or through restricted access until initialization is complete.
 :::
 
-**v0.1.0-beta.1** is the first KubeBerth beta. There is no stable release yet. The installer defaults to this exact version, and the commands below pin it explicitly. Check the [GitHub release](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.1) or [CNB release](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0-beta.1) for the files you need before installing.
+This guide installs KubeBerth **v0.1.0-beta.2**. Keep the full beta tag in the commands below. Check the [GitHub release](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.2) or [CNB release](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0-beta.2) for the files you need before installing.
 
 ## Choose your path
 
@@ -25,27 +25,37 @@ Invited members can go straight to [AI onboarding](./ai-workflow.md).
 
 ## 1. Install KubeBerth
 
-Choose one option on the control plane host. The installer selects a binary for your operating system and CPU architecture and installs it in `/usr/local/bin` by default. SQLite is built in. For mainland China, start with the [domestic download and offline guide](./china-install.md). The examples below use GitHub; the optional proxy must be supplied by your organization.
+Install on the machine that will run the control plane. Choose a tab below. The online commands check the installer before running it and use a user-owned directory. For GitHub access issues, use [CNB or an offline bundle](./china-install.md). SQLite is built in.
 
 ::: code-group
 ```bash [Online]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v0.1.0-beta.1 sh
+curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
+(printf '%s  install.sh\n' 20b5f4d2cfd09c68613c6fcb5124f3eb6b32eecef3204cee23b418fd6ddaa403 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.2 sh ./install.sh &&
+"$HOME/.local/bin/kubeberth" version
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [Optional GitHub proxy]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v0.1.0-beta.1 GH_PROXY="${TRUSTED_GH_PROXY:?Set a trusted HTTPS proxy base}" sh
+curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
+(printf '%s  install.sh\n' 20b5f4d2cfd09c68613c6fcb5124f3eb6b32eecef3204cee23b418fd6ddaa403 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+GH_PROXY="${TRUSTED_GH_PROXY:?Set a trusted HTTPS proxy URL}" \
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.2 sh ./install.sh &&
+"$HOME/.local/bin/kubeberth" version
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
-```bash [Offline · Linux AMD64]
-sudo install -m 0755 ./kubeberth-linux-amd64 /usr/local/bin/kubeberth
+```bash [Offline bundle]
+KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" \
+KUBEBERTH_VERSION=v0.1.0-beta.2 sh ./install.sh &&
+"$HOME/.local/bin/kubeberth" version
+export PATH="$HOME/.local/bin:$PATH"
 ```
 :::
 
-The optional proxy routes GitHub downloads through a third party you choose. For offline installation, download the Linux or macOS binary for the target architecture (AMD64 or ARM64) from the [GitHub release](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.1). Verify it against `sha256sums.txt` from the same release before transferring it to the host. To build from source, run `make build-linux` in the `v0.1.0-beta.1` source directory to generate `bin/kubeberth-linux-amd64`.
+Use a trusted HTTPS proxy only if needed. For offline installation, download the correct [Beta 2 files](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.2) and verify them against the matching checksum manifest before transfer. Run the offline example in a directory containing the installer, the matching binary and the checksum manifest. Other platforms and offline packaging are covered in the [installation guide](./china-install.md).
 
-Run `kubeberth version` and check that the output includes `v0.1.0-beta.1`. For slow or restricted downloads, use the [domestic or offline guide](./china-install.md).
-
-Then choose **2A or 2B**.
+Check that the version is **v0.1.0-beta.2**. Continue with either **2A** or **2B**. If your host requires a system-wide installation for systemd, install the verified executable in the path used by the service.
 
 <span id="existing"></span>
 
@@ -64,7 +74,7 @@ kubeberth serve \
 Keep this process running and open the [local console](http://127.0.0.1:8080). In a second terminal in the same directory, check the database and cluster used by this instance.
 
 ```bash
-kubeberth doctor --kubeconfig ~/.kube/config --db-dsn ./data/kubeberth.db
+"$HOME/.local/bin/kubeberth" doctor --kubeconfig ~/.kube/config --db-dsn ./data/kubeberth.db
 ```
 
 This address only works on your machine. Before inviting remote teammates, configure a reachable HTTPS URL as shown below.
@@ -81,17 +91,28 @@ Use 2A for an existing cluster. The bootstrap command reuses complete Gateway AP
 Use this option only to create a new cluster on a host with systemd. Set `KB_HOST` to the server IP or hostname without a scheme or port. The bootstrap command installs k3s, the experimental Gateway API CRDs and Envoy Gateway, then starts KubeBerth as a service.
 
 ```bash
-sudo kubeberth init-cluster \
+"$HOME/.local/bin/kubeberth" init-cluster \
   --with-envoy-gateway \
   --install-systemd \
   --public-host "${KB_HOST:?Set KB_HOST first}" \
   --dry-run
 ```
 
-Review the planned changes, then remove `--dry-run` to apply them. Add `--china-mirror` for mainland China networks. Keep the management port local or restricted before creating the first administrator. Use an SSH tunnel to reach a remote host locally. Complete setup and HTTPS configuration before inviting teammates. The generated systemd service listens on `127.0.0.1:8080` by default. `--public-host` only changes the URL shown in the output. The listening address stays the same. Use the following paths to check the service configuration.
+Review the dry run first. The generated systemd service starts `/usr/local/bin/kubeberth`. On a fresh Linux host, copy the verified binary there and run the reviewed command as administrator. If the destination already has an installation, check its data and backup first. Use the same source options for the actual run as for the preview.
 
 ```bash
-sudo kubeberth doctor \
+sudo mkdir -p /usr/local/bin &&
+sudo install -m 0755 "$HOME/.local/bin/kubeberth" /usr/local/bin/kubeberth &&
+sudo /usr/local/bin/kubeberth init-cluster \
+  --with-envoy-gateway \
+  --install-systemd \
+  --public-host "${KB_HOST:?Set KB_HOST first}"
+```
+
+The management service listens on `127.0.0.1:8080` by default. The `--public-host` flag changes the advertised URL. Use an SSH tunnel to create the first administrator on a remote host. Configure HTTPS before inviting other members. Verify the service using the same database and cluster paths.
+
+```bash
+sudo /usr/local/bin/kubeberth doctor \
   --kubeconfig /etc/rancher/k3s/k3s.yaml \
   --db-dsn /var/lib/kubeberth/kubeberth.db
 ```
@@ -107,7 +128,7 @@ sudo kubeberth doctor \
 Copy administrator-reviewed manifests to the target host, then preview using example paths:
 
 ```bash
-sudo kubeberth init-cluster --china-mirror --with-envoy-gateway \
+"$HOME/.local/bin/kubeberth" init-cluster --china-mirror --with-envoy-gateway \
   --gateway-api-source /opt/kubeberth/manifests/gateway-api.yaml \
   --envoy-gateway-source /opt/kubeberth/manifests/envoy-gateway.yaml \
   --dry-run
@@ -140,7 +161,8 @@ kubeberth serve \
   --db-dsn "${KB_DB_DSN:?Set KB_DB_DSN first}"
 ```
 
-- MySQL is also supported. For testing, replace the certificate flags with `--tls-self-signed` and configure clients to trust the certificate.
+- MySQL is also supported. For testing, you can replace the certificate flags with `--tls-self-signed`. Make sure clients trust the certificate and that it covers the hostname in `--public-url`.
+- For a private CA, use `serve --access-pack-ca` to include the public CA certificate in new kubectl configurations and `login --ca-file` for CLI login. [Configure trust separately](./compatibility.md#in-development) for MCP and OpenAPI clients.
 - For SQLite, run [`kubeberth backup`](../reference/cli.md) with the actual database path. The compressed archive may contain both the database and `.kubeberth.key`. Encrypt the archive and restrict access.
 - For account recovery, use the standard-input method described in [CLI password reset](../reference/cli.md#kubeberth-reset-password).
 

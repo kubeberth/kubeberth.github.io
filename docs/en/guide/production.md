@@ -1,6 +1,6 @@
 # Manage production applications
 
-**v0.1.0-beta.1** is a beta. Rehearse approval, restarts and recovery on an isolated cluster. Verify independent backups of the application and its persistent data.
+**v0.1.0-beta.2** is a beta. Rehearse approval, restarts and recovery on an isolated cluster. Verify independent backups of the application and its persistent data.
 
 When someone reports a production issue, open **Production** and check the team, cluster and space. Administrators and operators select **Manage applications**. Team leads select **View and request changes**. On-call staff can inspect running pods, diagnostics, logs and recent releases even when the local coding assistant is offline. Verify the workload name before acting.
 
@@ -22,10 +22,24 @@ KubeBerth blocks direct workload changes through the tool proxy in protected spa
 | --- | --- | --- |
 | Overview → Delivery progress | Check the version and production stage for the selected track. **Last production activity** in the Production list shows the latest outcome and time for linked tracks. | Which images are running and whether the pods are ready |
 | Production → Runtime | Current images and desired, ready, updated and available replica counts for each Deployment or StatefulSet | External dependencies and critical application workflows |
+| Runtime → Service checks | Ready backend count per Service and any operator report matching the current Service and endpoints | Test the endpoint and application reads and writes from an actual client |
 | Events & logs | Warning events and Service endpoints in the space, plus logs for the selected pod | Whether the change caused the events |
 | Restore | Snapshot time, object count and the scope of a proposed restore | Database and volume backups, plus resources created since the change |
 
-Even when the pods look healthy, test the application endpoint from an actual client. Other entry points may exist even if no routes are listed. Installed gateway resources alone cannot confirm external access. If data collection fails, restore visibility before drawing conclusions. Missing values are unknown and should never be treated as zero.
+Even when the pods look healthy, test the application from an actual client. If no routes are listed, check for other entry points. Check access after installing gateway resources. If data collection fails, restore visibility before drawing conclusions.
+
+### Check Service backends and record an observation {#service-checks}
+
+Open the target space in **Production** and go to **Runtime → Service checks**. Check each Service separately. A selector mismatch can leave a Service without backends even when all replicas are ready.
+
+- The count comes from distinct ready IP addresses in the Kubernetes Endpoints object. If you see **No ready backends**, select **Diagnostics** and check Pods, Service selectors, ports and readiness probes.
+- Selectorless Services, `ExternalName` Services and Services with `publishNotReadyAddresses` enabled show **Backend status unknown**. A collection failure shows **Service data unavailable**. Keep the count unknown until you can verify it independently.
+
+1. From an actual client, reach the application through the intended endpoint and perform a key operation. Port forwarding tests only the selected Pod. The platform does not send an application request on your behalf.
+2. An administrator or operator selects **Record result** next to the Service and chooses **Tested and passed** or **Report an issue** based on the observed response. Recording a pass requires at least one ready backend. Team leads can view the results.
+3. Check for **Operator verified** or **Reported issue**, along with the person and time. Recording an observation only writes an audit event. It leaves the application unchanged. Review recent changes under **Production activity**, or open **Audit Log** and set **Action** to **Verify Service** for the history.
+
+Each observation is tied to the Service and Endpoints versions at the time of the check. When either changes, previous observations remain in the audit log and the current Service needs a fresh check. If the state changes during submission, refresh, retest and select the Service again. The page checks the latest observation for each Service within the space’s 100 most recent service verification events. It displays a result only when the versions match. Check again if you see **Awaiting verification**. If you see **History unavailable**, check the audit service first.
 
 ## Execute or request a change
 

@@ -4,9 +4,9 @@ KubeBerth is for Kubernetes teams giving AI agents a role in application deliver
 
 ## Available in the public beta
 
-[0.1 Beta 1](./changelog.md) provides revocable space grants, a kubectl proxy, resource requests via MCP and OpenAPI, and task-level audit records. Teams can set up release tracks, sign off tests, review production releases and restore configuration. See the [field test](./field-test.md) for coverage.
+[0.1 Beta 2](./changelog.md) provides revocable space grants, a kubectl proxy, resource requests via MCP and OpenAPI, and audit records for tasks and MCP calls. Teams can set up release tracks, sign off tests, review production releases and restore configuration. See the [field test](./field-test.md) for coverage.
 
-## Under evaluation
+## What to verify in Beta 2
 
 | Question | Evidence we look for |
 | --- | --- |
@@ -15,7 +15,7 @@ KubeBerth is for Kubernetes teams giving AI agents a role in application deliver
 | Did we test this version? | The sign-off check uses deployed objects, image references and readiness. Earlier evidence cannot stand in for a replaced workload. |
 | Can operations recover the service? | A human reviews the objects in scope and restores their configuration. Reading the original orders checks the retained volume separately. |
 
-The [film](../experience.md#demo-film) and [team pilot guide](./pilot.md) show a development build. Check the release notes for capabilities in a particular download.
+The [film](../experience.md#demo-film) and [team pilot guide](./pilot.md) show an isolated trial using a development build of Beta 2. Check the release notes for the published feature set.
 
 ## Priorities for later trials
 

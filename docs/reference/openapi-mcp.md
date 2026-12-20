@@ -1,6 +1,6 @@
 # OpenAPI v1 与 MCP 参考
 
-本页适用于 KubeBerth 首个测试版 **v0.1.0-beta.1**。
+本页适用于 KubeBerth 测试版 **v0.1.0-beta.2**。
 
 **选入口**。脚本用 OpenAPI，AI 客户端通过 MCP 发现和调用工具，Kubernetes 原生资源清单通过接入包的 `kubeconfig.yaml` 提交给[护栏代理](../guide/guardrail-proxy.md)。
 
@@ -16,7 +16,7 @@
 curl -sS "$KB_API/space" -H "Authorization: Bearer $KB_TOKEN"
 ```
 
-成功时返回 HTTP 200。先检查 `space.namespace`、`space.frozen` 和 `permissions.allowWrite`，再按 `cluster.approvalPolicy` 判断哪些资源需要人工审批。
+成功时返回 HTTP 200。先检查 `space.namespace`、`permissions.allowWrite` 和 `space.directWritesRestricted`。若空间限制直接写入，请核对 `space.frozen` 与 `space.productionReasons`。资源申请还需遵守 `cluster.approvalPolicy` 和生产空间的审批要求。
 
 ## OpenAPI v1 接口
 
@@ -82,7 +82,13 @@ curl -sS "$KB_API/space" -H "Authorization: Bearer $KB_TOKEN"
 
 ## MCP 工具
 
-按[客户端接入指南](../guide/ai-workflow.md)连接平台地址下的 `/mcp`。服务使用 Streamable HTTP 和 JSON-RPC 2.0，初始化返回协议版本 `2024-11-05`。通过 `tools/list` 确认当前授权可发现的工具。过期或撤销的授权返回 JSON-RPC 错误 `-32001`。
+按[客户端接入指南](../guide/ai-workflow.md)配置可信客户端，通过 Streamable HTTP 向 `/mcp` 发送 JSON-RPC 2.0 请求。远程访问使用 HTTPS。MCP 客户端需单独信任平台证书。
+
+1. 用接入包对应的空间授权发起 `initialize`。服务端支持 `2024-11-05`、`2025-03-26`、`2025-06-18` 和 `2025-11-25`，按客户端请求协商协议版本。若后续发送 `MCP-Protocol-Version` 请求头，请使用协商结果。服务端拒绝不支持的请求头版本，返回 HTTP 400。
+2. 用 `tools/list` 核对当前授权可发现的工具。先调用 `get_space_context`，确认 `member`、`space`、`namespace`、`permissions` 和 `directWritesRestricted`。成员身份来自空间授权。授权失效、撤销、过期或成员被停用时，服务端返回 JSON-RPC 错误 `-32001`。
+3. 调用 `tools/call` 后检查 `result.isError` 和返回内容。若写操作结果不明，先查原申请或构建记录再决定是否重试。
+
+客户端若发送 `Origin`，请确保它与平台配置的公开地址一致，包括协议、主机和端口。来源不匹配会返回 HTTP 403。
 
 ### 基础工具（6 个）
 
@@ -118,8 +124,10 @@ curl -sS "$KB_API/space" -H "Authorization: Bearer $KB_TOKEN"
 任务标识是用户主动提供的非敏感短标签：`[A-Za-z0-9][A-Za-z0-9._-]{0,63}`。不要填写提示词、凭据、个人信息或业务正文；平台不会从内容或时间推测任务，也不会据此将操作者标为 AI。历史无标识记录保留。
 
 - OpenAPI 的 `POST /requests`、`POST /builds` 可传 `X-KubeBerth-Task-ID: task-42`。
-- MCP 所有工具可选 `arguments.taskId`；写工具将其传至 OpenAPI。HTTP 标头与参数同时存在时必须相同，否则拒绝。读工具接受标签，但不产生写操作时间线。
+- 所有 MCP 工具都接受可选参数 `arguments.taskId`。同时提供 HTTP 标头时，两处标识必须一致。读写工具调用都可按任务标识查询审计记录，写工具还会将标识传给 OpenAPI。
 - 代理接受上述标头，或独立的 User-Agent 字段 `kubeberth-task/task-42`；冲突或格式错误返回 400。原生 kubectl 没有通用的 `--user-agent` 参数，不要添加该参数。
+
+审计中的 `source: mcp` 表示调用渠道。授权成员和任务标识无法证明是哪个人或哪款助手发起调用。写工具调用先记录开始状态 `102`，随后记录结果，两条记录共用 `requestId`。调用状态 `200` 表示工具已返回，仍需另查申请、构建或业务结果。审计记录不包含工具参数、返回正文或提示词。
 
 普通 kubectl 子命令可使用受控 server 路径，复用已有接入包的认证与 CA。`KUBEBERTH_PROXY_URL` 是**不含凭据**的 `https://平台地址/k8s-proxy/集群ID`，`TASK_ID` 是非敏感标签：
 
@@ -138,7 +146,7 @@ kubectl --kubeconfig="$KUBEBERTH_KUBECONFIG" \
 | `GET /audit`、`GET /audit/export` | 可按 `taskId`、`tokenId`（凭据记录 ID，非凭据值）、`spaceId` 和已有过滤项精确筛选；返回范围仍受团队权限限制 |
 | `GET /audit/task?spaceId=…&tokenId=…&taskId=…` | 三项必填。关联键为**空间 + 具体凭据记录 ID + 标签**，校验团队和成员；不同成员或凭据的同名任务不合并 |
 
-任务详情返回 `items`（真实代理/申请复用审计）、`timeline`（真实申请和构建的最少字段投影）、`auditLimit: 500`、`buildLimit: 100`。`timeline.kind` 为 `request`、`approval`、`lease_expiry` 或 `build`，含真实记录 `id`、`status`、`actor`、`createdAt`。创建事件为 `submitted`，`currentStatus` 单列申请当前状态；审批依据 `reviewedAt` 显示曾批准/被拒。真实 `expiresAt` 已到期时单列 `lease_elapsed_not_reclamation`，不表示资源已回收。缺少时间的不造事件。构建状态为持久化记录在 `updatedAt` 时的状态快照，不提供未保存的逐步构建历史。
+任务详情返回 `items`（代理操作、MCP 工具调用和申请复用的审计记录）、`timeline`（真实申请和构建的最少字段投影）、`auditLimit: 500`、`buildLimit: 100`。`timeline.kind` 为 `request`、`approval`、`lease_expiry` 或 `build`，含真实记录 `id`、`status`、`actor`、`createdAt`。创建事件为 `submitted`，`currentStatus` 单列申请当前状态；审批依据 `reviewedAt` 显示曾批准/被拒。真实 `expiresAt` 已到期时单列 `lease_elapsed_not_reclamation`，不表示资源已回收。缺少时间的不造事件。构建状态为持久化记录在 `updatedAt` 时的状态快照，不提供未保存的逐步构建历史。
 
 同目标申请仍幂等去重。复用响应含 `reused: true`、`requestId`、本次 `taskId`；原申请及其审批不改绑。当前任务留下 `verb: reuse`、`resource: requests`、`name: <真实申请ID>` 的独立审计事件，不复制原审批。任务详情不额外返回原因正文、仓库 URL 或构建错误原文。
 

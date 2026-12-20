@@ -11,7 +11,7 @@
 
 ## 1. Set up a development cluster as an administrator {#install}
 
-Follow the [installation instructions](./quickstart.md#install) for the first KubeBerth beta, **v0.1.0-beta.1**. Run `kubeberth version` to confirm the version, then choose the path that matches your setup.
+Follow the [installation instructions](./quickstart.md#install) for KubeBerth **v0.1.0-beta.2**. Run `kubeberth version` to confirm the version, then choose the path that matches your setup.
 
 - **Existing development cluster** — Check that your current Kubernetes context points to the development cluster. Follow [step 2A](./quickstart.md#existing) to start `kubeberth serve`. KubeBerth registers the first cluster automatically as `host-cluster`.
 - **Fresh Linux host** — Follow [step 2B](./quickstart.md#empty-host) to preview the components that `init-cluster` will install. Review the preview before removing `--dry-run` and running the command again. If you already have a cluster, use step 2A.
@@ -28,11 +28,11 @@ Open **Teams & Access** and work through these three steps. You can reuse an exi
 2. Open **Space Templates → New Space Template**, choose the development cluster and set **Token Preset** to **Controlled Deploy (No Exec / Raw Secrets)**. Leave at least 100m CPU, 64Mi of memory and one Pod available for the example. Select **Create**.
 3. Open **Team invites → Generate Team Invite**, confirm the team, select **DEV** and review **Max Uses** and **Valid Days**. Select **Create**, then **Copy Portal Link** in the invitation list. Share the link privately with the intended member.
 
-**Check the result** — The Beta 1 template form has no team selector. Templates created by a platform administrator are available to all teams by default. In a separate browser profile or private window, open the invitation as a member of the intended team and join. In **My development environments**, confirm the team name and look for the template under **Request a development environment**. To check visibility for another team, use a member account for that team. If the template is missing, check the template, target cluster and per-member limit. See the [administrator guide](./admin-handbook.md).
+**Check the result** — The template form has no team selector. Templates created by a platform administrator are available to all teams by default. In a separate browser profile or private window, open the invitation as a member of the intended team and join. In **My development environments**, confirm the team name and look for the template under **Request a development environment**. To check visibility for another team, use a member account for that team. If the template is missing, check the template, target cluster and per-member limit. See the [administrator guide](./admin-handbook.md).
 
 ## 3. Claim a space as a team member {#claim}
 
-On your first visit, open the invitation, check the team and role, enter your username and select **Join Team Now**. If you already joined, go straight to **My development environments**. Choose a template, fill in **Application name** and select **Request a development environment**. Select **Download Pack (.zip)** and extract the archive outside your project directory, in a private folder that only you can read. If you plan to use MCP, select **Copy MCP Config** and complete the setup in a trusted client.
+On your first visit, open the invitation, check the team and role, enter your username and select **Join Team Now**. If you already joined, go straight to **My development environments**. Choose a template, fill in **Application name** and select **Request a development environment**. Select **Download Pack (.zip)** and extract the archive outside your project directory, in a private folder that only you can read. For MCP, select **Copy MCP config (sensitive)** and paste the configuration only into a trusted local client. If you use a private CA, [configure trust separately](./compatibility.md#in-development) in that client.
 
 **Check the result** — The access card should show your space and namespace, and the extracted folder should contain `kubeconfig.yaml`. Choose either the portal or the CLI to claim your space. Each additional request creates another space. Keep the configuration files out of your repository and never send them to an assistant. See the [client setup guide](./ai-workflow.md).
 
@@ -42,7 +42,7 @@ If you’ve configured MCP, ask your coding assistant to perform this read-only 
 
 > Call only get_space_context. List the member, cluster, space, namespace, allowed operations and write restrictions. Do not modify resources or print the access configuration.
 
-Confirm that the space is the one you intended to use. Check `permissions.allowWrite` and `permissions.allowPortForward`. If `directWritesRestricted` is true, the space is asleep or the target is a production space, stop and check with your administrator. A development cluster can also host production spaces.
+Check that the member, space and namespace match the access card. Check `permissions.allowWrite` and `permissions.allowPortForward`. If `directWritesRestricted` is true, the space is asleep or the target is a production space, stop and check with your administrator. A development cluster can also host production spaces.
 
 The commands below use the kubectl configuration from your access pack. Install kubectl and open a terminal in the folder where you extracted the pack. Keep the `--kubeconfig` argument in every command so kubectl uses the permissions from the pack instead of another cluster configuration on your computer.
 
@@ -54,6 +54,8 @@ kubectl --kubeconfig ./kubeconfig.yaml get pods
 **Check the result** — The namespace should match the one on your access card, and you should be able to list Pods. The message `No resources found` is normal in an empty space. If you’re working without MCP, ask your administrator to confirm that your grant allows deployment and port forwarding before continuing.
 
 ## 5. Deploy your first application {#deploy}
+
+Before deploying, ask the cluster operator to confirm that the node can start a container and pull the example image. A node can report Ready while the container runtime is still waiting for an image. This Nginx walkthrough needs no volume. For the [Order Desk pilot](./pilot.md), verify the storage provisioner separately.
 
 Run the following commands in the same terminal, or ask an assistant with access to a restricted kubectl tool to run them. MCP can currently inspect the environment, diagnose problems and request resources. Creating the two objects below requires kubectl.
 
@@ -110,7 +112,7 @@ Start port forwarding in the same terminal and leave it running.
 kubectl --kubeconfig ./kubeconfig.yaml port-forward --address 127.0.0.1 service/kb-hello 18080:80
 ```
 
-Open the [sample application on your computer](http://127.0.0.1:18080) or run `curl --fail -I http://127.0.0.1:18080/` in a second terminal. Ask an administrator to open **Audit Log**, filter by space and find the two records for creating the Deployment and the Service.
+Open the [sample application on your computer](http://127.0.0.1:18080) or run `curl --fail -I http://127.0.0.1:18080/` in a second terminal. Ask an administrator to open **Audit Log**, filter by space and find the two records for creating the Deployment and the Service. If you checked permissions through MCP, look for the `get_space_context` call as well. The MCP source identifies the channel. The member comes from the access grant.
 
 **Check the result** — You should see the Nginx welcome page or an HTTP 200 response. The administrator should be able to verify which member created each resource and the result of each operation.
 

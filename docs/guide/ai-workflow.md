@@ -16,7 +16,7 @@
 
 1. 打开邀请链接或在平台地址后加 `/#/portal`，核对团队和角色，填写邀请码和用户名，点 **加入团队**。团队已启用企业 SSO 时，可从控制台登录页进入。
 2. 在 **我的开发环境** 选择模板，填写 **应用名称**，点 **申请开发环境**。若当前团队没有可申请的开发环境，请联系管理员[检查模板可见范围](./admin-handbook.md)。
-3. 在接入卡片上点击 **下载接入包（.zip）**，再单独点击 **复制 MCP 配置**。压缩包包含 `kubeconfig.yaml`、`SKILL.md`、`SKILL.en.md` 和 `README.txt`，MCP 配置需另存到客户端。
+3. 在接入卡片上点 **下载接入包（.zip）**。压缩包包含 `kubeconfig.yaml`、`SKILL.md`、`SKILL.en.md` 和 `README.txt`。使用 MCP 时，另点 **复制 MCP 配置（含凭据）** 并确认，仅粘贴到受信任的本地客户端配置中。
 
 ### 命令行
 
@@ -34,6 +34,12 @@ kubeberth login \
 看到 `Dev Sandbox Ready` 后，检查 `./.kubeberth/` 下的 `kubeconfig.yaml`、`SKILL.md` 和 `mcp.json`。命令默认使用首个可用模板，也可用 `--template` 指定模板 ID。出现 `No Space Templates configured yet` 时请管理员检查模板，当前尚未生成文件。
 
 生成的文件应私下保存并排除在版本控制之外，不要将内容粘贴到对话中。
+
+### 到期前更换接入包 {#renew-access}
+
+在 **我的开发环境 → 我的接入授权** 核对空间和到期时间。对仍生效且有到期时间的开发授权，点 **续期并更换接入包** 并确认。新授权保留原空间和权限，从续期时起有效 30 天。请先核对剩余期限，提前续期可能缩短原有效期。长期有效的授权没有续期按钮。
+
+续期或管理员轮换成功后，旧接入包立即失效。下载新包，替换客户端使用的 kubeconfig，单独更新 MCP 配置，再按下方步骤验证。若显示 **已过期，请联系管理员重新授权**，请管理员[为已有空间重新签发](./admin-handbook.md#access-grants)。已撤销的授权也无法自助续期。
 
 ## 2. 只读验证
 
@@ -68,6 +74,16 @@ kubectl --kubeconfig ./kubeconfig.yaml get pods
 
 开发环境验证完成后，将空间名称、镜像版本和验证结果交给团队负责人、管理员或运维。由其在 **版本发布** 创建版本并安排测试。使用 **测试** 角色时，请按收到的测试地址和验收要点验证应用，向发布经办人反馈版本号、测试结果和发现的问题。经办人核对后在控制台记录验收。
 
+### 追查 MCP 工具调用 {#mcp-audit}
+
+对需要关联的操作，可在 MCP 工具参数中传入非敏感的 `taskId`，或使用 `X-KubeBerth-Task-ID` 请求头。两处同时设置时须一致。标识长度为 1 至 64 个字符，首字符为英文字母或数字，后续还可使用点、下划线和连字符。请勿包含提示词或凭据。
+
+管理员、运维或团队负责人在 **操作审计** 选择空间，将 **操作类型** 设为 **调用**，点 **查询操作**。展开 **操作详情**，核对 MCP 工具名、操作者、请求编号、调用状态和耗时。在 **高级筛选** 中选定接入凭据并填写任务标识后，可打开 **任务详情**。只有同一空间、同一授权和同一任务标识的记录会关联。任务标识无法单独证明提示词作者。
+
+- 通过身份校验且参数可解析的 KubeBerth MCP `tools/call` 会记录调用结果。该审计事件省略工具参数、提示词、返回内容和下游诊断原文。客户端自身的工具需要另行核查。
+- `request_storage`、`request_route` 和 `start_source_build` 在执行前先记录 **开始调用**（102）。开始事件无法保存时，平台会停止提交。**调用完成**（200）表示工具已返回，资源审批、绑定和构建结果仍需单独核对。
+- 开始事件和结果事件共用同一个 MCP 请求编号。若只有开始事件、客户端超时或提示结果未记录，先用 `list_resource_requests`、`get_request_status` 或 `list_space_builds` 核对原申请或构建，再决定是否重试。审计中的 MCP 请求编号和资源申请的 `request.id` 分别用于追查调用和查询申请。
+
 [查看全部 MCP 工具](../reference/openapi-mcp.md) · [测试验收与生产发布](./releases.md)
 
 
@@ -75,15 +91,15 @@ kubectl --kubeconfig ./kubeconfig.yaml get pods
 
 ## HTTPS 证书
 
-使用公开可信 HTTPS 时，新签发的 kubeconfig 默认使用系统信任。原生 `--tls-self-signed` 部署可嵌入公开证书；管理员也可指定 `--access-pack-ca /path/public-ca.pem`，或在公开可信反代后使用 `--access-pack-ca system`。证书 SAN 必须匹配 `--public-url`。
+使用公开可信 HTTPS 时，新签发的 kubeconfig 默认使用系统信任。原生 `--tls-self-signed` 部署可嵌入公开证书。管理员也可指定 `--access-pack-ca /path/public-ca.pem`，或在公开可信反代后使用 `--access-pack-ca system`。证书 SAN 必须匹配 `--public-url`。
 
-服务端使用私有 CA 时，先通过可信渠道取得 CA 公开证书，再在 CLI 登录时添加 `--ca-file /path/public-ca.pem`。MCP / OpenAPI 客户端需各自配置信任。更改 `--public-url` 不会重建已有证书或接入包；请管理员配置匹配证书并重新签发，不要关闭证书验证。
+服务端使用私有 CA 时，先通过可信渠道取得 CA 公开证书，再在 CLI 登录时添加 `--ca-file /path/public-ca.pem`。MCP / OpenAPI 客户端需各自配置信任。更改 `--public-url` 不会重建已有证书或接入包。请管理员配置匹配证书并重新签发，不要关闭证书验证。
 
 ## 技能说明与接入包安全 {#skill-safety}
 
 技能文件使用 `KUBECONFIG`、`KB_API`、`KB_TOKEN`、`KB_REGISTRY` 等占位符，描述如何调用已配置的工具，不嵌入授权值。这不意味着 `kubeconfig.yaml`、`mcp.json` 或环境实际值可以交给 AI。
 
-远程接入请使用 HTTPS。HTTP 接入地址的路径可能含有授权信息，请勿分享完整地址或接入包。如果已经泄露，请在 **我的开发环境 → 我的接入授权** 核对授权名称和空间，通知管理员[撤销对应授权并重新签发](./admin-handbook.md)。无需发送接入包或完整地址。
+远程接入请使用 HTTPS。HTTP 接入地址的路径可能含有授权信息，请勿分享完整地址或接入包。如果已经泄露，请在 **我的开发环境 → 我的接入授权** 核对授权名称和空间，通知管理员[撤销对应授权并重新签发](./admin-handbook.md#access-grants)。无需发送接入包或完整地址。
 
 <!-- Preserve existing section links. -->
 <span id="正式版-接入证书与审批历史"></span>

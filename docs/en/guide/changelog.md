@@ -1,5 +1,19 @@
 # Release notes
 
+## v0.1.0-beta.2 {#beta-2}
+
+**0.1 Beta 2** · December 20, 2026
+
+Try this release in an isolated cluster. Select the `v0.1.0-beta.2` tag and follow the [regional and offline installation guide](./china-install.md) to verify the installer and the binary for your platform.
+
+[GitHub release](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.2) · [CNB release](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0-beta.2) · [First deployment](./first-deployment.md)
+
+- **Access grants** show their expiry status. Members can [renew access and replace their pack](./ai-workflow.md#renew-access) before expiry. After expiry, ask an administrator to [issue a new grant](./admin-handbook.md#access-grants). Successful renewal or rotation invalidates the previous pack.
+- **Audit Log** now includes [MCP tool calls](./ai-workflow.md#mcp-audit). Tools that make changes record a start event first. If the outcome is missing, check the original request or build before retrying.
+- **Releases** rechecks the test target, workloads and applicable Service backends at [test sign-off](./releases.md#test-checks). Redeploy to test before sign-off if the deployment record is missing.
+- **Production** shows [Service backends and operator observations](./production.md#service-checks). Administrators and operators can record results after testing the application. Check again when the Service or its backends change.
+- **Installer** creates missing directories under a writable parent without requesting elevated privileges. [Field test](./field-test.md#beta-2)
+
 ## v0.1.0-beta.1
 
 **0.1 Beta** · December 19, 2026
@@ -17,13 +31,13 @@ This is the first public beta of KubeBerth. Try it in a dedicated development cl
 
 ### Downloads and verification
 
-The installer defaults to `v0.1.0-beta.1`. Use versioned downloads. GitHub reserves `latest` for stable releases. Assets include Linux and macOS binaries for AMD64 and ARM64, `install.sh` and `sha256sums.txt`.
+The installer shipped with Beta 1 defaults to `v0.1.0-beta.1`. Use versioned downloads. GitHub reserves `latest` for stable releases. Assets include Linux and macOS binaries for AMD64 and ARM64, `install.sh` and `sha256sums.txt`.
 
 Follow [regional and offline installation](./china-install.md) to verify the installer and binary. Plugins and your own application releases have independent versions.
 
 ## Scope of verification
 
-See the [field test](./field-test.md) for the environment and results. Only operations routed through KubeBerth are governed. Isolate independent cluster credentials and verify the application response after a rollout.
+The [Beta 1 field test](./field-test.md#beta-1) lists the environment and results for that release. Only operations routed through KubeBerth are governed. Isolate independent cluster credentials and verify the application response after a rollout.
 
 ## Upgrades and recovery
 

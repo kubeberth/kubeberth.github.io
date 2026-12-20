@@ -1,6 +1,6 @@
 # CLI 命令行参考
 
-本页适用于 KubeBerth 首个测试版 **v0.1.0-beta.1**。
+本页适用于 KubeBerth 测试版 **v0.1.0-beta.2**。
 
 管理员用 `serve` 启动平台，用 `doctor` 检查环境。团队成员可通过 `login` 领取开发空间。第一次安装请先看[快速开始](../guide/quickstart.md)。
 
@@ -38,6 +38,7 @@ curl -fsS http://127.0.0.1:8080/api/v1/health
 | `--encryption-key` | 自动管理 | 数据库敏感字段的加密主密钥。未指定时先读取 `KUBEBERTH_ENCRYPTION_KEY`，再使用本地 `.kubeberth.key` |
 | `--tls-cert`、`--tls-key` | 空 | 成对提供 PEM 证书和私钥路径以启用 HTTPS |
 | `--tls-self-signed` | `false` | 自动生成自签名证书，适合本地验证 |
+| `--access-pack-ca` | 空 | 为新签发的 kubeconfig 指定平台 HTTPS 入口的 CA 公开证书 PEM 路径。自签名模式默认嵌入服务证书，可信反向代理可填 `system` 使用系统信任 |
 | `--memory` | `false` | 临时内存存储，退出后丢失平台数据 |
 | `--admin-user`、`--admin-password` | `admin`、空 | 仅设置初始密码时使用。建议在首次打开控制台时创建管理员 |
 
@@ -76,7 +77,7 @@ kubeberth init-cluster --dry-run
 
 ## `kubeberth login`
 
-让管理员先配置团队邀请码和空间模板。将平台根地址、邀请码、用户名分别放入本地环境变量。命令会加入团队、申请开发空间，并写入接入文件。
+让管理员先配置团队邀请码和空间模板。请在项目目录之外的私有目录运行命令，将平台根地址、邀请码和用户名分别放入本地环境变量。远程接入请使用 HTTPS。命令会加入团队、申请开发空间，并写入接入文件。
 
 ```bash
 kubeberth login --server "$KB_SERVER" --invite "$KB_INVITE" --username "$KB_USERNAME"
@@ -91,6 +92,7 @@ kubectl --kubeconfig ./.kubeberth/kubeconfig.yaml get pods
 | 参数 | 默认值 | 作用 |
 |---|---|---|
 | `--server`、`--invite`、`--username` | 必填 | 平台根地址、团队邀请码与用户名 |
+| `--ca-file` | 空 | 登录时额外信任的 CA 公开证书 PEM 路径。保留 TLS 证书校验，MCP 和 OpenAPI 客户端需分别配置信任 |
 | `--display-name` | 空 | 可选显示名 |
 | `--password` | 空 | 可选的门户登录密码，设置时至少 6 个字符 |
 | `--template` | 首个可用模板 | 空间模板 ID |
@@ -98,7 +100,7 @@ kubectl --kubeconfig ./.kubeberth/kubeconfig.yaml get pods
 | `--output-dir` | `./.kubeberth` | 写入 `kubeconfig.yaml`、`SKILL.md` 和 `mcp.json`，已有同名文件会被覆盖 |
 
 ::: warning 保护接入包
-将 `.kubeberth/` 加到 `.gitignore`，避免上传或粘贴接入包内容。命令行参数可能出现在进程列表中，共享环境可改用 **我的开发环境**。
+将接入文件保存在只有本人可读的目录，避免上传、粘贴或交给助手读取。授权轮换或续期后，使用新接入包更新客户端。命令行参数可能出现在进程列表中，共享环境可改用 **我的开发环境**。
 :::
 
 ## `kubeberth doctor`

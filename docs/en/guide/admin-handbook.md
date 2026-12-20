@@ -21,7 +21,7 @@ Open **Teams & Access** and complete these steps.
 3. Open **Team invites → Generate Team Invite**. Select the team and role (**DEV**, **PM** or **QA**), review **Max Uses** and **Valid Days**, then select **Create**. Select **Copy Portal Link** in the list and share it privately with the intended member.
 4. Ask the member to [claim a space and verify access](./ai-workflow.md) through **Employee Portal** (`/#/portal`) or `kubeberth login`.
 
-**Check template visibility** — The Beta 1 template form has no team selector. Templates created by a platform administrator are available to all teams by default. In a separate browser profile or private window, sign in as a member of each team you need to check. In **My development environments**, verify the team name and the templates under **Request a development environment**. You can check visibility without submitting a request.
+**Check template visibility** — The Beta 2 template form has no team selector. Templates created by a platform administrator are available to all teams by default. In a separate browser profile or private window, sign in as a member of each team you need to check. In **My development environments**, verify the team name and the templates under **Request a development environment**. You can check visibility without submitting a request.
 
 **Verify the result** — Open the member’s new space in **Spaces** and compare its environment, namespace, permissions and guardrails with the `get_space_context` output.
 
@@ -51,10 +51,18 @@ Failed automatic provisioning can also send a request to manual review. Check **
 ## 5. Maintain existing spaces
 
 - In **Guardrails & Quota**, review the rules for direct storage creation, external exposure, `hostPath` mounts and deleting stateful resources.
-- Configure optional Secret / ServiceAccount allowlists and automount restrictions per space. Use listed and unlisted names to check allowed and denied workloads. Before enabling egress restrictions, review DNS and application dependencies; test actual connectivity afterward. See [control scope](./control-scope.md).
+- Configure optional Secret / ServiceAccount allowlists and automount restrictions per space. Use listed and unlisted names to check allowed and denied workloads. Before enabling egress restrictions, review DNS and application dependencies. Test actual connectivity afterward. See [control scope](./control-scope.md).
 - Enter sensitive values in **Secret Vault** and reference them in workloads with `secretKeyRef`. See [secret references and log redaction](./secret-vault.md).
 - Capture a configuration snapshot before making changes. Back up databases and persistent volume data separately because configuration rollback only restores configuration. In a development space, use **Production Lock** to restrict writes or **Sleep Mode** to free idle compute resources.
-- To **revoke one grant**, open **Teams & Access → AI Access Packs**. Check the member, space and grant, then select **Revoke** and confirm. The account and other grants remain unchanged. Select **Show revoked grants** to verify the result. To issue a replacement, select **Issue Access Pack** and choose the member, space and permissions again.
-- To **disable the account**, open **Teams & Access → Members (No Login)**. Locate the member, select **Offboard** and confirm. This ends their sessions and revokes all their tool access grants. Check that the account shows **Disabled**.
+
+## 6. Issue, rotate and revoke access {#access-grants}
+
+Open **Teams & Access → AI Access Packs** and check the member, target space, permissions, status and expiry. Space reminders, invitation validity and grant expiry have separate settings. Development templates created in the console issue 30-day grants by default.
+
+- To grant access for the first time or replace an expired grant, select **Issue Access Pack**. Choose a member and an existing space from the same team. Review **Preset**. Under **Token Expiry**, choose 7, 30 or 90 days, or **No expiry**. The default is 30 days. Only administrators and operators can grant production access, using **Read-Only Inspector**.
+- To replace a pack for a non-production space, select **Rotate** on the grant and confirm. The console issues a new pack for the same member, space and permissions. The new 30-day term starts at rotation. After successful rotation, new requests using the old pack are denied. Deliver the new pack through a trusted channel and ask the member to [update the client and verify access](./ai-workflow.md#renew-access). Check running tasks and long-lived connections separately.
+- When a grant expires, the portal directs the member to an administrator. Check team membership and the required permissions before reissuing access to the existing space. If the operation times out or the original grant has changed, refresh the list and check which grant is active before retrying.
+- To revoke one grant, select **Revoke** and confirm. The account and other grants remain unchanged. Select **Show revoked grants** to verify the result. If rotation or revocation reports incomplete cluster cleanup, have an administrator inspect the Roles and RoleBindings in the target namespace.
+- To disable an account, open **Teams & Access → Members (No Login)**. Locate the member, select **Offboard** and confirm. The platform disables the account and attempts to end the member’s sessions and revoke all tool grants. Check for **Disabled** and review the cleanup result. If any sessions, grants or cluster permissions still need cleanup, review them and select **Retry cleanup**.
 
 [Explore release promotion](./releases.md)

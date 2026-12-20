@@ -110,7 +110,7 @@ watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
 <template>
   <section class="kb-film" aria-labelledby="film-title">
     <div class="film-top">
-      <h2 id="film-title">{{ t('开发版实机演练', 'Preview build') }}</h2>
+      <h2 id="film-title">{{ t('订单服务实机演练', 'Order Desk trial') }}</h2>
       <div class="languages" role="group" :aria-label="t('选择视频语言','Video language')">
         <button type="button" lang="zh-CN" :aria-pressed="narration === 'zh'" @click="switchNarration('zh')">中文旁白</button>
         <button type="button" lang="en" :aria-pressed="narration === 'en'" @click="switchNarration('en')">English</button>
@@ -141,12 +141,12 @@ watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
     </div>
     <p v-if="failed" role="alert">{{ t('视频播放受阻，请使用播放器的播放键或下方视频直链。', 'Try the player’s play button or the direct video link below.') }}</p>
     <p id="film-description">{{ t(
-      '开发版预览。画面根据隔离 k3s 集群的实测数据与调用记录剪辑回放，使用合成旁白。Codex 通过 KubeBerth 申请资源，部署用的是示例仓库的受限工具。生产环节由团队在独立测试空间演练。',
-      'Development preview with synthesized narration. We replayed console states and tool calls from an isolated k3s trial. Codex requested storage through KubeBerth and used a scoped helper from the sample project to deploy. The team rehearsed production changes in a test namespace.'
+      '录制于 Beta 2 开发阶段。画面根据隔离 k3s 集群的实测数据与调用记录剪辑回放，使用合成旁白。Codex 通过 KubeBerth 申请资源，部署用的是示例仓库的受限工具。生产环节由团队在独立测试空间演练。',
+      'Filmed on a development build of Beta 2 with synthesized narration. We replayed console states and tool calls from an isolated k3s trial. Codex requested storage through KubeBerth and used a scoped helper from the sample project to deploy. The team rehearsed production changes in a test namespace.'
     ) }}</p>
     <div class="film-links">
       <a :href="page('guide/pilot')">{{ t('复现演练', 'Reproduce the trial') }} ↗</a>
-      <a :href="page('guide/field-test')">{{ t('查看 Beta 1 验证范围', 'Beta 1 test coverage') }}</a>
+      <a :href="page('guide/field-test#beta-2')">{{ t('查看 Beta 2 验证范围', 'Beta 2 test coverage') }}</a>
       <a :href="base + '.mp4'">{{ t('打开视频', 'Open MP4') }}</a>
       <a :href="base + '.vtt'" download>{{ t('下载字幕', 'Download captions') }}</a>
     </div>

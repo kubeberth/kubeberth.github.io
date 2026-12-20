@@ -1,10 +1,12 @@
 # Compatibility and deployment checks
 
-**v0.1.0-beta.1** is a test release. Start with a dedicated development cluster. Download the CLI for the same version and verify the checksums before setup.
+**v0.1.0-beta.2** is a test release. Start with a dedicated development cluster. Download the CLI for the same version and verify the checksums before setup.
 
 ## Tested environments {#integration-evidence}
 
-The [field test](./field-test.md) covered a clean Linux AMD64 installation on Ubuntu 24.04 with SQLite and single-node k3s. It exercised access packs, MCP context, a storage request, HTTP checks, test sign-off, production approval and human-operated scaling and restart.
+[Beta 2 field test](./field-test.md#beta-2) · On December 20, 2026, we exercised the **v0.1.0-beta.2** candidate on macOS ARM64 with SQLite and an isolated single-node k3s cluster. Checks covered deployment, upgrade from Beta 1, backup restoration, service verification and configuration recovery.
+
+The [field test](./field-test.md#beta-1) on December 19, 2026 used **v0.1.0-beta.1** and covered a clean Linux AMD64 installation on Ubuntu 24.04 with SQLite and single-node k3s. It exercised access packs, MCP context, a storage request, HTTP checks, test sign-off, production approval and human-operated scaling and restart. These results apply only to the version and environment used in that run.
 
 The release includes Linux and macOS binaries for AMD64 and ARM64. Build and checksum verification do not establish runtime coverage on every platform. External database deployments, high availability, migration and recovery of application data require separate tests.
 
@@ -15,7 +17,7 @@ The release includes Linux and macOS binaries for AMD64 and ARM64. Build and che
 - **Networking:** egress restrictions depend on CNI NetworkPolicy enforcement. Allow rules from other policies are additive. Policy submission alone does not prove isolation.
 - **Databases and multiple processes:** SQLite is the default; `--db-driver` selects PostgreSQL or MySQL. SQLite file locks require the same local database file, not independent replicas or a network filesystem. External-database session locks do not provide an atomic transaction with Kubernetes.
 - **Plugins:** plugin v0.1.0 is versioned separately. The `local-registry` package specifies a Zot v2.1.2 linux-amd64 image; check ARM64 nodes separately. Kaniko, gateways, registries and notifications each need suitable images, storage or network access. See [Plugins](./plugins.md).
-- **Clients:** prefer matching CLI and server versions. Check MCP tool discovery, space permissions and request polling with your client. Browser versions and cross-version CLI behavior have no tested matrix. The website walkthrough is a simulation.
+- **Clients:** prefer matching CLI and server versions. Check MCP tool discovery, the authorized member, space permissions and request polling with your client. Browser versions and cross-version CLI behavior have no tested matrix. The site presents recorded demonstrations separately from interactive browser examples.
 
 ## HTTPS and existing clusters {#in-development}
 

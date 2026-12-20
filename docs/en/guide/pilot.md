@@ -3,7 +3,7 @@
 Use an isolated cluster, an order service and a few fictional orders to see whether an agent can work with limited permissions while your team retains control of production decisions. Watch the [walkthrough in English or Chinese](../experience.md#demo-film), then run the [Order Desk sample](https://github.com/kubeberth/order-desk) in your own environment.
 
 ::: info Version notes
-The public download is **v0.1.0-beta.1**. The [field test for that release](./field-test.md) covers the core workflow from development through production approval. The video also shows a development build that rechecks readiness at test sign-off, flags missing Service backends and records manual verification results. The troubleshooting table below explains how to perform the corresponding checks in Beta 1.
+Use **v0.1.0-beta.2** for this pilot. The film shows a development build. We repeated the workflow with the Beta 2 release candidate. The [field test](./field-test.md#beta-2) lists the checks and limitations.
 :::
 
 ## Agree on roles and scope {#scope}
@@ -39,7 +39,7 @@ Prefer an image pinned by digest that the cluster can pull from a registry. The 
 
 ## Troubleshooting {#exceptions}
 
-| Symptom | Checks in Beta 1 | Checks in the development build shown in the video |
+| Symptom | What to check | What Beta 2 checks |
 | --- | --- | --- |
 | The application fails to start | Pause sign-off. Check the image source, node architecture, pull policy and events. Correct the problem and redeploy. | The platform rechecks workload readiness and supported Services. It blocks sign-off if a target was replaced or is not ready. |
 | Replicas are ready but service requests fail | Check the Service selector, ready backends, ports and actual user endpoint. | The platform flags missing ready backends. After testing the endpoint, an administrator or operator can record the result. A pass requires at least one ready backend. |
@@ -51,7 +51,7 @@ On December 20, 2026, the team ran an isolated pilot on single-node k3s with SQL
 
 In the isolated production simulation, the team set a Service selector that did not match the Pod. The workload still had one ready replica, but the Service had zero ready backends. The restore preview listed one Deployment and one Service. After the restore, both orders were readable on the original volume. The video uses redacted console state, tool calls and read/write results, with waiting periods shortened.
 
-Codex ran the actual task. The team tracked Claude Code connectivity checks separately from model execution and has yet to complete the same task with that client. The pilot did not cover public application traffic, high availability, cross-cluster storage migration or database disaster recovery.
+The client used in this trial was Codex CLI. The pilot did not cover public business traffic, high availability, cross-cluster data migration or database disaster recovery.
 
 ## Close out and review the pilot {#exit}
 

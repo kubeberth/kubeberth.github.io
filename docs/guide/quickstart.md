@@ -2,11 +2,11 @@
 
 初次试用建议先看[首次部署指南](./first-deployment.md)。这里提供安装命令与服务配置。已有接入包的成员可以[直接验证权限和部署示例](./first-deployment.md#verify)。
 
-::: tip 第一次打开：创建首个平台管理员
-全新空库、使用默认启动方式时，首次页面为 **创建首个平台管理员**。`admin` 只是可修改的预填用户名，**没有内置通用密码**。创建完成后直接进入控制台，之后使用已创建的账号登录。 如果所连接的数据库中已存在管理员，页面会显示登录，这是正常情况，不需要重新创建管理员。初始化完成前，保持控制台仅本机可访问，或限制在受控访问范围内。
+::: tip 首次登录前创建管理员
+全新空库、使用默认启动方式时，首次页面为 **创建首个平台管理员**。`admin` 只是可修改的预填用户名，**没有内置通用密码**。创建完成后直接进入控制台，之后使用已创建的账号登录。如果所连接的数据库中已存在管理员，页面会显示登录，这是正常情况，不需要重新创建管理员。初始化完成前，保持控制台仅本机可访问，或限制在受控访问范围内。
 :::
 
-**v0.1.0-beta.1** 是 KubeBerth 的首个测试版，目前没有稳定版。安装脚本默认固定下载此版本，以下命令也显式指定版本号。安装前请在 [GitHub 发布页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.1) 或 [CNB 国内发布页](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0-beta.1) 确认所需文件齐全。
+本指南安装 KubeBerth 测试版 **v0.1.0-beta.2**。请保留命令中的完整版本标签。安装前请在 [GitHub 发布页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.2) 或 [CNB 国内发布页](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0-beta.2) 确认所需文件齐全。
 
 ## 按角色选择路径
 
@@ -24,27 +24,37 @@
 
 ## 1. 安装 KubeBerth
 
-在运行控制平面的主机上选择一种安装方式。安装脚本会根据操作系统和 CPU 架构下载二进制文件，默认安装到 `/usr/local/bin`。内置 SQLite，首次体验无需配置外部数据库。国内网络优先查看[国内下载与离线指南](./china-install.md)。下方示例使用 GitHub，可选代理需由使用方提供。
+在运行控制台的主机上选择一种方式安装。在线示例先校验脚本，再安装到个人目录，内置 SQLite。国内网络优先使用 [CNB 下载或离线包](./china-install.md)。
 
 ::: code-group
 ```bash [在线安装]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v0.1.0-beta.1 sh
+curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
+(printf '%s  install.sh\n' 20b5f4d2cfd09c68613c6fcb5124f3eb6b32eecef3204cee23b418fd6ddaa403 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.2 sh ./install.sh &&
+"$HOME/.local/bin/kubeberth" version
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [可选 GitHub 代理]
-curl -fsSL https://kubeberth.github.io/install.sh | sudo KUBEBERTH_VERSION=v0.1.0-beta.1 GH_PROXY="${TRUSTED_GH_PROXY:?请先设置可信 HTTPS 代理基址}" sh
+curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
+(printf '%s  install.sh\n' 20b5f4d2cfd09c68613c6fcb5124f3eb6b32eecef3204cee23b418fd6ddaa403 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+GH_PROXY="${TRUSTED_GH_PROXY:?请先设置可信 HTTPS 代理基址}" \
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.2 sh ./install.sh &&
+"$HOME/.local/bin/kubeberth" version
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
-```bash [离线安装 · Linux AMD64]
-sudo install -m 0755 ./kubeberth-linux-amd64 /usr/local/bin/kubeberth
+```bash [离线目录]
+KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" \
+KUBEBERTH_VERSION=v0.1.0-beta.2 sh ./install.sh &&
+"$HOME/.local/bin/kubeberth" version
+export PATH="$HOME/.local/bin:$PATH"
 ```
 :::
 
-使用可选代理时，GitHub 发布文件会经由你指定的第三方地址下载。离线安装前，请从 [GitHub 发布页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.1) 下载适用于目标系统（Linux 或 macOS）和架构（AMD64 或 ARM64）的二进制文件，按同一版本的 `sha256sums.txt` 校验后再传至目标主机。也可以在 `v0.1.0-beta.1` 源码目录运行 `make build-linux`，生成 `bin/kubeberth-linux-amd64`。
+可选代理只填写团队信任的 HTTPS 地址。离线示例需将同一版本的安装脚本、对应平台的程序和校验清单放进同一个目录。请从 [Beta 2 发行页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.2) 下载并核对文件，然后在这个目录执行命令。其他架构和离线打包方法见[安装指南](./china-install.md)。
 
-执行 `kubeberth version`，确认输出包含 `v0.1.0-beta.1`。下载较慢或网络受限时，使用[国内源或离线安装](./china-install.md)。
-
-接下来 **2A、2B 任选其一**。
+确认输出包含 **v0.1.0-beta.2**，再选择 **2A 或 2B**。若需由 systemd 托管，请将已验证的程序安装到服务配置使用的路径。
 
 <span id="existing"></span>
 
@@ -63,7 +73,7 @@ kubeberth serve \
 保持进程运行，打开 [本机控制台](http://127.0.0.1:8080)。在同一工作目录另开终端，检查本次启动使用的数据库和集群。
 
 ```bash
-kubeberth doctor --kubeconfig ~/.kube/config --db-dsn ./data/kubeberth.db
+"$HOME/.local/bin/kubeberth" doctor --kubeconfig ~/.kube/config --db-dsn ./data/kubeberth.db
 ```
 
 仅在本机体验时可使用上述地址。团队接入前请配置成员能访问的 HTTPS 地址，详见下方部署配置。
@@ -80,7 +90,7 @@ kubeberth doctor --kubeconfig ~/.kube/config --db-dsn ./data/kubeberth.db
 仅在打算新建集群、使用 systemd 的主机上运行。先把服务器 IP 或域名设为环境变量 `KB_HOST`，不要带协议或端口。引导程序会安装 k3s、Gateway API 实验版 CRD 和 Envoy Gateway，并启动 KubeBerth 服务。
 
 ```bash
-sudo kubeberth init-cluster \
+"$HOME/.local/bin/kubeberth" init-cluster \
   --china-mirror \
   --with-envoy-gateway \
   --install-systemd \
@@ -88,10 +98,22 @@ sudo kubeberth init-cluster \
   --dry-run
 ```
 
-检查预览的主机变更，确认后移除 `--dry-run` 再执行。不需要国内镜像时可去掉 `--china-mirror`。首次管理员注册前，请将管理端口的访问范围限制在本机或受控网络内。远程主机可通过 SSH 隧道访问本机控制台，完成注册与 HTTPS 配置后再邀请成员。引导程序生成的 systemd 服务默认监听 `127.0.0.1:8080`。`--public-host` 只改变输出 URL，不改变监听地址。使用以下路径检查服务配置。
+先核对预览。引导程序生成的 systemd 服务使用 `/usr/local/bin/kubeberth`。在空白 Linux 主机上，将上一步校验过的程序安装到这个位置，再以管理员身份执行已核对的命令。如目标位置已有安装，请先检查现有数据和备份。正式执行时与预览保持相同的下载源参数。
 
 ```bash
-sudo kubeberth doctor \
+sudo mkdir -p /usr/local/bin &&
+sudo install -m 0755 "$HOME/.local/bin/kubeberth" /usr/local/bin/kubeberth &&
+sudo /usr/local/bin/kubeberth init-cluster \
+  --china-mirror \
+  --with-envoy-gateway \
+  --install-systemd \
+  --public-host "${KB_HOST:?请先设置 KB_HOST}"
+```
+
+管理服务默认监听 `127.0.0.1:8080`。`--public-host` 用于生成对外地址，监听地址由 `--addr` 决定。远程主机可通过 SSH 隧道创建首个管理员，配置 HTTPS 后再邀请其他成员。用相同的数据库和集群配置核对服务。
+
+```bash
+sudo /usr/local/bin/kubeberth doctor \
   --kubeconfig /etc/rancher/k3s/k3s.yaml \
   --db-dsn /var/lib/kubeberth/kubeberth.db
 ```
@@ -107,7 +129,7 @@ sudo kubeberth doctor \
 将管理员已审核的清单复制到目标主机后，可先预览（路径为示例）：
 
 ```bash
-sudo kubeberth init-cluster --china-mirror --with-envoy-gateway \
+"$HOME/.local/bin/kubeberth" init-cluster --china-mirror --with-envoy-gateway \
   --gateway-api-source /opt/kubeberth/manifests/gateway-api.yaml \
   --envoy-gateway-source /opt/kubeberth/manifests/envoy-gateway.yaml \
   --dry-run
@@ -140,7 +162,8 @@ kubeberth serve \
   --db-dsn "${KB_DB_DSN:?请先设置 KB_DB_DSN}"
 ```
 
-- 也支持 MySQL。测试时可用 `--tls-self-signed` 替代证书参数，客户端需信任该证书。
+- 也支持 MySQL。测试时可用 `--tls-self-signed` 替代证书参数。请确保客户端信任服务证书，且证书覆盖 `--public-url` 中的主机名。
+- 使用私有 CA 时，`serve --access-pack-ca` 为新签发的 kubectl 配置指定 CA 公开证书，`login --ca-file` 用于 CLI 登录。MCP 和 OpenAPI 客户端需分别[配置信任](./compatibility.md#in-development)。
 - 使用 SQLite 时，按实际路径运行 [`kubeberth backup`](../reference/cli.md)。备份是压缩归档，可能同时含有数据库与 `.kubeberth.key`，请加密保存并限制访问。
 - 账户恢复请使用标准输入方式，见 [CLI 重置密码](../reference/cli.md#kubeberth-reset-password)。
 

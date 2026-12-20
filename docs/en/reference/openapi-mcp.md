@@ -1,6 +1,6 @@
 # OpenAPI v1 and MCP reference
 
-This reference covers **v0.1.0-beta.1**, the first KubeBerth beta.
+This reference covers KubeBerth **v0.1.0-beta.2**.
 
 Use OpenAPI for scripts and MCP for tool discovery and calls from AI clients. Apply native Kubernetes manifests using the access pack's `kubeconfig.yaml` through the [guardrail proxy](../guide/guardrail-proxy.md).
 
@@ -16,7 +16,7 @@ Set `KB_API` to your platform URL followed by `/openapi/v1` and supply `KB_TOKEN
 curl -sS "$KB_API/space" -H "Authorization: Bearer $KB_TOKEN"
 ```
 
-A successful request returns HTTP 200. Inspect `space.namespace`, `space.frozen` and `permissions.allowWrite`. Check `cluster.approvalPolicy` for resources requiring human approval.
+A successful request returns HTTP 200. Check `space.namespace`, `permissions.allowWrite` and `space.directWritesRestricted`. If direct writes are restricted, inspect `space.frozen` and `space.productionReasons`. Resource requests also follow `cluster.approvalPolicy` and the approval requirements for production spaces.
 
 ## OpenAPI v1 endpoints
 
@@ -82,7 +82,13 @@ A successful submission means the build has started. Use `build.id` with `GET /b
 
 ## MCP tools
 
-Follow the [client setup guide](../guide/ai-workflow.md) to connect to `/mcp` on the platform. The server uses Streamable HTTP and JSON-RPC 2.0 and returns protocol version `2024-11-05` during initialization. Call `tools/list` to discover the tools available to the current grant. Expired and revoked grants return JSON-RPC error `-32001`.
+Follow the [client setup guide](../guide/ai-workflow.md) to configure a trusted client. Send JSON-RPC 2.0 requests to `/mcp` over Streamable HTTP. For remote access, use HTTPS and configure the MCP client to trust the platform certificate separately.
+
+1. Call `initialize` with the space grant from the access pack. The server negotiates the protocol version with the client. It supports `2024-11-05`, `2025-03-26`, `2025-06-18` and `2025-11-25`. If you send the `MCP-Protocol-Version` header on subsequent requests, use the negotiated version. An unsupported header value returns HTTP 400.
+2. Call `tools/list` to see the tools available to the grant. Start with `get_space_context` and check `member`, `space`, `namespace`, `permissions` and `directWritesRestricted`. The grant identifies the member. An invalid, revoked or expired grant or a disabled member account returns JSON-RPC error `-32001`.
+3. After `tools/call`, check `result.isError` and the returned content. If the outcome of a write is unclear, check the original request or build before retrying.
+
+If the client sends an `Origin` header, its scheme, host and port must match the configured public URL. A mismatch returns HTTP 403.
 
 ### Six base tools
 
@@ -117,7 +123,9 @@ Continue to the [CLI reference](./cli.md).
 
 Supply a non-sensitive label matching `[A-Za-z0-9][A-Za-z0-9._-]{0,63}`. Never include prompts, credentials, personal information or business payloads. Labels do not classify an actor as AI; unlabelled historical records remain available.
 
-OpenAPI `POST /requests` and `POST /builds` accept `X-KubeBerth-Task-ID`. Every MCP tool accepts optional `arguments.taskId`; write tools forward it to OpenAPI. Conflicting header and argument values are rejected. Read tools accept the label without creating a mutation timeline. The Kubernetes proxy also accepts a separate `kubeberth-task/<id>` User-Agent product; malformed or conflicting labels return 400.
+OpenAPI `POST /requests` and `POST /builds` accept `X-KubeBerth-Task-ID`. Every MCP tool accepts an optional `arguments.taskId`. If you also send the header, the two values must match. You can use the task ID to find audit records for both read and write calls. Write tools also forward the ID to OpenAPI. The Kubernetes proxy also accepts a separate `kubeberth-task/<id>` User-Agent product; malformed or conflicting labels return 400.
+
+In the audit log, `source: mcp` identifies the channel. The member and task ID alone cannot establish which person or assistant made the call. A write tool records a start status of `102`, followed by the result under the same `requestId`. A tool status of `200` means the tool returned. Check the request, build or application outcome separately. MCP audit entries omit tool arguments, response bodies and prompts.
 
 Native kubectl has no general `--user-agent` flag. Use the controlled server path with the existing access-pack authentication and CA. Set `KUBEBERTH_PROXY_URL` to the credential-free `https://platform/k8s-proxy/cluster-id` and `TASK_ID` to a non-sensitive label:
 
@@ -131,8 +139,8 @@ The proxy removes `/tasks/<taskId>` before forwarding. `--raw` ignores the serve
 
 Console APIs use `/api/v1` and existing login sessions. Admin/ops may read audit; leads are restricted to their own team. Developer/QA roles cannot access task audit. `GET /audit` and `/audit/export` accept `taskId`, `tokenId` (credential record ID, never its value), `spaceId`, and existing filters. `GET /audit/task` requires all three: `spaceId`, `tokenId`, `taskId`. Tasks join only within the same Space, issuing credential and label, with team/member checks. Same-name tasks from different members or credentials remain separate.
 
-Details return `items` (proxy/reuse audit), `timeline` (minimal request/build projections), `auditLimit: 500`, and `buildLimit: 100`. Timeline kinds are `request`, `approval`, `lease_expiry`, and `build`, with actual record `id`, `status`, `actor`, `createdAt`. Submission status is `submitted`, with a separate request `currentStatus`. Approval uses the recorded `reviewedAt` and decision. A real elapsed `expiresAt` produces `lease_elapsed_not_reclamation`, which does not prove resource reclamation. Missing timestamps do not generate events. Build state is a snapshot at the persisted `updatedAt`, not an invented history of build steps.
+Details return `items` (audit records for proxy operations, MCP tool calls and request reuse), `timeline` (minimal request/build projections), `auditLimit: 500`, and `buildLimit: 100`. Timeline kinds are `request`, `approval`, `lease_expiry`, and `build`, with actual record `id`, `status`, `actor`, `createdAt`. Submission status is `submitted`, with a separate request `currentStatus`. Approval uses the recorded `reviewedAt` and decision. A real elapsed `expiresAt` produces `lease_elapsed_not_reclamation`, which does not prove resource reclamation. Missing timestamps do not generate events. Build state is a snapshot at the persisted `updatedAt`, not an invented history of build steps.
 
 Identical resource requests still deduplicate. Reuse responses contain `reused: true`, the actual `requestId` and the current `taskId`. The original request and approval keep their ownership. The current task gets a separate audit with `verb: reuse`, `resource: requests`, and the actual request ID as `name`; it does not inherit the original approval. Timeline projections omit reason text, repository URLs and raw build errors.
 
-Task labels are stored with the request, build or audit record. Records without labels remain unassociated. Audit lists and exports apply filters before limiting results. Large histories may take longer to scan. Lists return at most 200 matching audit events. Task details return at most 500 and use the latest 100 builds in the space. These views do not merge credentials or provide an immutable history of every build step. See the [scope of environment verification](../guide/compatibility.md#integration-evidence).
+Task labels are stored with the request, build or audit record. Records without labels remain unassociated. Audit lists and exports apply filters before limiting results. Large histories may take longer to scan. Lists return at most 200 matching audit events. Task details return at most 500 and use the 100 most recent builds in the space. These views do not merge credentials or provide an immutable history of every build step. See the [scope of environment verification](../guide/compatibility.md#integration-evidence).
