@@ -15,7 +15,7 @@ head:
 
 # 部署交给 AI，谁来批准上线？
 
-<p class="kb-experience-intro">跟着真实 k3s 集群的 Beta 3 验证流程，完整看完受控部署、护栏拦截、三环境发布与安全恢复。你可以先<a href="/#demo">审核一次发布</a>，也可以直接<a href="#walkthrough">体验故障恢复</a>。</p>
+<p class="kb-experience-intro">跟着真实 k3s 集群的 Beta 3 验证流程，完整看完受控部署、护栏拦截、三环境发布与安全恢复。你可以先<a href="/#demo">在线试一遍护栏拦截</a>，也可以直接<a href="#walkthrough">体验故障恢复</a>。</p>
 
 <DemoFilm locale="zh" />
 

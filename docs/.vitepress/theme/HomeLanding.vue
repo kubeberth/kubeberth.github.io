@@ -46,7 +46,7 @@ const features = computed(() => [
           <h1><span class="kb-title-intro">{{ t('面向 AI Agent 的', 'Kubernetes governance') }}</span><span class="kb-title-focus">{{ t('Kubernetes 管控与应用交付平台', 'and delivery for AI agents') }}</span></h1>
           <p class="kb-lead">{{ t('团队共用一个集群，也能让 Cursor、Claude Code 或 Codex 部署和验证应用。只授权开发空间，无需交出集群管理员权限。生产发布由团队审批，操作记录可按任务查询。', 'Let Cursor, Claude Code, or Codex deploy and test on a shared cluster with access to one dev space. Keep cluster-admin credentials private, review production releases, and trace work by task.') }}</p>
           <div class="kb-actions">
-            <a class="kb-button kb-primary" href="#demo">{{ t('体验发布审批', 'Review a release') }} <span aria-hidden="true">↓</span></a>
+            <a class="kb-button kb-primary" href="#demo">{{ t('在线试一遍', 'Try it live') }} <span aria-hidden="true">↓</span></a>
             <a class="kb-button" :href="link('experience#demo-film')">
               <svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M4 3 Q4 .7 6 2L17 9 Q18.2 10 17 11L6 18 Q4 19.3 4 17Z"/></svg>
               {{ t('看演示', 'Watch demo') }} · {{ cutLength(locale) }}

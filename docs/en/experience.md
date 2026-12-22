@@ -15,7 +15,7 @@ head:
 
 # AI deploys to dev. Who approves production?
 
-<p class="kb-experience-intro">Follow the live k3s Beta 3 walkthrough from scoped dev access to production approval and safe recovery. You can also <a href="/en/#demo">review a release</a> on the homepage or <a href="#walkthrough">try a config restore</a> below.</p>
+<p class="kb-experience-intro">Follow the live k3s Beta 3 walkthrough from scoped dev access to production approval and safe recovery. You can also <a href="/en/#demo">try the 3-step guardrail demo</a> on the homepage or <a href="#walkthrough">try a config restore</a> below.</p>
 
 <DemoFilm locale="en" />
 
