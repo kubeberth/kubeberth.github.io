@@ -8,16 +8,19 @@ Plugin packages have their own version numbers. The links below download the v0.
 
 | Goal | Download | Verify the installation |
 | --- | --- | --- |
-| Expose HTTP or TCP routes | <a href="/plugins/envoy-gateway-0.1.0.tgz" download>envoy-gateway</a> | Check for a `GatewayClass` (default `eg`) under **Plugins → Raw detection results**. Verify the controller is ready, select the adapter and click **Bootstrap Default Gateway**. Request and test a route. |
-| Run a Zot registry in the cluster | <a href="/plugins/local-registry-0.1.0.tgz" download>local-registry</a> | Check the volume and Deployment below and bind the registered registry to a space. |
+| Expose HTTP or TCP routes | Embedded offline (`envoy-gateway v0.1.1`) | Go to **Clusters → Cluster Components** to deploy without fetching GitHub YAML. Once `GatewayClass` (default `eg`) is ready, click **Initialize Default Gateway** in Step 2, then request and test a route. |
+| Run a Zot registry in the cluster | Embedded offline (`local-registry v0.1.0`) | Deploy from **Clusters → Cluster Components**, check the volume and Deployment below, and bind the registered registry to a space. |
 | Build images from Git | <a href="/plugins/kaniko-builder-0.1.0.tgz" download>kaniko-builder</a> | Run a test build in **Spaces → Source Builds**. Confirm the image reached the selected registry. |
 | Send approval notifications to Feishu, DingTalk or WeCom | <a href="/plugins/im-notifier-0.1.0.tgz" download>im-notifier</a> | Select **Approvals → Notification Channels → Send Test** and check the destination chat. |
-| Export a Helm v3 Chart | <a href="/plugins/helm-delivery-0.1.0.tgz" download>helm-delivery</a> | Open Helm delivery in the sidebar, select a space with workloads, export a Chart and inspect its templates and image references. |
+| Export a Helm v3 Chart | <a href="/plugins/helm-delivery-0.1.0.tgz" download>helm-delivery</a> | Export a Helm chart from **Releases** or a space, and inspect its templates and pinned image digests. |
 
-## Install from the online catalog
+## Cluster components and Plugin Center
 
-1. As an administrator, open **Plugins → Plugin Marketplace**. If the list is empty, check that the control plane can reach `https://kubeberth.github.io/plugins/index.json`. Use **Catalog Source** to specify an internal index.
-2. Click **Install** or **Configure** for an existing plugin. Check the target cluster, parameters and image sources, then click **Install Now**. China image acceleration rewrites matching manifest image references using package mappings.
+- **Cluster infrastructure components** (`envoy-gateway v0.1.1`, `local-registry v0.1.0`): install under **Clusters → Cluster Components**. Core manifests are embedded offline inside KubeBerth — no runtime GitHub YAML fetch required. Step 2 (**Initialize Default Gateway**) stays disabled with a hint until a `GatewayClass` / `HTTPRoute` CRD is detected.
+- **Extensions** (custom UI pages, AI tools, notification integrations): install under **Plugin Center** by subscribing to any decentralized Helm repository (`index.yaml`) or uploading a local `.tgz` package.
+
+1. As an administrator, open **Plugin Center → Plugin Sources** to add or enable a Helm repository URL (such as a team GitHub Pages or internal index).
+2. Click **Install** or **Import**. Check the target cluster, parameters and image sources, then confirm installation.
 3. After **Installed** appears, verify the actual capability using the table above. Pods may still be waiting for volumes or images after Kubernetes accepts a manifest.
 
 ### Example — verify Zot
@@ -36,12 +39,12 @@ Look for a `Bound` PVC, a successful Deployment rollout and a Service exposing `
 
 1. Download the package and index on a connected machine. For Zot, run `shasum -a 256 local-registry-0.1.0.tgz` and compare the result with the plugin’s `sha256` field before transferring the archive.
 2. Review the dependencies below. The control plane must reach installation manifests and nodes must be able to pull workload images. Plugin archives do not include container images.
-3. Open **Plugins → Import .tgz**, choose the file and cluster, adjust storage and mirror settings if needed, then click **Upload & Install**. Verify the result using the table above.
+3. Open **Plugin Center → Install Local Plugin**, choose the `.tgz` file and cluster, adjust parameters if needed, then click **Upload & Install**. Verify the result using the table above.
 
 ::: warning Before disconnecting the network
-- **Envoy Gateway** still fetches the experimental Gateway API v1.2.1 CRDs and the Envoy Gateway v1.2.6 installation manifest from GitHub. For an isolated cluster, deploy these dependencies internally and register a `GatewayClass` first, or mirror the manifests internally, update the plugin declaration and rebuild the package.
+- **Envoy Gateway (`v0.1.1`)** ships embedded offline inside KubeBerth and does **not** fetch YAML from GitHub at runtime. Cluster nodes still need to pull or preload the `envoyproxy/gateway` and `envoyproxy/envoy` container images.
 - **Zot and Kaniko** need reachable image sources. Builds also require access to Git, base images and the destination registry. Check that mirror settings preserve your internal image URLs.
-- **Approval notifications** require a webhook URL. The upload dialog currently lacks this field. Configure the channel through **Approvals → Notification Channels** and verify connectivity.
+- **Approval notifications** require a webhook URL. Configure channels through **Approvals → Notification Channels** and verify connectivity.
 :::
 
 ## Develop and publish a plugin

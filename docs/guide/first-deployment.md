@@ -11,7 +11,7 @@
 
 ## 1. 管理员配置开发集群 {#install}
 
-先按[安装说明](./quickstart.md#install)安装 KubeBerth 测试版 **v0.1.0-beta.2**。运行 `kubeberth version` 核对版本，再选择一条路径。
+先按[安装说明](./quickstart.md#install)安装 KubeBerth 测试版 **v0.1.0-beta.3**。运行 `kubeberth version` 核对版本，再选择一条路径。
 
 - **已有开发集群**。确认当前上下文指向开发集群，按 [2A](./quickstart.md#existing) 启动 `kubeberth serve`。首次自动接入的集群名为 `host-cluster`。
 - **空白 Linux 主机**。按 [2B](./quickstart.md#empty-host) 预览 `init-cluster` 会安装的组件，确认后再去掉 `--dry-run` 执行。已有集群请走 2A。

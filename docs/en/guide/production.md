@@ -1,6 +1,6 @@
 # Manage production applications
 
-**v0.1.0-beta.2** is a beta. Rehearse approval, restarts and recovery on an isolated cluster. Verify independent backups of the application and its persistent data.
+**v0.1.0-beta.3** is a beta. Rehearse approval, restarts and recovery on an isolated cluster. Verify independent backups of the application and its persistent data.
 
 When someone reports a production issue, open **Production** and check the team, cluster and space. Administrators and operators select **Manage applications**. Team leads select **View and request changes**. On-call staff can inspect running pods, diagnostics, logs and recent releases even when the local coding assistant is offline. Verify the workload name before acting.
 

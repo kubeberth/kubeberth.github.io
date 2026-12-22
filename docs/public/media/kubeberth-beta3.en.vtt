@@ -1,0 +1,73 @@
+WEBVTT
+
+1
+00:00:00.050 --> 00:00:07.181
+When your team lets Cursor, Claude Code, or Codex deploy to Kubernetes, the real worry isn't writing YAML.
+
+2
+00:00:07.181 --> 00:00:13.811
+It's what happens if an agent touches production, exposes a service publicly, or deletes data by mistake.
+
+3
+00:00:13.811 --> 00:00:18.296
+KubeBerth is an AI-native Kubernetes governance and delivery platform.
+
+4
+00:00:18.296 --> 00:00:27.683
+It lets coding agents move fast inside clear guardrails, while keeping risky changes and production releases firmly under human approval.
+
+5
+00:00:27.683 --> 00:00:30.649
+Getting started takes three simple steps.
+
+6
+00:00:30.649 --> 00:00:43.566
+An admin connects a cluster and sets a balanced policy: local port-forward self-testing is allowed, dev preview routes expire automatically, and production or high-risk requests always require review.
+
+7
+00:00:43.566 --> 00:00:48.039
+Then add a team, approver contacts, and a development template.
+
+8
+00:00:48.039 --> 00:00:57.107
+Developers open My Dev Spaces, claim an isolated space, and copy just two things: the MCP config and a starter prompt.
+
+9
+00:00:57.107 --> 00:01:00.625
+No cluster-admin kubeconfig ever leaves the platform.
+
+10
+00:01:00.625 --> 00:01:07.879
+Your agent checks its granted namespace and limits first, deploys the app, and verifies it locally with port-forward.
+
+11
+00:01:07.879 --> 00:01:17.340
+If the agent tries to create a large volume or expose a public route directly, the guardrail proxy blocks it and guides it to submit a proper request.
+
+12
+00:01:17.340 --> 00:01:24.828
+Secrets stay safe inside the blind-reference vault, so agents can mount key names without ever reading plaintext values.
+
+13
+00:01:24.828 --> 00:01:31.495
+High-risk requests land in the Approval Center, where reviewers approve or reject with full context.
+
+14
+00:01:31.495 --> 00:01:38.198
+Once verified in dev, promote the exact same version through your Release Track to testing and production.
+
+15
+00:01:38.198 --> 00:01:42.144
+Production spaces block direct AI writes by default.
+
+16
+00:01:42.144 --> 00:01:51.115
+If an incident hits after launch, ops can preview the blast radius and safely roll back workload and service config without touching database data.
+
+17
+00:01:51.115 --> 00:01:59.117
+Finally, open the Audit Log to trace every task end to end: who triggered it, what got blocked, and who approved the release.
+
+18
+00:01:59.117 --> 00:02:05.416
+Visit the quickstart guide on our website and launch your first governed AI dev space in minutes.

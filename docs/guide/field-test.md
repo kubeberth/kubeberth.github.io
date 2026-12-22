@@ -1,5 +1,23 @@
 # 实机验证记录
 
+## 0.1 Beta 3 {#beta-3}
+
+2026 年 12 月 22 日，在 Ubuntu 24.04 AMD64 单节点真实 k3s `v1.37.4+k3s1` 集群上，使用 **v0.1.0-beta.3** 候选二进制（`40c3b81`）、SQLite（自动完成 `v1 → v2` 迁移并留存升级前备份）与 Envoy Gateway `v1.2.6` 完成全链路动态闭环验证。
+
+| 验证项目 | 本次观察 |
+| --- | --- |
+| 网关探测与初始化 | 实时探测到 `GatewayClass/eg` 与 `HTTPRoute v1`；一键初始化 `kubeberth-system/kubeberth-gateway` 后状态 `PROGRAMMED: True`，数据面 Pod `2/2 Running`。 |
+| 开发者授权与 SKILL.md | 创建 `order-desk-dev / test / prod` 三环境空间与开发者账号；签发受限令牌后验证中文 `SKILL.md` 包含默认团队、Envoy 与 `port-forward` 指导，且不含明文令牌。 |
+| 密钥保险箱盲引用 | 录入包含 `DB_HOST / DB_USER / DB_PASSWORD` 的密钥 `order-db`；REST 与 MCP `list_vault_secrets` 仅返回字段名，零明文泄露。 |
+| 受控部署与本地自测 | 通过 `/k8s-proxy` 部署 `nginx:1.27-alpine` 工作负载与 `ClusterIP` Service，Pod 4 秒内 `1/1 Running`；受限 `kubectl port-forward` 返回 HTTP 200。 |
+| 4 项护栏 403 拦截 | 直建 `20Gi` PVC、跨命名空间读取 `kb-order-prod`、直建 `NodePort` Service、直建公网 `HTTPRoute` 全部返回 `403 Forbidden` 并附正式申请指引。 |
+| 三色审批与真实资源 | MCP `request_route`（黄灯自动放行）生成真实 `HTTPRoute` 并通过 Envoy 网关返回 HTTP 200；MCP `request_storage`（`20Gi` 红灯人工审批）获批后在 k3s 生成真实 `local-path` PVC（`WaitForFirstConsumer`）。 |
+| 三环境发布与生产保护 | `order-desk` 发布通道切出 `1.0.0`：Pod 未就绪时 `verify-test` 返回 `409`，未验收时 `promote-prod` 返回 `400`；验收通过后生产发布生成红灯审批单，获批后生产空间滚动出 `1/1 Ready`（固定 `@sha256:` 镜像摘要）；受限令牌直写生产 API 返回 `401`、经代理写生产命名空间返回 `403`。 |
+| 安全配置恢复 | 将 `order-config` 的 `APP_VERSION` 改为 `v1.0.1-bad` 后执行配置快照回滚，成功恢复为 `v1.0.0`，同时原 PVC `order-data` 保持完好。 |
+| 监控与操作审计 | 实时采集 3 个运行中 Pod 的真实 CPU/内存与 `20Gi` 存储申请量；操作审计记录 33 条 `mcp` / `proxy` 事件（含 11 条 `403` 拦截与 10 条 `order-beta3-01` 任务关联事件）。 |
+
+**覆盖边界**　本次验证基于隔离单节点 k3s 与回环/测试域名，不含跨集群多活高可用或外部 GitOps/CI 流水线集成；对外演示截图与视频均已对测试主机地址做脱敏处理。
+
 ## 0.1 Beta 2 {#beta-2}
 
 2026 年 12 月 20 日，在 macOS ARM64 上用 **v0.1.0-beta.2** 候选包、SQLite 和独立的单节点 k3s v1.33.9 集群复测。[首次部署指南](./first-deployment.md)使用 Nginx，[团队试点手册](./pilot.md)使用带持久卷的订单服务。

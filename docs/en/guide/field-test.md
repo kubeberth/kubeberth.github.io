@@ -1,5 +1,23 @@
 # Field test
 
+## 0.1 Beta 3 {#beta-3}
+
+On December 22, 2026, we ran a full dynamic closed-loop verification of **v0.1.0-beta.3** (`40c3b81`) on an isolated Ubuntu 24.04 AMD64 single-node k3s `v1.37.4+k3s1` cluster with SQLite (auto-migrated `v1 → v2` with a pre-upgrade backup) and Envoy Gateway `v1.2.6`.
+
+| Check | Observed result |
+| --- | --- |
+| Gateway detection & bootstrap | Detected `GatewayClass/eg` and `HTTPRoute v1` live; bootstrapped `kubeberth-system/kubeberth-gateway` (`PROGRAMMED: True`, Envoy data-plane Pod `2/2 Running`). |
+| Scoped access & `SKILL.md` | Created `order-desk-dev / test / prod` spaces and a developer account; verified issued `SKILL.md` includes team, Envoy, and `port-forward` instructions with zero raw token leakage. |
+| Secret Vault blind reference | Stored `order-db` (`DB_HOST`, `DB_USER`, `DB_PASSWORD`); both REST and MCP `list_vault_secrets` returned key names only with zero plaintext exposure. |
+| Scoped deploy & self-test | Deployed `nginx:1.27-alpine` + `ClusterIP` Service via `/k8s-proxy` (`1/1 Running` in 4s); scoped `kubectl port-forward` returned HTTP 200. |
+| Four 403 guardrail blocks | Direct `20Gi` PVC, cross-namespace read of `kb-order-prod`, direct `NodePort` Service, and direct `HTTPRoute` were all blocked with `403 Forbidden` and actionable request guidance. |
+| Tri-color approvals | Yellow `request_route` auto-approved and provisioned a real `HTTPRoute` serving HTTP 200 through Envoy Gateway. Red `request_storage` (`20Gi`) waited for manual approval and provisioned a real `local-path` PVC (`WaitForFirstConsumer`). |
+| Release tracks & prod lock | Cut `1.0.0` on `order-desk`: `verify-test` refused `409` before Pod readiness; `promote-prod` refused `400` before QA verification; after approval, prod rolled out `1/1 Ready` with a pinned `@sha256:` image digest. Direct AI writes to prod returned `401` (API) / `403` (proxy). |
+| Safe config recovery | Patched `order-config` `APP_VERSION` to `v1.0.1-bad`, then rolled back via snapshot to `v1.0.0` while keeping PVC `order-data` completely intact. |
+| Live metrics & audit log | Collected live CPU/memory metrics across 3 running Pods plus `20Gi` requested storage; Audit Log recorded 33 `mcp` / `proxy` events including 11 denied `403` blocks and 10 task-scoped events (`order-beta3-01`). |
+
+**Limits.** This run used an isolated single-node k3s cluster and test hostnames (redacted in all public screenshots and videos); multi-cluster HA and external GitOps/CI pipelines were outside this run.
+
 ## 0.1 Beta 2 {#beta-2}
 
 On December 20, 2026, we tested the **v0.1.0-beta.2** candidate on macOS ARM64 with SQLite and an isolated single-node k3s v1.33.9 cluster. The [first deployment](./first-deployment.md) used Nginx. The [team pilot](./pilot.md) used Order Desk with persistent storage.

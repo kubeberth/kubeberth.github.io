@@ -1,6 +1,6 @@
 # CLI reference
 
-This reference covers KubeBerth **v0.1.0-beta.2**.
+This reference covers KubeBerth **v0.1.0-beta.3**.
 
 Administrators start the platform with `serve` and diagnose it with `doctor`. Team members use `login` to request a development space. See the [quick start](../guide/quickstart.md) for installation.
 
@@ -100,7 +100,7 @@ kubectl --kubeconfig ./.kubeberth/kubeconfig.yaml get pods
 | `--output-dir` | `./.kubeberth` | Writes `kubeconfig.yaml`, `SKILL.md` and `mcp.json`, replacing existing files of the same names |
 
 ::: warning Protect the access pack
-Keep the files in a directory only you can read. Never upload or paste the files or give an assistant access to them. After rotating or renewing a grant, update your client with the new pack. Command arguments may appear in process listings. On shared systems, consider using **Employee Portal**.
+Keep the files in a directory only you can read. Never upload or paste the files or give an assistant access to them. After rotating or renewing a grant, update your client with the new pack. Command arguments may appear in process listings. On shared systems, consider using **My development environments**.
 :::
 
 ## `kubeberth doctor`

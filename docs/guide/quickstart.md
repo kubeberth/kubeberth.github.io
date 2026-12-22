@@ -6,7 +6,7 @@
 全新空库、使用默认启动方式时，首次页面为 **创建首个平台管理员**。`admin` 只是可修改的预填用户名，**没有内置通用密码**。创建完成后直接进入控制台，之后使用已创建的账号登录。如果所连接的数据库中已存在管理员，页面会显示登录，这是正常情况，不需要重新创建管理员。初始化完成前，保持控制台仅本机可访问，或限制在受控访问范围内。
 :::
 
-本指南安装 KubeBerth 测试版 **v0.1.0-beta.2**。请保留命令中的完整版本标签。安装前请在 [GitHub 发布页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.2) 或 [CNB 国内发布页](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0-beta.2) 确认所需文件齐全。
+本指南安装 KubeBerth 测试版 **v0.1.0-beta.3**。请保留命令中的完整版本标签。安装前请在 [GitHub 发布页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.3) 或 [CNB 国内发布页](https://cnb.cool/kubeberth/releases/-/releases) 确认所需文件齐全。
 
 ## 按角色选择路径
 
@@ -29,32 +29,32 @@
 ::: code-group
 ```bash [在线安装]
 curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 20b5f4d2cfd09c68613c6fcb5124f3eb6b32eecef3204cee23b418fd6ddaa403 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.2 sh ./install.sh &&
+(printf '%s  install.sh\n' 32b469ce4ec00ea4914a686188f28d3a2f29b1391345fd1695bf31f2575d8d3c | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.3 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [可选 GitHub 代理]
 curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 20b5f4d2cfd09c68613c6fcb5124f3eb6b32eecef3204cee23b418fd6ddaa403 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+(printf '%s  install.sh\n' 32b469ce4ec00ea4914a686188f28d3a2f29b1391345fd1695bf31f2575d8d3c | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
 GH_PROXY="${TRUSTED_GH_PROXY:?请先设置可信 HTTPS 代理基址}" \
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.2 sh ./install.sh &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.3 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [离线目录]
 KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" \
-KUBEBERTH_VERSION=v0.1.0-beta.2 sh ./install.sh &&
+KUBEBERTH_VERSION=v0.1.0-beta.3 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 :::
 
-可选代理只填写团队信任的 HTTPS 地址。离线示例需将同一版本的安装脚本、对应平台的程序和校验清单放进同一个目录。请从 [Beta 2 发行页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.2) 下载并核对文件，然后在这个目录执行命令。其他架构和离线打包方法见[安装指南](./china-install.md)。
+可选代理只填写团队信任的 HTTPS 地址。离线示例需将同一版本的安装脚本、对应平台的程序和校验清单放进同一个目录。请从 [Beta 3 发行页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.3) 下载并核对文件，然后在这个目录执行命令。其他架构和离线打包方法见[安装指南](./china-install.md)。
 
-确认输出包含 **v0.1.0-beta.2**，再选择 **2A 或 2B**。若需由 systemd 托管，请将已验证的程序安装到服务配置使用的路径。
+确认输出包含 **v0.1.0-beta.3**，再选择 **2A 或 2B**。若需由 systemd 托管，请将已验证的程序安装到服务配置使用的路径。
 
 <span id="existing"></span>
 

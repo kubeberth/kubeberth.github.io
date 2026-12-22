@@ -19,9 +19,9 @@ Open **Teams & Access** and complete these steps.
 1. Open **Teams & Approvers → New Team**, set quotas and fill in **Approver Name** and **Approver Contact**. Select **Save**. Pending resource requests include those contact details. A member’s role and access grants determine what they may do.
 2. Open **Space Templates → New Space Template**. Select a development cluster, set CPU, memory and storage limits, choose a lifetime and limit active spaces per member. Keep the required guardrails. Under **Token Preset**, choose **Read-Only Inspector** (`readonly`) for inspection or **Controlled Deploy (No Exec / Raw Secrets)** (`deploy`) for deployment. Optionally select a registry and sleep schedule, then select **Create**.
 3. Open **Team invites → Generate Team Invite**. Select the team and role (**DEV**, **PM** or **QA**), review **Max Uses** and **Valid Days**, then select **Create**. Select **Copy Portal Link** in the list and share it privately with the intended member.
-4. Ask the member to [claim a space and verify access](./ai-workflow.md) through **Employee Portal** (`/#/portal`) or `kubeberth login`.
+4. Ask the member to [claim a space and verify access](./ai-workflow.md) through **My development environments** (`/#/portal`) or `kubeberth login`.
 
-**Check template visibility** — The Beta 2 template form has no team selector. Templates created by a platform administrator are available to all teams by default. In a separate browser profile or private window, sign in as a member of each team you need to check. In **My development environments**, verify the team name and the templates under **Request a development environment**. You can check visibility without submitting a request.
+**Check template visibility** — The Beta 3 template form has no team selector. Templates created by a platform administrator are available to all teams by default. In a separate browser profile or private window, sign in as a member of each team you need to check. In **My development environments**, verify the team name and the templates under **Request a development environment**. You can check visibility without submitting a request.
 
 **Verify the result** — Open the member’s new space in **Spaces** and compare its environment, namespace, permissions and guardrails with the `get_space_context` output.
 

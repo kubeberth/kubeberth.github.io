@@ -1,6 +1,6 @@
 # CLI 命令行参考
 
-本页适用于 KubeBerth 测试版 **v0.1.0-beta.2**。
+本页适用于 KubeBerth 测试版 **v0.1.0-beta.3**。
 
 管理员用 `serve` 启动平台，用 `doctor` 检查环境。团队成员可通过 `login` 领取开发空间。第一次安装请先看[快速开始](../guide/quickstart.md)。
 

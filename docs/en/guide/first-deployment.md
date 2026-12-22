@@ -11,7 +11,7 @@
 
 ## 1. Set up a development cluster as an administrator {#install}
 
-Follow the [installation instructions](./quickstart.md#install) for KubeBerth **v0.1.0-beta.2**. Run `kubeberth version` to confirm the version, then choose the path that matches your setup.
+Follow the [installation instructions](./quickstart.md#install) for KubeBerth **v0.1.0-beta.3**. Run `kubeberth version` to confirm the version, then choose the path that matches your setup.
 
 - **Existing development cluster** — Check that your current Kubernetes context points to the development cluster. Follow [step 2A](./quickstart.md#existing) to start `kubeberth serve`. KubeBerth registers the first cluster automatically as `host-cluster`.
 - **Fresh Linux host** — Follow [step 2B](./quickstart.md#empty-host) to preview the components that `init-cluster` will install. Review the preview before removing `--dry-run` and running the command again. If you already have a cluster, use step 2A.

@@ -3,29 +3,25 @@ layout: page
 sidebar: false
 aside: false
 footer: false
-title: KubeBerth 实机演练与在线体验
-description: 看 Codex 如何申请存储并部署订单应用，团队如何审核生产变更、恢复配置并重新读回订单。
+title: KubeBerth 实机演示与在线体验
+description: 在真实 k3s 集群里体验受控 AI 部署：策略与访问设置、开发者领取空间、403 护栏拦截、密钥保险箱盲引用、三色审批、版本发布与安全配置恢复。
 head:
   - - meta
     - property: og:image
-      content: https://kubeberth.github.io/media/orders.zh.webp
+      content: https://kubeberth.github.io/media/kubeberth-beta3.zh.webp
 ---
 
 <main id="demo-film" class="kb-experience-page">
 
-# 订单服务如何上线？
+# 部署交给 AI，谁来批准上线？
 
-<p class="kb-experience-intro">看 Codex 申请存储、部署应用，再由团队审批上线、恢复服务。也可以直接<a href="#walkthrough">试试存储审批</a>，无需部署集群。</p>
+<p class="kb-experience-intro">跟着真实 k3s 集群的 Beta 3 验证流程，完整看完受控部署、护栏拦截、三环境发布与安全恢复。你可以先<a href="/#demo">审核一次发布</a>，也可以直接<a href="#walkthrough">体验故障恢复</a>。</p>
 
 <DemoFilm locale="zh" />
 
-<h2>浏览器交互示例</h2>
-
-<p class="kb-experience-intro">以下示例在浏览器中模拟。试着申请 5 GiB 和 20 GiB，对比审批路径，再继续部署与发布。所有操作只影响当前页面。</p>
-
 <div id="walkthrough">
 
-<ExperienceSandbox locale="zh" />
+<ExperienceSandbox locale="zh" mode="recovery" />
 
 </div>
 

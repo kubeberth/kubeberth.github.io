@@ -7,7 +7,7 @@ const props = defineProps<{ locale: Narration }>()
 const t = (zh: string, en: string) => props.locale === 'en' ? en : zh
 const page = (slug: string) => withBase((props.locale === 'en' ? '/en/' : '/') + slug)
 const narration = ref<Narration>(props.locale)
-const base = computed(() => withBase('/media/orders.' + narration.value))
+const base = computed(() => withBase('/media/kubeberth-beta3.' + narration.value))
 const timing = computed(() => cuts[narration.value])
 const duration = computed(() => timecode(Math.round(timing.value[timing.value.length - 1])))
 const started = ref(false)
@@ -15,7 +15,7 @@ const failed = ref(false)
 const video = ref<HTMLVideoElement>()
 const position = ref(0)
 const transcriptOpen = ref(false)
-const lines = ref<string[]>([])
+const lines = ref<{ time: number; text: string }[]>([])
 const noTranscript = ref(false)
 const chapter = computed(() => {
   const after = chapters.findIndex(c => timing.value[c.scene] > position.value + .03)
@@ -23,6 +23,12 @@ const chapter = computed(() => {
 })
 let seekTo: number | undefined
 let operation = 0
+
+function parseVttSeconds(ts: string): number {
+  const m = ts.match(/(\d+):(\d+):(\d+(?:\.\d+)?)/)
+  if (!m) return 0
+  return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3])
+}
 
 function seekWhenReady() {
   if (seekTo === undefined || !video.value?.readyState) return
@@ -96,11 +102,19 @@ watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
   try {
     const res = await fetch(path + '.vtt', { signal: controller.signal })
     if (!res.ok) throw Error()
-    const cues = (await res.text()).trim().split(/\r?\n\r?\n/).slice(1)
-    if (cues.length !== (timing.value.length - 1) * 3) throw Error()
-    const copy = cues.map(cue => cue.split(/\r?\n/).slice(1).join(' '))
-    lines.value = timing.value.slice(0, -1).map((_, i) =>
-      copy.slice(i * 3, i * 3 + 3).join(narration.value === 'zh' ? '' : ' '))
+    const blocks = (await res.text()).trim().split(/\r?\n\r?\n/)
+    const parsed: { time: number; text: string }[] = []
+    for (const block of blocks) {
+      const row = block.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+      if (!row.length || row[0] === 'WEBVTT') continue
+      const tsIdx = row[0].includes('-->') ? 0 : 1
+      if (!row[tsIdx]?.includes('-->')) continue
+      const start = parseVttSeconds(row[tsIdx].split('-->')[0].trim())
+      const text = row.slice(tsIdx + 1).join(narration.value === 'zh' ? '' : ' ')
+      if (text) parsed.push({ time: start, text })
+    }
+    if (!parsed.length) throw Error()
+    lines.value = parsed
   } catch {
     if (!controller.signal.aborted) noTranscript.value = true
   }
@@ -110,7 +124,7 @@ watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
 <template>
   <section class="kb-film" aria-labelledby="film-title">
     <div class="film-top">
-      <h2 id="film-title">{{ t('订单服务实机演练', 'Order Desk trial') }}</h2>
+      <h2 id="film-title">{{ t('KubeBerth Beta 3 实机演示', 'KubeBerth Beta 3 walkthrough') }}</h2>
       <div class="languages" role="group" :aria-label="t('选择视频语言','Video language')">
         <button type="button" lang="zh-CN" :aria-pressed="narration === 'zh'" @click="switchNarration('zh')">中文旁白</button>
         <button type="button" lang="en" :aria-pressed="narration === 'en'" @click="switchNarration('en')">English</button>
@@ -119,14 +133,14 @@ watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
     <div class="film-view">
       <div class="stage">
         <button type="button" v-if="!started" class="cover" @click="play(0)">
-          <img :src="base + '.webp'" :alt="narration === 'zh' ? '副本就绪，服务为何中断？' : 'Replica ready. Service down?'" decoding="async" width="1920" height="1080">
+          <img :src="base + '.webp'" :alt="narration === 'zh' ? '部署交给 AI，谁来批准上线？' : 'AI deploys to dev. Who approves production?'" decoding="async" width="1280" height="720">
           <span class="watch-now"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2Q3 .5 4.3 1.3L14 7Q15.4 8 14 9L4.3 14.7Q3 15.5 3 14Z"/></svg>
             {{ t('播放', 'Play') }}<span>{{ duration }}</span>
           </span>
         </button>
         <video v-else :key="narration" ref="video" controls playsinline preload="metadata"
           :src="base + '.mp4'" :poster="base + '.webp'" :lang="narration"
-          :aria-label="t('订单应用的审批、上线与恢复', 'Approvals, release and recovery for Order Desk')"
+          :aria-label="t('KubeBerth 受控 AI 部署、审批、发布与恢复演示', 'Governed AI deployment, approval, release and recovery walkthrough')"
           aria-describedby="film-description" @loadedmetadata="seekWhenReady" @timeupdate="updatePosition"
           @playing="failed = false" @error="failed = true">
           <track kind="captions" :src="base + '.vtt'" :srclang="narration" :label="narration === 'zh' ? '中文' : 'English'">
@@ -141,12 +155,12 @@ watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
     </div>
     <p v-if="failed" role="alert">{{ t('视频播放受阻，请使用播放器的播放键或下方视频直链。', 'Try the player’s play button or the direct video link below.') }}</p>
     <p id="film-description">{{ t(
-      '录制于 Beta 2 开发阶段。画面根据隔离 k3s 集群的实测数据与调用记录剪辑回放，使用合成旁白。Codex 通过 KubeBerth 申请资源，部署用的是示例仓库的受限工具。生产环节由团队在独立测试空间演练。',
-      'Filmed on a development build of Beta 2 with synthesized narration. We replayed console states and tool calls from an isolated k3s trial. Codex requested storage through KubeBerth and used a scoped helper from the sample project to deploy. The team rehearsed production changes in a test namespace.'
+      '基于 v0.1.0-beta.3 在真实隔离 k3s 集群的全链路实测截图剪辑制作，并配专业男声旁白与字幕。涵盖策略设置、开发者领取空间、MCP 与受控 kubectl 部署、4 项 403 护栏拦截、密钥保险箱盲引用、三色审批、三环境发布、安全配置恢复与任务级操作审计。测试地址已在画面中脱敏。',
+      'Assembled from live v0.1.0-beta.3 screenshots captured on an isolated k3s cluster, with professional male voiceover and captions. Covers policy setup, developer self-service portal, MCP & scoped kubectl deploy, four 403 guardrail blocks, blind-reference Secret Vault, tri-color approvals, release tracks, safe config recovery, and task-scoped audit logs. Test endpoints are redacted.'
     ) }}</p>
     <div class="film-links">
-      <a :href="page('guide/pilot')">{{ t('复现演练', 'Reproduce the trial') }} ↗</a>
-      <a :href="page('guide/field-test#beta-2')">{{ t('查看 Beta 2 验证范围', 'Beta 2 test coverage') }}</a>
+      <a :href="page('guide/first-deployment')">{{ t('首次部署指南', 'First deployment guide') }} ↗</a>
+      <a :href="page('guide/field-test#beta-3')">{{ t('查看 Beta 3 验证范围', 'Beta 3 test coverage') }}</a>
       <a :href="base + '.mp4'">{{ t('打开视频', 'Open MP4') }}</a>
       <a :href="base + '.vtt'" download>{{ t('下载字幕', 'Download captions') }}</a>
     </div>
@@ -155,8 +169,8 @@ watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
       <p v-if="noTranscript" role="status">{{ t('文字稿暂时无法打开，可下载字幕文件。', 'Transcript unavailable. Download the captions instead.') }}</p>
       <ol :lang="narration">
         <li v-for="(line, index) in lines" :key="index">
-          <button type="button" :aria-label="t('跳至 ', 'Skip to ') + timecode(timing[index])" @click="play(timing[index])">{{ timecode(timing[index]) }}</button>
-          <span>{{ line }}</span>
+          <button type="button" :aria-label="t('跳至 ', 'Skip to ') + timecode(line.time)" @click="play(line.time)">{{ timecode(line.time) }}</button>
+          <span>{{ line.text }}</span>
         </li>
       </ol>
     </details>
@@ -177,9 +191,9 @@ watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
 .stage, video, .cover, .cover img { display: block; width: 100%; aspect-ratio: 16/9; height: auto; }
 video, .cover, .cover img { border-radius: inherit; }
 .cover { position: relative; }
-.watch-now { position: absolute; left: 6%; bottom: 15%; gap: .6em; background: #72f0d6; padding: .62em 1.05em; line-height: 1.3; font-size: clamp(14px, 2vw, 21px); font-weight: 720; color: #102440; border-radius: 8em; box-shadow: 0 3px 20px #061c3773; }
+.watch-now { position: absolute; left: 6%; bottom: 15%; gap: .6em; background: #72f0d6; padding: .62em 1.05em; line-height: 1.3; font-size: clamp(14px, 2vw, 21px); font-weight: 720; color: #102440; border-radius: 8em; box-shadow: 0 3px 20px #061c3773; opacity: 0.96; }
 .watch-now span { font-size: .87em; font-weight: 540; font-variant-numeric: tabular-nums; color: #154a52; border-left: 1px solid #14555555; padding-left: .68em; }
-.cover:hover .watch-now { background: white; }
+.cover:hover .watch-now { background: white; opacity: 1; }
 .chapters { margin: 20px 0 17px; display: grid; gap: 8px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .chapters button { display: grid; justify-items: start; gap: 3px; font-size: 15px; font-weight: 640; color: var(--kb-ink); text-align: start; line-height: 1.4; padding: 9px 6px; border-top: 3px solid var(--kb-line); }
 .chapters button span, li button { font: 600 13px/1.5 var(--vp-font-family-mono); color: var(--kb-body); }

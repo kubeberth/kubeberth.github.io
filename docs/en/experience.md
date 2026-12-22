@@ -3,29 +3,25 @@ layout: page
 sidebar: false
 aside: false
 footer: false
-title: KubeBerth field test and interactive demo
-description: Follow an order service from a scoped storage request by Codex through production approval, recovery and order verification.
+title: KubeBerth Live Demo & Walkthrough
+description: Watch a live k3s walkthrough of governed AI deployment with policy guardrails, developer self-service portal, blind-reference secrets, tri-color approvals, release tracks, and safe config recovery.
 head:
   - - meta
     - property: og:image
-      content: https://kubeberth.github.io/media/orders.en.webp
+      content: https://kubeberth.github.io/media/kubeberth-beta3.en.webp
 ---
 
 <main id="demo-film" class="kb-experience-page">
 
-# How Order Desk reaches production
+# AI deploys to dev. Who approves production?
 
-<p class="kb-experience-intro">See which steps Codex handles and when the team takes over. You can also <a href="#walkthrough">try the approval workflow</a> without a cluster.</p>
+<p class="kb-experience-intro">Follow the live k3s Beta 3 walkthrough from scoped dev access to production approval and safe recovery. You can also <a href="/en/#demo">review a release</a> on the homepage or <a href="#walkthrough">try a config restore</a> below.</p>
 
 <DemoFilm locale="en" />
 
-<h2>Interactive browser example</h2>
-
-<p class="kb-experience-intro">Try requesting 5 GiB and 20 GiB. Compare approval paths, then continue through deployment and release. These actions only affect the example in this browser.</p>
-
 <div id="walkthrough">
 
-<ExperienceSandbox locale="en" />
+<ExperienceSandbox locale="en" mode="recovery" />
 
 </div>
 

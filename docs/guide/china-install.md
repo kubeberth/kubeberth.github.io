@@ -1,6 +1,10 @@
 # 国内网络与离线安装
 
-以下命令安装 KubeBerth 测试版 **v0.1.0-beta.2**。请保留完整版本标签，确保安装脚本、二进制文件和校验清单来自同一次发布。请先在 [CNB 国内发布页](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0-beta.2) 确认 `install.sh`、目标平台的二进制文件和 `sha256sums.txt` 均已同步。下方命令只从 CNB 下载这三项文件，不访问 GitHub 或 GitHub API。
+::: warning CNB 国内镜像同步提示
+`v0.1.0-beta.3` 已发布至 [GitHub Releases](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.3)；截至 2026-12-22，[CNB 国内发布页](https://cnb.cool/kubeberth/releases/-/releases)暂未同步 `v0.1.0-beta.3` 标签（当前最新可见 `v0.1.0-beta.2`）。同步完成后即可直接运行下方命令；当前也可从 GitHub Release 或通过下方离线方式安装 `v0.1.0-beta.3`。
+:::
+
+以下命令安装 KubeBerth 测试版 **v0.1.0-beta.3**。请保留完整版本标签，确保安装脚本、二进制文件和校验清单来自同一次发布。请先在 [CNB 国内发布页](https://cnb.cool/kubeberth/releases/-/releases) 确认 `install.sh`、目标平台的二进制文件和 `sha256sums.txt` 均已同步。下方命令只从 CNB 下载这三项文件，不访问 GitHub 或 GitHub API。
 
 支持 Linux/macOS、AMD64/ARM64，需要 `curl` 和 `sha256sum` 或 `shasum`。完整复制下方命令即可。它在独立 shell 和全新临时目录中下载、校验、安装，退出时仅清理本次临时目录，不会覆盖当前目录的文件或改变终端设置。
 
@@ -14,7 +18,7 @@ cd "$work_dir"
 
 # 1. 从 CNB 下载指定版本的安装脚本。
 export KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download
-export KUBEBERTH_VERSION=v0.1.0-beta.2
+export KUBEBERTH_VERSION=v0.1.0-beta.3
 export KUBEBERTH_INSTALL_DIR="${KUBEBERTH_INSTALL_DIR:-$HOME/.local/bin}"
 unset KUBEBERTH_OFFLINE_DIR KUBEBERTH_DOWNLOAD_DIR
 curl -q -fLs --proto '=https' --proto-redir '=https' \
@@ -23,7 +27,7 @@ curl -q -fLs --proto '=https' --proto-redir '=https' \
 
 # 2. 先核对脚本校验值。
 printf '%s  install.sh\n' \
-  20b5f4d2cfd09c68613c6fcb5124f3eb6b32eecef3204cee23b418fd6ddaa403 \
+  32b469ce4ec00ea4914a686188f28d3a2f29b1391345fd1695bf31f2575d8d3c \
   > install.sh.sha256
 if command -v sha256sum >/dev/null 2>&1; then
   sha256sum -c install.sh.sha256
@@ -39,7 +43,7 @@ sh ./install.sh
 KUBEBERTH_INSTALL
 ```
 
-执行后请确认版本输出包含 `kubeberth v0.1.0-beta.2`。默认安装到 `$HOME/.local/bin`，也可以预先设置 `KUBEBERTH_INSTALL_DIR` 指定其他可写目录。将安装目录加入 `PATH` 后即可直接运行 `kubeberth`。安装程序还会校验二进制文件的 SHA256 和程序头。下载或校验失败时保留原有安装。
+执行后请确认版本输出包含 `kubeberth v0.1.0-beta.3`。默认安装到 `$HOME/.local/bin`，也可以预先设置 `KUBEBERTH_INSTALL_DIR` 指定其他可写目录。将安装目录加入 `PATH` 后即可直接运行 `kubeberth`。安装程序还会校验二进制文件的 SHA256 和程序头。下载或校验失败时保留原有安装。
 
 这里只安装平台本体，不初始化集群或启动服务。k3s、网关、容器镜像和插件依赖需要单独准备，国内发行基址不会自动配置这些下载。
 
@@ -49,7 +53,7 @@ KUBEBERTH_INSTALL
 
 若网络持续缓慢，可按下文设置超时，或在联网工作站[生成完整离线包](#联网工作站一条命令生成完整离线包)后传入目标机。不要通过关闭 TLS 或跳过 SHA256 来绕过错误。企业正向代理和自建镜像的配置见后文。
 
-只有未设置 `KUBEBERTH_RELEASE_BASE`、`GH_PROXY` 和离线目录时，安装器才默认先尝试 [GitHub 上的指定版本](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.2)，再回退到官方资产 API。API 下载仍可能跳到同一个资产域名，不保证能解决国内出口限制。解析 API 元数据需要 Python 3，上述 CNB 安装不需要 Python 3。
+只有未设置 `KUBEBERTH_RELEASE_BASE`、`GH_PROXY` 和离线目录时，安装器才默认先尝试 [GitHub 上的指定版本](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.3)，再回退到官方资产 API。API 下载仍可能跳到同一个资产域名，不保证能解决国内出口限制。解析 API 元数据需要 Python 3，上述 CNB 安装不需要 Python 3。
 
 ## 超时、低速检测与显式重试
 
@@ -74,18 +78,18 @@ KUBEBERTH_INSTALL
 以下高级示例假定你另行保存并校验了 `install.sh`；推荐代码块的临时副本会在退出时清理。无需搭建新服务；已有静态 HTTPS 站点或内网文件服务即可。基址契约如下，二进制和 `sha256sums.txt` 必须取自同一次官方 Release：
 
 ```text
-<基址>/v0.1.0-beta.2/kubeberth-linux-amd64
-<基址>/v0.1.0-beta.2/kubeberth-linux-arm64
-<基址>/v0.1.0-beta.2/sha256sums.txt
+<基址>/v0.1.0-beta.3/kubeberth-linux-amd64
+<基址>/v0.1.0-beta.3/kubeberth-linux-arm64
+<基址>/v0.1.0-beta.3/sha256sums.txt
 ```
 
 ```sh
 KUBEBERTH_RELEASE_BASE="${RELEASE_BASE:?设置可信 HTTPS 发行目录}" \
-KUBEBERTH_VERSION=v0.1.0-beta.2 \
+KUBEBERTH_VERSION=v0.1.0-beta.3 \
 KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
 ```
 
-安装器只在基址后追加 `/<版本>/<文件>`，基址本身须包含镜像服务要求的路径前缀。安装器直接读取 `v0.1.0-beta.2` 目录，不查询 GitHub API。显式镜像失败会退出，不自动回退 GitHub。
+安装器只在基址后追加 `/<版本>/<文件>`，基址本身须包含镜像服务要求的路径前缀。安装器直接读取 `v0.1.0-beta.3` 目录，不查询 GitHub API。显式镜像失败会退出，不自动回退 GitHub。
 
 ## 显式 GitHub 代理与企业正向代理
 
@@ -93,18 +97,18 @@ GitHub 代理是 URL 前缀：`<代理>/https://github.com/<仓库>/releases/dow
 
 ```sh
 GH_PROXY="${TRUSTED_GH_PROXY:?设置可信 HTTPS 代理基址}" \
-KUBEBERTH_VERSION=v0.1.0-beta.2 \
+KUBEBERTH_VERSION=v0.1.0-beta.3 \
 KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
 ```
 
-代理须支持按 `v0.1.0-beta.2` 标签下载发布文件。显式代理失败后不切换其他来源。`KUBEBERTH_RELEASE_BASE` 优先于 `GH_PROXY`，二者均优先于官方网络模式。
+代理须支持按 `v0.1.0-beta.3` 标签下载发布文件。显式代理失败后不切换其他来源。`KUBEBERTH_RELEASE_BASE` 优先于 `GH_PROXY`，二者均优先于官方网络模式。
 
 企业正向代理通过 curl 的标准环境配置传递，不改写资源 URL。由组织安全配置注入 `HTTPS_PROXY`，然后运行安装器；不要在聊天、命令示例或日志里写入代理凭据。
 
 ```sh
 : "${HTTPS_PROXY:?先按组织规范配置 HTTPS_PROXY}"
 export HTTPS_PROXY
-KUBEBERTH_VERSION=v0.1.0-beta.2 sh ./install.sh
+KUBEBERTH_VERSION=v0.1.0-beta.3 sh ./install.sh
 ```
 
 curl 同样遵循 `NO_PROXY`。企业 CA 可通过 `CURL_CA_BUNDLE` 指向管理员提供的证书文件，不要使用 `-k`。`curl -q` 禁止读取用户 `.curlrc`，避免其调试输出泄露地址。不要用 `sh -x` 调试含敏感环境的安装过程；sudo 也可能清理代理环境，优先下载到用户可写目录后再做管理员安装。
@@ -114,14 +118,14 @@ curl 同样遵循 `NO_PROXY`。企业 CA 可通过 `CURL_CA_BUNDLE` 指向管理
 在已取得源码的工作站运行，无需收费服务或上传文件。目标可与工作站架构不同，下载后不运行目标二进制。若尚无源码，先在这台工作站执行（这两步不是在受限服务器执行）：
 
 ```sh
-git clone --depth 1 --branch v0.1.0-beta.2 https://github.com/kubeberth/kubeberth.git kubeberth-download
+git clone --depth 1 --branch v0.1.0-beta.3 https://github.com/kubeberth/kubeberth.git kubeberth-download
 cd kubeberth-download
 ```
 
 随后一条命令获取并校验完整安装包：
 
 ```sh
-sh scripts/package-offline.sh linux amd64 v0.1.0-beta.2 ./kubeberth-linux-amd64-offline.tar.gz
+sh scripts/package-offline.sh linux amd64 v0.1.0-beta.3 ./kubeberth-linux-amd64-offline.tar.gz
 ```
 
 ARM64 主机把 `amd64` 改为 `arm64`，同样支持 `darwin`。可以在命令前传入上述镜像、代理或 `KUBEBERTH_DOWNLOAD_MODE=api`。输出已存在时，脚本会拒绝覆盖。离线包会记录指定的版本，校验清单用于核对包内二进制文件。
@@ -131,7 +135,7 @@ ARM64 主机把 `amd64` 改为 `arm64`，同样支持 `darwin`。可以在命令
 ```sh
 tar -xzf kubeberth-linux-amd64-offline.tar.gz
 mkdir -p "$HOME/.local/bin"
-KUBEBERTH_VERSION=v0.1.0-beta.2 \
+KUBEBERTH_VERSION=v0.1.0-beta.3 \
 KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./kubeberth-offline/install-offline.sh
 "$HOME/.local/bin/kubeberth" version
 ```
@@ -140,7 +144,7 @@ KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./kubeberth-offline/install-offline.
 
 ```sh
 KUBEBERTH_OFFLINE_DIR=./kubeberth-offline \
-KUBEBERTH_VERSION=v0.1.0-beta.2 \
+KUBEBERTH_VERSION=v0.1.0-beta.3 \
 KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
 ```
 

@@ -7,7 +7,7 @@ New to KubeBerth? Follow [First deployment](./first-deployment.md) from setup to
 With a fresh empty database and default startup settings, the first page is **Create First Platform Admin**. `admin` is an editable prefilled username, and there is **no built-in shared password**. Create the administrator to enter the console directly; use that existing account on later visits. If the connected database already contains an administrator, a sign-in page is expected; do not create another first administrator. Keep the console accessible only locally or through restricted access until initialization is complete.
 :::
 
-This guide installs KubeBerth **v0.1.0-beta.2**. Keep the full beta tag in the commands below. Check the [GitHub release](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.2) or [CNB release](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0-beta.2) for the files you need before installing.
+This guide installs KubeBerth **v0.1.0-beta.3**. Keep the full beta tag in the commands below. Check the [GitHub release](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.3) or [CNB release](https://cnb.cool/kubeberth/releases/-/releases) for the files you need before installing.
 
 ## Choose your path
 
@@ -30,32 +30,32 @@ Install on the machine that will run the control plane. Choose a tab below. The 
 ::: code-group
 ```bash [Online]
 curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 20b5f4d2cfd09c68613c6fcb5124f3eb6b32eecef3204cee23b418fd6ddaa403 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.2 sh ./install.sh &&
+(printf '%s  install.sh\n' 32b469ce4ec00ea4914a686188f28d3a2f29b1391345fd1695bf31f2575d8d3c | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.3 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [Optional GitHub proxy]
 curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 20b5f4d2cfd09c68613c6fcb5124f3eb6b32eecef3204cee23b418fd6ddaa403 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+(printf '%s  install.sh\n' 32b469ce4ec00ea4914a686188f28d3a2f29b1391345fd1695bf31f2575d8d3c | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
 GH_PROXY="${TRUSTED_GH_PROXY:?Set a trusted HTTPS proxy URL}" \
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.2 sh ./install.sh &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.3 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [Offline bundle]
 KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" \
-KUBEBERTH_VERSION=v0.1.0-beta.2 sh ./install.sh &&
+KUBEBERTH_VERSION=v0.1.0-beta.3 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 :::
 
-Use a trusted HTTPS proxy only if needed. For offline installation, download the correct [Beta 2 files](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.2) and verify them against the matching checksum manifest before transfer. Run the offline example in a directory containing the installer, the matching binary and the checksum manifest. Other platforms and offline packaging are covered in the [installation guide](./china-install.md).
+Use a trusted HTTPS proxy only if needed. For offline installation, download the correct [Beta 3 files](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.3) and verify them against the matching checksum manifest before transfer. Run the offline example in a directory containing the installer, the matching binary and the checksum manifest. Other platforms and offline packaging are covered in the [installation guide](./china-install.md).
 
-Check that the version is **v0.1.0-beta.2**. Continue with either **2A** or **2B**. If your host requires a system-wide installation for systemd, install the verified executable in the path used by the service.
+Check that the version is **v0.1.0-beta.3**. Continue with either **2A** or **2B**. If your host requires a system-wide installation for systemd, install the verified executable in the path used by the service.
 
 <span id="existing"></span>
 

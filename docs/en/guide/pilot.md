@@ -3,7 +3,7 @@
 Use an isolated cluster, an order service and a few fictional orders to see whether an agent can work with limited permissions while your team retains control of production decisions. Watch the [walkthrough in English or Chinese](../experience.md#demo-film), then run the [Order Desk sample](https://github.com/kubeberth/order-desk) in your own environment.
 
 ::: info Version notes
-Use **v0.1.0-beta.2** for this pilot. The film shows a development build. We repeated the workflow with the Beta 2 release candidate. The [field test](./field-test.md#beta-2) lists the checks and limitations.
+Use **v0.1.0-beta.3** for this pilot. The film shows a development build. We repeated the workflow with the Beta 3 release candidate. The [field test](./field-test.md#beta-3) lists the checks and limitations.
 :::
 
 ## Agree on roles and scope {#scope}
@@ -39,7 +39,7 @@ Prefer an image pinned by digest that the cluster can pull from a registry. The 
 
 ## Troubleshooting {#exceptions}
 
-| Symptom | What to check | What Beta 2 checks |
+| Symptom | What to check | What Beta 3 checks |
 | --- | --- | --- |
 | The application fails to start | Pause sign-off. Check the image source, node architecture, pull policy and events. Correct the problem and redeploy. | The platform rechecks workload readiness and supported Services. It blocks sign-off if a target was replaced or is not ready. |
 | Replicas are ready but service requests fail | Check the Service selector, ready backends, ports and actual user endpoint. | The platform flags missing ready backends. After testing the endpoint, an administrator or operator can record the result. A pass requires at least one ready backend. |

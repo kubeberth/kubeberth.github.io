@@ -1,19 +1,23 @@
 export type Narration = 'zh' | 'en'
 
-// Chapter positions are aligned with each cut. The last entry is the end of the film.
+// Chapter start positions aligned to the professional male-voiced Beta 3 film.
 export const cuts = {
-  zh: [0, 8.667, 20.5, 30.750, 41.917, 52.458, 63.583, 74.125, 85.458, 96.125, 106.875, 117.875, 128.5, 141, 151.375, 162.083, 174.542],
-  en: [0, 7.25, 15.708, 24.333, 33.208, 41.958, 50.625, 60.25, 70.625, 79.292, 87.208, 98.625, 107.125, 118.375, 128.042, 138.542, 148.5],
+  zh: [0, 24.9, 44.0, 66.6, 90.6, 112.7, 127.6],
+  en: [0, 27.7, 48.0, 67.9, 91.5, 111.1, 125.5],
 }
 
 export const chapters = [
-  { scene: 0, zh: '故障现场', en: 'The incident' },
-  { scene: 2, zh: '授权与申请', en: 'Agent access' },
-  { scene: 4, zh: '人工审批', en: 'Approval' },
-  { scene: 6, zh: '部署与审计', en: 'Deploy & trace' },
-  { scene: 9, zh: '验收与发布', en: 'Test & release' },
-  { scene: 12, zh: '恢复与核验', en: 'Recovery' },
+  { scene: 0, zh: '核心场景', en: 'Overview' },
+  { scene: 1, zh: '策略与准备', en: 'Admin setup' },
+  { scene: 2, zh: '领空间与部署', en: 'Claim & deploy' },
+  { scene: 3, zh: '护栏与审批', en: 'Guardrails' },
+  { scene: 4, zh: '发布与恢复', en: 'Release & restore' },
+  { scene: 5, zh: '审计追溯', en: 'Audit trace' },
 ]
+
+export function cutLength(locale: Narration) {
+  return timecode(Math.round(cuts[locale][cuts[locale].length - 1]))
+}
 
 export function positionInCut(time: number, from: Narration, to: Narration) {
   const previous = cuts[from]

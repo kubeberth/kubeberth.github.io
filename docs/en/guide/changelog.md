@@ -1,5 +1,19 @@
 # Release notes
 
+## v0.1.0-beta.3 {#beta-3}
+
+**0.1 Beta 3** · December 22, 2026
+
+Try this release in an isolated cluster. Select the `v0.1.0-beta.3` tag and follow the [regional and offline installation guide](./china-install.md) to verify the installer and the binary for your platform.
+
+[GitHub release](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.3) · [CNB releases](https://cnb.cool/kubeberth/releases/-/releases) (Beta 3 sync pending) · [First deployment](./first-deployment.md)
+
+- **Route A console overhaul & beginner UX**: Unified navigation under Workspace (Overview, Spaces, Releases, Production, Approvals) and Platform & Infra (Teams & Access, Clusters, Resources, Plugin Center, Audit Log). Developers claim isolated environments in **My Dev Spaces** with a unified card and two-step AI Access Pack (`1. Copy MCP config` → `2. Copy starter prompt`).
+- **Simplified Policy & Access Settings**: Clear defaults allowing local `port-forward` self-testing, timed dev preview routes, optional small storage auto-approval, and mandatory manual review for production and high-risk changes.
+- **Offline-embedded cluster components & decoupled Plugin Center**: `envoy-gateway v0.1.1` and `local-registry v0.1.0` deploy offline under **Clusters → Cluster Components** without fetching GitHub YAML at runtime. The decoupled **Plugin Center** supports custom Helm repositories and local `.tgz` uploads with a clean top-right desktop header bar.
+- **Polish & localization**: Localized default team and `SKILL.md` output, `Escape` modal dismissal, controlled space overflow menus, and deduplicated empty-state metrics coverage copy.
+- **End-to-end live k3s verification**: Verified Envoy Gateway bootstrap, MCP & scoped `kubectl` deploy, `port-forward` HTTP 200, four 403 guardrail blocks, blind-reference Secret Vault, red storage approval & real PVC, yellow temporary `HTTPRoute` HTTP 200, `dev → test → prod` release track with pinned SHA-256 digest, production write lock, safe config rollback keeping PVC intact, and task-scoped audit tracing. [Field test](./field-test.md#beta-3)
+
 ## v0.1.0-beta.2 {#beta-2}
 
 **0.1 Beta 2** · December 20, 2026

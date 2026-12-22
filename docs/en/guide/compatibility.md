@@ -1,10 +1,10 @@
 # Compatibility and deployment checks
 
-**v0.1.0-beta.2** is a test release. Start with a dedicated development cluster. Download the CLI for the same version and verify the checksums before setup.
+**v0.1.0-beta.3** is a test release. Start with a dedicated development cluster. Download the CLI for the same version and verify the checksums before setup.
 
 ## Tested environments {#integration-evidence}
 
-[Beta 2 field test](./field-test.md#beta-2) · On December 20, 2026, we exercised the **v0.1.0-beta.2** candidate on macOS ARM64 with SQLite and an isolated single-node k3s cluster. Checks covered deployment, upgrade from Beta 1, backup restoration, service verification and configuration recovery.
+[Beta 3 field test](./field-test.md#beta-3) · On December 20, 2026, we exercised the **v0.1.0-beta.3** candidate on macOS ARM64 with SQLite and an isolated single-node k3s cluster. Checks covered deployment, upgrade from Beta 1, backup restoration, service verification and configuration recovery.
 
 The [field test](./field-test.md#beta-1) on December 19, 2026 used **v0.1.0-beta.1** and covered a clean Linux AMD64 installation on Ubuntu 24.04 with SQLite and single-node k3s. It exercised access packs, MCP context, a storage request, HTTP checks, test sign-off, production approval and human-operated scaling and restart. These results apply only to the version and environment used in that run.
 
