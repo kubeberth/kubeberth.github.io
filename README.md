@@ -2,11 +2,11 @@
 
 **面向 AI Agent 的 Kubernetes 管控与应用交付平台**
 
-本站包含中英文文档、安装脚本和双语演示。[订单演练](https://kubeberth.github.io/experience#demo-film)展示 Codex 申请存储、团队审批上线及运维恢复服务的过程。[团队试点手册](https://kubeberth.github.io/guide/pilot)说明了如何使用 0.1 Beta 3 复现实验及其验证范围。
+本站包含中英文文档、安装脚本和双语演示。[部署演示](https://kubeberth.github.io/experience#demo-film)用真实 Codex 命令输出与控制台录屏，展示开发授权、20Gi 存储人工审批和生产上线审批。Nginx 模拟订单服务，三个环境位于同一个隔离 k3s 集群。见[录制环境与验证范围](https://kubeberth.github.io/guide/field-test#demo-recording)。
 
 **Kubernetes governance and application delivery for AI agents**
 
-This repository hosts the bilingual KubeBerth website, guides and installer. The [narrated field test](https://kubeberth.github.io/en/experience#demo-film) replays scoped agent calls and human decisions in an isolated k3s environment. See the [pilot guide](https://kubeberth.github.io/en/guide/pilot) for the Beta 3 workflow and test coverage.
+This repository hosts the bilingual website, guides and installer. The [deployment film](https://kubeberth.github.io/en/experience#demo-film) combines real Codex command output and console recordings of development access, a 20Gi storage review and production approval. Nginx simulates an order service across three spaces on one isolated k3s cluster. See the [recording environment and scope](https://kubeberth.github.io/en/guide/field-test#demo-recording).
 
 [Website](https://kubeberth.github.io/) · [Order Desk example](https://github.com/kubeberth/order-desk) · [Architecture](https://kubeberth.github.io/en/guide/architecture) · [Roadmap](https://kubeberth.github.io/en/guide/roadmap) · [Installation in China](https://kubeberth.github.io/guide/china-install)
 

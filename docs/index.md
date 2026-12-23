@@ -2,17 +2,17 @@
 layout: page
 sidebar: false
 aside: false
-title: 面向 AI Agent 的 Kubernetes 管控与应用交付平台
+title: 管控 AI 向 Kubernetes 部署应用的全过程
 head:
   - - meta
     - property: og:title
-      content: KubeBerth · 面向 AI Agent 的 Kubernetes 管控与应用交付平台
+      content: KubeBerth · 管控 AI 向 Kubernetes 部署应用的全过程
   - - meta
     - property: og:image
       content: https://kubeberth.github.io/media/kubeberth-zh.png
   - - meta
     - property: og:image:alt
-      content: 面向 AI Agent 的 Kubernetes 管控与应用交付平台
+      content: 管控 AI 向 Kubernetes 部署应用的全过程
   - - meta
     - name: twitter:card
       content: summary_large_image

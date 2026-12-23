@@ -1,18 +1,18 @@
 export type Narration = 'zh' | 'en'
 
-// Chapter start positions aligned to the professional male-voiced Beta 3 film.
+// Chapter boundaries aligned to the order-flow film, including its actual end time.
 export const cuts = {
-  zh: [0, 24.9, 44.0, 66.6, 90.6, 112.7, 127.6],
-  en: [0, 27.7, 48.0, 67.9, 91.5, 111.1, 125.5],
+  zh: [0, 9.9667, 16.8667, 27.1667, 45.8333, 58.3, 70.1333],
+  en: [0, 12.3667, 19.6667, 31.0333, 51.9333, 67.9333, 78.5667],
 }
 
 export const chapters = [
-  { scene: 0, zh: '核心场景', en: 'Overview' },
-  { scene: 1, zh: '策略与准备', en: 'Admin setup' },
-  { scene: 2, zh: '领空间与部署', en: 'Claim & deploy' },
-  { scene: 3, zh: '护栏与审批', en: 'Guardrails' },
-  { scene: 4, zh: '发布与恢复', en: 'Release & restore' },
-  { scene: 5, zh: '审计追溯', en: 'Audit trace' },
+  { scene: 0, zh: '越权被拒', en: 'Denied request' },
+  { scene: 1, zh: '开发授权', en: 'Development access' },
+  { scene: 2, zh: '开发部署', en: 'Development deploy' },
+  { scene: 3, zh: '存储审批', en: 'Storage approval' },
+  { scene: 4, zh: '上线审批', en: 'Release approval' },
+  { scene: 5, zh: '操作审计', en: 'Audit trail' },
 ]
 
 export function cutLength(locale: Narration) {
@@ -30,6 +30,6 @@ export function positionInCut(time: number, from: Narration, to: Narration) {
 }
 
 export function timecode(seconds: number) {
-  const n = Math.floor(seconds)
+  const n = Math.round(seconds)
   return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0')
 }

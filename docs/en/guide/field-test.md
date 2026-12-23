@@ -1,5 +1,13 @@
 # Field test
 
+## December 23 demo recording {#demo-recording}
+
+[Watch the demo](../experience.md#demo-film). This film uses a build from main commit `46e812a`, with a Chinese UI, rather than a released tag. It runs `nginx:1.27-alpine` as a simulated order service in separate development, test and production spaces on one isolated k3s `v1.33.9+k3s1` cluster.
+
+The film combines excerpts of real CLI output executed by Codex with console operation recordings. The command excerpts come from a later rerun, not the original approval timestamps or an AI chat screenshot. A 20Gi storage request exceeds the 10Gi automatic approval limit and requires human review. After test workload readiness and version checks, an administrator approves the production release, which reaches Ready 1/1.
+
+Images were not all pinned by digest. Service connectivity and order business flows were not tested end to end. To reproduce the setup, start with the [first deployment guide](./first-deployment.md) and configure the spaces and approval limit above.
+
 ## 0.1 Beta 3 {#beta-3}
 
 On December 22, 2026, we ran a full dynamic closed-loop verification of **v0.1.0-beta.3** (`40c3b81`) on an isolated Ubuntu 24.04 AMD64 single-node k3s `v1.37.4+k3s1` cluster with SQLite (auto-migrated `v1 → v2` with a pre-upgrade backup) and Envoy Gateway `v1.2.6`.

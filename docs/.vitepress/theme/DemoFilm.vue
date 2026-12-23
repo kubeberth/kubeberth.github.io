@@ -7,7 +7,7 @@ const props = defineProps<{ locale: Narration }>()
 const t = (zh: string, en: string) => props.locale === 'en' ? en : zh
 const page = (slug: string) => withBase((props.locale === 'en' ? '/en/' : '/') + slug)
 const narration = ref<Narration>(props.locale)
-const base = computed(() => withBase('/media/kubeberth-beta3.' + narration.value))
+const base = computed(() => withBase('/media/kubeberth-order-flow.' + narration.value))
 const timing = computed(() => cuts[narration.value])
 const duration = computed(() => timecode(Math.round(timing.value[timing.value.length - 1])))
 const started = ref(false)
@@ -39,7 +39,7 @@ function updatePosition() {
   if (video.value && seekTo === undefined) position.value = video.value.currentTime
 }
 
-async function play(time: number, lang = narration.value, resume = true) {
+async function play(time: number, lang = narration.value, resume = true, locate = false) {
   const request = ++operation
   const previous = video.value
   const volume = previous?.volume
@@ -61,8 +61,8 @@ async function play(time: number, lang = narration.value, resume = true) {
   }
   if (resume) {
     const bounds = player.getBoundingClientRect()
-    if (bounds.top < 72 || bounds.bottom > window.innerHeight) {
-      player.scrollIntoView({ block: 'center', behavior: 'instant' })
+    if (locate && (bounds.top < 72 || bounds.bottom > window.innerHeight)) {
+      player.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
     }
     if (!previous) player.focus({ preventScroll: true })
   }
@@ -124,7 +124,7 @@ watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
 <template>
   <section class="kb-film" aria-labelledby="film-title">
     <div class="film-top">
-      <h2 id="film-title">{{ t('KubeBerth Beta 3 实机演示', 'KubeBerth Beta 3 walkthrough') }}</h2>
+      <h2 id="film-title">{{ t('从越权被拒到批准上线', 'From denied request to approved release') }}</h2>
       <div class="languages" role="group" :aria-label="t('选择视频语言','Video language')">
         <button type="button" lang="zh-CN" :aria-pressed="narration === 'zh'" @click="switchNarration('zh')">中文旁白</button>
         <button type="button" lang="en" :aria-pressed="narration === 'en'" @click="switchNarration('en')">English</button>
@@ -133,17 +133,17 @@ watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
     <div class="film-view">
       <div class="stage">
         <button type="button" v-if="!started" class="cover" @click="play(0)">
-          <img :src="base + '.webp'" :alt="narration === 'zh' ? '部署交给 AI，谁来批准上线？' : 'AI deploys to dev. Who approves production?'" decoding="async" width="1280" height="720">
+          <img :src="base + '.webp'" :alt="narration === 'zh' ? '订单服务的开发授权、存储审批与上线演示海报' : 'Order service development access, storage approval and release demo poster'" decoding="async" width="1280" height="720">
           <span class="watch-now"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2Q3 .5 4.3 1.3L14 7Q15.4 8 14 9L4.3 14.7Q3 15.5 3 14Z"/></svg>
             {{ t('播放', 'Play') }}<span>{{ duration }}</span>
           </span>
         </button>
         <video v-else :key="narration" ref="video" controls playsinline preload="metadata"
           :src="base + '.mp4'" :poster="base + '.webp'" :lang="narration"
-          :aria-label="t('KubeBerth 受控 AI 部署、审批、发布与恢复演示', 'Governed AI deployment, approval, release and recovery walkthrough')"
+          :aria-label="t('KubeBerth 开发授权、存储审批与生产发布演示', 'Development access, storage approval and production release walkthrough')"
           aria-describedby="film-description" @loadedmetadata="seekWhenReady" @timeupdate="updatePosition"
           @playing="failed = false" @error="failed = true">
-          <track kind="captions" :src="base + '.vtt'" :srclang="narration" :label="narration === 'zh' ? '中文' : 'English'">
+          <track default kind="captions" :src="base + '.vtt'" :srclang="narration" :label="narration === 'zh' ? '中文' : 'English'">
         </video>
       </div>
       <nav class="chapters" :aria-label="t('视频章节', 'Video chapters')">
@@ -155,12 +155,12 @@ watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
     </div>
     <p v-if="failed" role="alert">{{ t('视频播放受阻，请使用播放器的播放键或下方视频直链。', 'Try the player’s play button or the direct video link below.') }}</p>
     <p id="film-description">{{ t(
-      '基于 v0.1.0-beta.3 在真实隔离 k3s 集群的全链路实测截图剪辑制作，并配专业男声旁白与字幕。涵盖策略设置、开发者领取空间、MCP 与受控 kubectl 部署、4 项 403 护栏拦截、密钥保险箱盲引用、三色审批、三环境发布、安全配置恢复与任务级操作审计。测试地址已在画面中脱敏。',
-      'Assembled from live v0.1.0-beta.3 screenshots captured on an isolated k3s cluster, with professional male voiceover and captions. Covers policy setup, developer self-service portal, MCP & scoped kubectl deploy, four 403 guardrail blocks, blind-reference Secret Vault, tri-color approvals, release tracks, safe config recovery, and task-scoped audit logs. Test endpoints are redacted.'
+      '本片用 Nginx 模拟订单服务，开发、测试和生产空间均在同一个隔离的 k3s 集群内。',
+      'This film uses Nginx to simulate an order service. Development, test and production spaces share one isolated k3s cluster.'
     ) }}</p>
     <div class="film-links">
       <a :href="page('guide/first-deployment')">{{ t('首次部署指南', 'First deployment guide') }} ↗</a>
-      <a :href="page('guide/field-test#beta-3')">{{ t('查看 Beta 3 验证范围', 'Beta 3 test coverage') }}</a>
+      <a :href="page('guide/field-test#demo-recording')">{{ t('录制环境与验证范围', 'Recording environment and scope') }}</a>
       <a :href="base + '.mp4'">{{ t('打开视频', 'Open MP4') }}</a>
       <a :href="base + '.vtt'" download>{{ t('下载字幕', 'Download captions') }}</a>
     </div>
@@ -169,7 +169,7 @@ watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
       <p v-if="noTranscript" role="status">{{ t('文字稿暂时无法打开，可下载字幕文件。', 'Transcript unavailable. Download the captions instead.') }}</p>
       <ol :lang="narration">
         <li v-for="(line, index) in lines" :key="index">
-          <button type="button" :aria-label="t('跳至 ', 'Skip to ') + timecode(line.time)" @click="play(line.time)">{{ timecode(line.time) }}</button>
+          <button type="button" :aria-label="t('跳至 ', 'Skip to ') + timecode(line.time)" @click="play(line.time, narration, true, true)">{{ timecode(line.time) }}</button>
           <span>{{ line.text }}</span>
         </li>
       </ol>
@@ -195,7 +195,7 @@ video, .cover, .cover img { border-radius: inherit; }
 .watch-now span { font-size: .87em; font-weight: 540; font-variant-numeric: tabular-nums; color: #154a52; border-left: 1px solid #14555555; padding-left: .68em; }
 .cover:hover .watch-now { background: white; opacity: 1; }
 .chapters { margin: 20px 0 17px; display: grid; gap: 8px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.chapters button { display: grid; justify-items: start; gap: 3px; font-size: 15px; font-weight: 640; color: var(--kb-ink); text-align: start; line-height: 1.4; padding: 9px 6px; border-top: 3px solid var(--kb-line); }
+.chapters button { min-width: 0; overflow-wrap: anywhere; display: grid; justify-items: start; gap: 3px; font-size: 15px; font-weight: 640; color: var(--kb-ink); text-align: start; line-height: 1.4; padding: 9px 6px; border-top: 3px solid var(--kb-line); }
 .chapters button span, li button { font: 600 13px/1.5 var(--vp-font-family-mono); color: var(--kb-body); }
 .chapters button:is(:hover,[aria-current]) { border-color: var(--vp-c-brand-1); background: var(--kb-wash); }
 .chapters button:is(:hover,[aria-current]) span, a, li button { color: var(--vp-c-brand-1); }
@@ -206,13 +206,6 @@ video, .cover, .cover img { border-radius: inherit; }
 a:hover, summary:hover, li button:hover { text-decoration: underline; text-underline-offset: 3px; }
 details { border-block: 1px solid var(--kb-line); margin: 20px 0 0; padding: 12px 0; }
 li { display: grid; grid-template-columns: 45px 1fr; align-items: baseline; gap: 10px; margin-block: 12px; }
-@media (min-width: 970px) {
-  .film-view { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 22px; margin-bottom: 18px; }
-  .stage { align-self: center; }
-  .chapters { margin: 0; grid-template-columns: 1fr; gap: 4px; grid-template-rows: repeat(6, 1fr); }
-  .chapters button { border-top: none; border-left: 3px solid var(--kb-line); padding: 8px 16px; border-radius: 0 9px 9px 0; align-content: center; font-size: 16px; }
-  .chapters button span { font-size: 14px; }
-}
 @media (max-width: 810px) {
   .chapters { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px 7px; }
   .chapters button { font-size: 14px; }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { withBase } from 'vitepress'
 
 const props = withDefaults(defineProps<{ locale: 'zh' | 'en'; compact?: boolean }>(), { compact: false })
@@ -90,6 +90,27 @@ const tabs = computed<ShowcaseTab[]>(() => [
 
 const activeKey = ref<TabKey>('overview')
 const activeTab = computed(() => tabs.value.find((item) => item.key === activeKey.value) ?? tabs.value[0])
+const imageDialog = ref<HTMLDialogElement>()
+const previousOverflow = ref<string>()
+let imageOpener: HTMLElement | null = null
+let pagePosition = { x: 0, y: 0 }
+function enlarge() {
+  if (!imageDialog.value || imageDialog.value.open) return
+  imageOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  pagePosition = { x: window.scrollX, y: window.scrollY }
+  previousOverflow.value = document.body.style.overflow
+  document.body.style.overflow = 'hidden'
+  imageDialog.value.showModal()
+  imageDialog.value.querySelector('.kb-image-scroll')?.scrollTo(0, 0)
+}
+function restoreScroll() {
+  if (previousOverflow.value === undefined) return
+  document.body.style.overflow = previousOverflow.value
+  previousOverflow.value = undefined
+  if (imageOpener?.isConnected) imageOpener.focus({ preventScroll: true })
+  window.scrollTo({ left: pagePosition.x, top: pagePosition.y, behavior: 'instant' })
+}
+onBeforeUnmount(restoreScroll)
 </script>
 
 <template>
@@ -132,7 +153,8 @@ const activeTab = computed(() => tabs.value.find((item) => item.key === activeKe
         </span>
       </div>
 
-      <div class="kb-screen-stage">
+      <button type="button" class="kb-screen-stage" :aria-label="t('放大查看：', 'Enlarge: ') + activeTab.label" @click="enlarge">
+        <span class="kb-enlarge-hint">{{ t('放大查看 ↗', 'Enlarge ↗') }}</span>
         <img
           v-for="tab in tabs"
           v-show="activeKey === tab.key"
@@ -145,13 +167,24 @@ const activeTab = computed(() => tabs.value.find((item) => item.key === activeKe
           decoding="async"
           class="kb-screen-img"
         />
-      </div>
+      </button>
 
       <div class="kb-showcase-caption">
         <p data-testid="showcase-caption">{{ activeTab.caption }}</p>
         <a :href="docLink(activeTab.docPath)">{{ activeTab.docLabel }} →</a>
       </div>
     </div>
+    <Teleport to="body">
+      <dialog ref="imageDialog" class="kb-image-dialog" :aria-label="t('控制台原图', 'Console image at full size')" @close="restoreScroll" @click="($event.target === imageDialog) && imageDialog?.close()">
+        <div class="kb-image-tools">
+          <p>{{ activeTab.label }} · {{ t('可横向和纵向滚动查看细节', 'Scroll horizontally and vertically for detail') }}</p>
+          <button type="button" autofocus @click="imageDialog?.close()">{{ t('关闭', 'Close') }} <span aria-hidden="true">×</span></button>
+        </div>
+        <div class="kb-image-scroll" tabindex="0" :aria-label="t('原图，可用方向键或滑动查看', 'Full-size image. Use arrow keys or swipe to explore')">
+          <img :src="withBase(`/media/console/${activeTab.key}.webp`)" :alt="activeTab.alt" width="1440" height="860">
+        </div>
+      </dialog>
+    </Teleport>
   </div>
 </template>
 
@@ -287,14 +320,18 @@ const activeTab = computed(() => tabs.value.find((item) => item.key === activeKe
 }
 
 .kb-screen-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
   background: #f8fafc;
   aspect-ratio: 1440 / 860;
   overflow: hidden;
 }
 
-.dark .kb-screen-stage {
-  background: #0f172a;
-}
+.dark .kb-screen-stage { background: #0f172a; }
 
 .kb-screen-img {
   display: block;
@@ -338,20 +375,61 @@ const activeTab = computed(() => tabs.value.find((item) => item.key === activeKe
 @media (max-width: 720px) {
   .kb-showcase-tabs {
     width: 100%;
-    justify-content: flex-start;
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    scrollbar-width: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .kb-showcase-tabs::-webkit-scrollbar { display: none; }
-  .kb-showcase-tabs button { flex-shrink: 0; padding: 0 12px; font-size: 13px; }
+  .kb-showcase-tabs button { min-width: 0; justify-content: center; gap: 4px; padding: 0 4px; font-size: 12px; }
+  .kb-showcase-tabs button svg { width: 14px; height: 14px; flex-shrink: 0; }
   .kb-browser-bar { grid-template-columns: auto minmax(0, 1fr); }
   .kb-live-pill { display: none; }
   .kb-address-pill { font-size: 11px; justify-content: flex-start; }
   .kb-showcase-caption { flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 14px; }
 }
 
+@media (max-width: 359px) { .kb-showcase-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 @media (prefers-reduced-motion: reduce) {
   .kb-showcase-tabs button { transition: none; }
 }
+</style>
+
+<style scoped>
+.kb-screen-stage:focus-visible, .kb-image-dialog :is(button, .kb-image-scroll):focus-visible {
+  outline: 3px solid var(--vp-c-brand-1);
+  outline-offset: -3px;
+}
+.kb-enlarge-hint {
+  position: absolute;
+  z-index: 1;
+  right: 12px;
+  bottom: 12px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--kb-line);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-brand-1);
+  font-size: 13px;
+  font-weight: 650;
+  box-shadow: 0 2px 10px #0002;
+}
+.kb-image-dialog {
+  width: min(1500px, 96vw);
+  max-width: 96vw;
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--kb-line);
+  border-radius: 14px;
+  background: var(--vp-c-bg);
+  color: var(--kb-ink);
+  overflow: hidden;
+  box-shadow: 0 20px 80px #0006;
+}
+.kb-image-dialog[open] { display: flex; flex-direction: column; }
+.kb-image-dialog::backdrop { background: #020617c9; }
+.kb-image-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--kb-line); }
+.kb-image-tools p { margin: 0; color: var(--kb-body); font-size: 14px; line-height: 1.5; }
+.kb-image-tools button { flex-shrink: 0; min-height: 40px; padding: 0 14px; border: 1px solid var(--kb-line); border-radius: 8px; color: var(--kb-ink); cursor: pointer; }
+.kb-image-scroll { overflow: auto; overscroll-behavior: contain; min-height: 0; }
+.kb-image-scroll img { display: block; width: 1440px; height: 860px; max-width: none; }
 </style>

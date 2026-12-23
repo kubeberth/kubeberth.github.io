@@ -130,15 +130,16 @@ const roleCards = computed(() => [
         </a>
 
         <h1 class="kb-hero-title">
-          <span class="kb-title-intro">{{ t('让 AI Agent', 'Let AI Agents') }}</span>
-          <span class="kb-title-focus">{{ t('安全部署 Kubernetes 应用', 'Deploy to Kubernetes Safely') }}</span>
+          <span class="kb-title-intro">{{ t('管控 AI 向 Kubernetes', 'Govern AI deployments') }}</span>
+          <span class="kb-title-focus">{{ t('部署应用的全过程', 'to Kubernetes, end to end') }}</span>
         </h1>
 
         <p class="kb-hero-lead">
-          {{ t(
-            '无需交出集群管理员凭据。给 Cursor、Claude Code 或 Codex 发放隔离的开发空间，越权操作实时 403 拦截，生产上线由团队审批，全链路操作按任务可审计。',
-            'Keep cluster-admin credentials private. Give Cursor, Claude Code, or Codex an isolated dev space with real-time 403 guardrails, human production approval, and task-level audit logs.'
-          ) }}
+          <template v-if="!en">
+            <span>开发者用 Cursor、Claude Code 或 Codex 部署应用。</span>
+            <span>管理员可限定部署环境、审批敏感变更，并按任务追溯操作。</span>
+          </template>
+          <template v-else>Developers deploy with Cursor, Claude Code, or Codex. Admins set environment boundaries, approve sensitive changes, and review each task’s activity.</template>
         </p>
 
         <div class="kb-actions">
@@ -150,61 +151,8 @@ const roleCards = computed(() => [
             <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4 3 Q4 .7 6 2L17 9 Q18.2 10 17 11L6 18 Q4 19.3 4 17Z"/></svg>
             {{ t('观看实机演示', 'Watch demo') }} · {{ cutLength(locale) }}
           </a>
-          <a class="kb-button kb-ghost" href="https://github.com/kubeberth/kubeberth">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.13v3.15c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .5Z"/></svg>
-            GitHub
-          </a>
+          <a class="kb-button kb-ghost" href="#install">{{ t('安装 KubeBerth', 'Install KubeBerth') }} ↓</a>
         </div>
-
-        <div class="kb-install-box">
-          <div class="kb-install-tabs" role="tablist" :aria-label="t('选择下载源', 'Choose install source')">
-            <button
-              type="button"
-              role="tab"
-              data-testid="install-src-global"
-              :aria-selected="installSrc === 'global'"
-              :class="{ active: installSrc === 'global' }"
-              @click="installSrc = 'global'; copied = false"
-            >
-              {{ t('GitHub（国际）', 'GitHub (Global)') }}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              data-testid="install-src-cn"
-              :aria-selected="installSrc === 'cn'"
-              :class="{ active: installSrc === 'cn' }"
-              @click="installSrc = 'cn'; copied = false"
-            >
-              {{ t('国内镜像（CNB）', 'China Mirror (CNB)') }}
-            </button>
-          </div>
-          <div class="kb-install-cmd">
-            <span class="prompt" aria-hidden="true">$</span>
-            <code data-testid="install-cmd-text">{{ installCmd }}</code>
-            <button type="button" data-testid="btn-copy-install" :class="{ copied }" @click="copyInstall">
-              <svg v-if="!copied" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-              </svg>
-              <svg v-else viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m5 12 5 5L20 7" />
-              </svg>
-              <span>{{ copied ? t('已复制', 'Copied') : t('复制', 'Copy') }}</span>
-            </button>
-          </div>
-          <a class="kb-install-cn" :href="link('guide/china-install')">
-            {{ t('离线安装 / 企业代理 / 手动校验 →', 'Offline install / Proxy / SHA256 check →') }}
-          </a>
-        </div>
-
-        <ul class="kb-ecosystem" :aria-label="t('兼容工具与生态', 'Compatible tools and ecosystem')">
-          <li v-for="item in ecosystem" :key="item.name">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path :d="item.icon" />
-            </svg>
-            <span>{{ item.name }}</span>
-          </li>
-        </ul>
 
         <div class="kb-hero-showcase">
           <ConsoleShowcase :locale="locale" />
@@ -383,7 +331,7 @@ const roleCards = computed(() => [
       <ExperienceSandbox id="demo" :locale="locale" mode="release" />
 
       <!-- ================= QUICKSTART + ROLE ENTRY ================= -->
-      <section class="kb-band kb-onboarding">
+      <section id="install" class="kb-band kb-onboarding">
         <div class="kb-band-head">
           <p class="kb-label">{{ t('快速上手', 'Get Started') }}</p>
           <h2>{{ t('三步跑通第一个受控应用', 'Launch your first governed app in 3 steps') }}</h2>
@@ -398,7 +346,61 @@ const roleCards = computed(() => [
           </article>
         </div>
 
+        <div class="kb-install-box">
+          <div class="kb-install-tabs" role="tablist" :aria-label="t('选择下载源', 'Choose install source')">
+            <button
+              type="button"
+              role="tab"
+              data-testid="install-src-global"
+              :aria-selected="installSrc === 'global'"
+              :class="{ active: installSrc === 'global' }"
+              @click="installSrc = 'global'; copied = false"
+            >
+              {{ t('GitHub（国际）', 'GitHub (Global)') }}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              data-testid="install-src-cn"
+              :aria-selected="installSrc === 'cn'"
+              :class="{ active: installSrc === 'cn' }"
+              @click="installSrc = 'cn'; copied = false"
+            >
+              {{ t('国内镜像（CNB）', 'China Mirror (CNB)') }}
+            </button>
+          </div>
+          <div class="kb-install-cmd">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code data-testid="install-cmd-text">{{ installCmd }}</code>
+            <button type="button" data-testid="btn-copy-install" :class="{ copied }" @click="copyInstall">
+              <svg v-if="!copied" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <svg v-else viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m5 12 5 5L20 7" />
+              </svg>
+              <span>{{ copied ? t('已复制', 'Copied') : t('复制', 'Copy') }}</span>
+            </button>
+          </div>
+          <a class="kb-install-cn" :href="link('guide/china-install')">
+            {{ t('离线安装 / 企业代理 / 手动校验 →', 'Offline install / Proxy / SHA256 check →') }}
+          </a>
+        </div>
+
+        <ul class="kb-ecosystem" :aria-label="t('兼容工具与生态', 'Compatible tools and ecosystem')">
+          <li v-for="item in ecosystem" :key="item.name">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path :d="item.icon" />
+            </svg>
+            <span>{{ item.name }}</span>
+          </li>
+        </ul>
+
         <div class="kb-onboarding-cta">
+          <a class="kb-button kb-ghost" href="https://github.com/kubeberth/kubeberth">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.13v3.15c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .5Z"/></svg>
+            GitHub
+          </a>
           <a class="kb-button kb-primary" :href="link('guide/first-deployment')">
             {{ t('查看首次部署指南', 'First deployment guide') }} →
           </a>

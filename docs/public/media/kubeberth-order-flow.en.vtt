@@ -1,0 +1,100 @@
+WEBVTT
+
+1
+00:00:00.425 --> 00:00:06.895
+Can an AI assistant deploy our order
+service straight to production?
+
+2
+00:00:07.852 --> 00:00:10.162
+Let's try with development access.
+
+3
+00:00:10.162 --> 00:00:11.672
+The request is denied.
+
+4
+00:00:12.652 --> 00:00:13.902
+Look at the scope.
+
+5
+00:00:13.902 --> 00:00:18.990
+This access is limited to the
+order service's development space.
+
+6
+00:00:19.942 --> 00:00:22.332
+Now let's switch back to development
+
+7
+00:00:22.332 --> 00:00:25.636
+and deploy with the same configuration.
+
+8
+00:00:26.585 --> 00:00:27.935
+The deployment worked.
+
+9
+00:00:27.935 --> 00:00:30.355
+We can see the application is ready.
+
+10
+00:00:31.318 --> 00:00:36.718
+Next, let's request some persistent
+storage for our order data.
+
+11
+00:00:37.675 --> 00:00:41.115
+This request exceeds the
+automatic approval limit,
+
+12
+00:00:41.115 --> 00:00:43.455
+so it goes to an administrator.
+
+13
+00:00:44.428 --> 00:00:46.848
+The administrator checks who asked,
+
+14
+00:00:46.848 --> 00:00:49.718
+what it's for, and how
+much storage they need,
+
+15
+00:00:49.718 --> 00:00:51.261
+then approves it here.
+
+16
+00:00:52.218 --> 00:00:55.438
+So how do we get to production?
+
+17
+00:00:55.438 --> 00:00:57.168
+Test the release first,
+
+18
+00:00:57.168 --> 00:01:00.270
+then send that version to operations.
+
+19
+00:01:01.218 --> 00:01:03.478
+Operations reviews the changes.
+
+20
+00:01:03.478 --> 00:01:07.273
+The release goes to production
+only after approval.
+
+21
+00:01:08.218 --> 00:01:11.808
+Back in the audit log,
+let's find that task.
+
+22
+00:01:12.795 --> 00:01:15.635
+Here we can see who made the request,
+
+23
+00:01:15.635 --> 00:01:17.896
+which action was blocked, and why.

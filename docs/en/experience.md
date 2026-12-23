@@ -4,18 +4,18 @@ sidebar: false
 aside: false
 footer: false
 title: KubeBerth Live Demo & Walkthrough
-description: Watch a live k3s walkthrough of governed AI deployment, try the multi-role release handoff, and browse real KubeBerth console screens.
+description: Watch real Codex command output and console recordings covering development access, a 20Gi storage review, test sign-off and production approval.
 head:
   - - meta
     - property: og:image
-      content: https://kubeberth.github.io/media/kubeberth-beta3.en.webp
+      content: https://kubeberth.github.io/media/kubeberth-order-flow.en.webp
 ---
 
 <main id="demo-film" class="kb-experience-page">
 
 # AI deploys to dev. Who approves production?
 
-<p class="kb-experience-intro">Follow the live k3s Beta 3 walkthrough from scoped dev access to production approval. Try the <a href="#walkthrough">multi-role delivery handoff</a> or browse <a href="#console-tour">5 real console views</a> below.</p>
+<p class="kb-experience-intro">Real Codex command output and console recordings show a denied request, a 20Gi storage request and production approval. Then try the <a href="#walkthrough">team delivery flow</a> or enlarge the <a href="#console-tour">console views</a>.</p>
 
 <DemoFilm locale="en" />
 

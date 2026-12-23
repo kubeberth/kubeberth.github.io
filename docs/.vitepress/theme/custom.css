@@ -115,7 +115,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding-block: clamp(44px, 5.5vw, 76px) clamp(52px, 6vw, 84px);
+  padding-block: 30px 48px;
 }
 
 .kb-release-pill {
@@ -145,7 +145,7 @@
 .pill-arrow { color: var(--vp-c-brand-1); }
 
 .kb-hero-title {
-  margin: 22px 0 18px;
+  margin: 18px 0 14px;
   max-width: 900px;
   font-size: clamp(32px, 4.4vw, 56px);
   line-height: 1.15;
@@ -168,8 +168,9 @@
 }
 
 .kb-hero-lead {
+  text-wrap: balance;
   margin: 0;
-  max-width: 680px;
+  max-width: 780px;
   font-size: clamp(16px, 1.4vw, 18.5px);
   line-height: 1.75;
   color: var(--kb-body);
@@ -180,7 +181,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 22px;
 }
 .kb-home .kb-button {
   display: inline-flex;
@@ -214,7 +215,7 @@
 
 /* Install bar */
 .kb-install-box {
-  margin-top: 22px;
+  margin: 24px auto 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -327,7 +328,7 @@
 .kb-hero-showcase {
   width: 100%;
   max-width: 1120px;
-  margin-inline: auto;
+  margin: 30px auto 0;
   text-align: left;
 }
 
@@ -582,7 +583,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 22px;
 }
 .kb-scope-note {
   margin: 18px auto 0;
@@ -679,7 +680,7 @@
 
 @media (max-width: 720px) {
   .kb-width { width: 92%; }
-  .kb-hero { padding-block: 36px 44px; }
+  .kb-hero { padding-block: 24px 36px; }
   .kb-hero-title { font-size: clamp(28px, 7.6vw, 38px); }
   .kb-actions { width: 100%; }
   .kb-home .kb-button { flex: 1 1 auto; min-width: 140px; padding-inline: 14px; font-size: 14px; }
@@ -702,3 +703,8 @@
 @media (prefers-reduced-motion: reduce) {
   .kb-home :is(a, button), .kb-bento-card { transition: none; transform: none; }
 }
+
+#install { scroll-margin-top: 84px; }
+.kb-onboarding-cta { flex-wrap: wrap; }
+
+.kb-hero-lead > span { display: block; }
