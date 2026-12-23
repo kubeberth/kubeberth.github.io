@@ -10,17 +10,22 @@ const en = computed(() => props.locale === 'en')
 const t = (zh: string, english: string) => (en.value ? english : zh)
 const link = (path: string) => withBase((en.value ? '/en/' : '/') + path)
 
-const installCmd = 'curl -fsSL https://kubeberth.github.io/install.sh | bash'
+const installSrc = ref<'global' | 'cn'>('global')
+const installCommands = {
+  global: 'curl -fsSL https://kubeberth.github.io/install.sh | bash',
+  cn: 'curl -fsSL https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.0-beta.3/install.sh | KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_VERSION=v0.1.0-beta.3 sh',
+}
+const installCmd = computed(() => installCommands[installSrc.value])
 const copied = ref(false)
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 
 async function copyInstall() {
   try {
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(installCmd)
+      await navigator.clipboard.writeText(installCmd.value)
     } else if (typeof document !== 'undefined') {
       const ta = document.createElement('textarea')
-      ta.value = installCmd
+      ta.value = installCmd.value
       ta.setAttribute('readonly', '')
       ta.style.position = 'fixed'
       ta.style.opacity = '0'
@@ -152,9 +157,31 @@ const roleCards = computed(() => [
         </div>
 
         <div class="kb-install-box">
+          <div class="kb-install-tabs" role="tablist" :aria-label="t('选择下载源', 'Choose install source')">
+            <button
+              type="button"
+              role="tab"
+              data-testid="install-src-global"
+              :aria-selected="installSrc === 'global'"
+              :class="{ active: installSrc === 'global' }"
+              @click="installSrc = 'global'; copied = false"
+            >
+              {{ t('GitHub（国际）', 'GitHub (Global)') }}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              data-testid="install-src-cn"
+              :aria-selected="installSrc === 'cn'"
+              :class="{ active: installSrc === 'cn' }"
+              @click="installSrc = 'cn'; copied = false"
+            >
+              {{ t('国内镜像（CNB）', 'China Mirror (CNB)') }}
+            </button>
+          </div>
           <div class="kb-install-cmd">
             <span class="prompt" aria-hidden="true">$</span>
-            <code>{{ installCmd }}</code>
+            <code data-testid="install-cmd-text">{{ installCmd }}</code>
             <button type="button" data-testid="btn-copy-install" :class="{ copied }" @click="copyInstall">
               <svg v-if="!copied" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
@@ -166,7 +193,7 @@ const roleCards = computed(() => [
             </button>
           </div>
           <a class="kb-install-cn" :href="link('guide/china-install')">
-            {{ t('国内加速与离线安装 →', 'China mirror & offline install →') }}
+            {{ t('离线安装 / 企业代理 / 手动校验 →', 'Offline install / Proxy / SHA256 check →') }}
           </a>
         </div>
 
