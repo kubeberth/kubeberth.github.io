@@ -1,13 +1,8 @@
-// Pure browser simulation — never connects to a real cluster.
-export type Journey = 'release' | 'recovery'
+export type Journey = 'release' | 'teamflow' | 'recovery'
 export type Decision = 'pending' | 'approved' | 'rejected'
 
 export interface AuditEntry {
-  tone: 'ok' | 'blocked' | 'pending' | 'info'
+  tone: 'ok' | 'blocked' | 'warn' | 'bad' | 'info'
   code: string
   text: string
-}
-
-export function initialStep(): number {
-  return 0
 }

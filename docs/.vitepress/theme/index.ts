@@ -3,6 +3,7 @@ import type { Theme } from 'vitepress'
 import HomeLanding from './HomeLanding.vue'
 import ExperienceSandbox from './ExperienceSandbox.vue'
 import DemoFilm from './DemoFilm.vue'
+import ConsoleShowcase from './ConsoleShowcase.vue'
 import './custom.css'
 
 export default {
@@ -11,5 +12,6 @@ export default {
     app.component('HomeLanding', HomeLanding)
     app.component('ExperienceSandbox', ExperienceSandbox)
     app.component('DemoFilm', DemoFilm)
+    app.component('ConsoleShowcase', ConsoleShowcase)
   },
 } satisfies Theme
