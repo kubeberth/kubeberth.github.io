@@ -1,100 +1,107 @@
 WEBVTT
 
 1
-00:00:00.425 --> 00:00:06.895
-Can an AI assistant deploy our order
-service straight to production?
+00:00:00.395 --> 00:00:01.455
+In this example,
 
 2
-00:00:07.852 --> 00:00:10.162
-Let's try with development access.
+00:00:01.455 --> 00:00:05.115
+the AI assistant has access
+to the development environment
 
 3
-00:00:10.162 --> 00:00:11.672
-The request is denied.
+00:00:05.115 --> 00:00:06.275
+for the order service.
 
 4
-00:00:12.652 --> 00:00:13.902
-Look at the scope.
+00:00:07.832 --> 00:00:09.372
+The target is production,
 
 5
-00:00:13.902 --> 00:00:18.990
-This access is limited to the
-order service's development space.
+00:00:09.372 --> 00:00:10.842
+so the request is denied.
 
 6
-00:00:19.942 --> 00:00:22.332
-Now let's switch back to development
+00:00:12.632 --> 00:00:15.792
+The access record shows which
+project space the account can use
 
 7
-00:00:22.332 --> 00:00:25.636
-and deploy with the same configuration.
+00:00:15.792 --> 00:00:17.543
+and what it can do there.
 
 8
-00:00:26.585 --> 00:00:27.935
-The deployment worked.
+00:00:19.932 --> 00:00:22.062
+We keep the deployment configuration
 
 9
-00:00:27.935 --> 00:00:30.355
-We can see the application is ready.
+00:00:22.062 --> 00:00:25.007
+and change only the target
+namespace to development.
 
 10
-00:00:31.318 --> 00:00:36.718
-Next, let's request some persistent
-storage for our order data.
+00:00:26.565 --> 00:00:27.965
+The deployment succeeds.
 
 11
-00:00:37.675 --> 00:00:41.115
-This request exceeds the
-automatic approval limit,
+00:00:27.965 --> 00:00:29.945
+One replica is ready.
 
 12
-00:00:41.115 --> 00:00:43.455
-so it goes to an administrator.
+00:00:31.298 --> 00:00:34.378
+The order service needs
+persistent storage.
 
 13
-00:00:44.428 --> 00:00:46.848
-The administrator checks who asked,
+00:00:34.378 --> 00:00:35.984
+The request is for 20 GiB.
 
 14
-00:00:46.848 --> 00:00:49.718
-what it's for, and how
-much storage they need,
+00:00:37.665 --> 00:00:40.315
+This cluster requires manual review
 
 15
-00:00:49.718 --> 00:00:51.261
-then approves it here.
+00:00:40.315 --> 00:00:42.265
+for requests over 10 GiB.
 
 16
-00:00:52.218 --> 00:00:55.438
-So how do we get to production?
+00:00:44.408 --> 00:00:47.098
+The administrator checks
+the request and approves it.
 
 17
-00:00:55.438 --> 00:00:57.168
-Test the release first,
+00:00:47.098 --> 00:00:49.720
+We verify the volume binding separately.
 
 18
-00:00:57.168 --> 00:01:00.270
-then send that version to operations.
+00:00:52.198 --> 00:00:55.578
+Once the release passes verification
+in the test environment,
 
 19
-00:01:01.218 --> 00:01:03.478
-Operations reviews the changes.
+00:00:55.578 --> 00:00:57.916
+the team can submit it
+for production approval.
 
 20
-00:01:03.478 --> 00:01:07.273
-The release goes to production
-only after approval.
+00:01:01.198 --> 00:01:03.128
+Operations reviews the changes.
 
 21
-00:01:08.218 --> 00:01:11.808
-Back in the audit log,
-let's find that task.
+00:01:03.128 --> 00:01:06.121
+The platform updates
+production after approval.
 
 22
-00:01:12.795 --> 00:01:15.635
-Here we can see who made the request,
+00:01:08.198 --> 00:01:10.886
+The audit log groups
+these records by task.
 
 23
-00:01:15.635 --> 00:01:17.896
-which action was blocked, and why.
+00:01:12.765 --> 00:01:14.865
+The denied request shows the account,
+
+24
+00:01:14.865 --> 00:01:18.007
+the target namespace and
+the reason for denial.

@@ -4,18 +4,18 @@ sidebar: false
 aside: false
 footer: false
 title: KubeBerth Live Demo & Walkthrough
-description: Watch real Codex command output and console recordings covering development access, a 20Gi storage review, test sign-off and production approval.
+description: Follow a deployment through development access, storage requests and production release approval.
 head:
   - - meta
     - property: og:image
-      content: https://kubeberth.github.io/media/kubeberth-order-flow.en.webp
+      content: https://kubeberth.github.io/media/kubeberth-order-flow.en.webp?v=2
 ---
 
 <main id="demo-film" class="kb-experience-page">
 
 # AI deploys to dev. Who approves production?
 
-<p class="kb-experience-intro">Real Codex command output and console recordings show a denied request, a 20Gi storage request and production approval. Then try the <a href="#walkthrough">team delivery flow</a> or enlarge the <a href="#console-tour">console views</a>.</p>
+<p class="kb-experience-intro">Follow a deployment from development to production. See how access boundaries work and how administrators review storage requests and releases. Then try the <a href="#walkthrough">team delivery flow</a> or enlarge the <a href="#console-tour">console views</a>.</p>
 
 <DemoFilm locale="en" />
 

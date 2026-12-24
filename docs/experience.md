@@ -4,18 +4,18 @@ sidebar: false
 aside: false
 footer: false
 title: KubeBerth 实机演示与在线体验
-description: 查看 Codex 的真实命令输出与控制台操作录屏：开发授权、20Gi 存储人工审批、测试验收与生产上线审批。
+description: 跟着一次部署，了解开发授权、存储申请与生产发布审批。
 head:
   - - meta
     - property: og:image
-      content: https://kubeberth.github.io/media/kubeberth-order-flow.zh.webp
+      content: https://kubeberth.github.io/media/kubeberth-order-flow.zh.webp?v=2
 ---
 
 <main id="demo-film" class="kb-experience-page">
 
 # 部署交给 AI，谁来批准上线？
 
-<p class="kb-experience-intro">用 Codex 的真实命令输出与控制台操作录屏，看看越权请求如何被拒、20Gi 存储如何申请、生产上线如何审批。片后可体验<a href="#walkthrough">多角色上线流程</a>，或放大查看<a href="#console-tour">控制台页面</a>。</p>
+<p class="kb-experience-intro">从开发部署到生产发布，看看授权边界如何生效、管理员怎样处理存储申请和上线审批。片后可体验<a href="#walkthrough">多角色上线流程</a>，或放大查看<a href="#console-tour">控制台页面</a>。</p>
 
 <DemoFilm locale="zh" />
 

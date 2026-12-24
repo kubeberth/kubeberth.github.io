@@ -8,6 +8,10 @@ const t = (zh: string, en: string) => props.locale === 'en' ? en : zh
 const page = (slug: string) => withBase((props.locale === 'en' ? '/en/' : '/') + slug)
 const narration = ref<Narration>(props.locale)
 const base = computed(() => withBase('/media/kubeberth-order-flow.' + narration.value))
+const mediaVersion = '2'
+const videoSource = computed(() => base.value + '.mp4?v=' + mediaVersion)
+const captionSource = computed(() => base.value + '.vtt?v=' + mediaVersion)
+const posterSource = computed(() => base.value + '.webp?v=' + mediaVersion)
 const timing = computed(() => cuts[narration.value])
 const duration = computed(() => timecode(Math.round(timing.value[timing.value.length - 1])))
 const started = ref(false)
@@ -93,14 +97,14 @@ function switchNarration(next: Narration) {
 }
 
 watch(() => props.locale, switchNarration)
-watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
+watch([transcriptOpen, captionSource], async ([open, path], _, cleanup) => {
   lines.value = []
   noTranscript.value = false
   if (!open) return
   const controller = new AbortController()
   cleanup(() => controller.abort())
   try {
-    const res = await fetch(path + '.vtt', { signal: controller.signal })
+    const res = await fetch(path, { signal: controller.signal })
     if (!res.ok) throw Error()
     const blocks = (await res.text()).trim().split(/\r?\n\r?\n/)
     const parsed: { time: number; text: string }[] = []
@@ -133,17 +137,17 @@ watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
     <div class="film-view">
       <div class="stage">
         <button type="button" v-if="!started" class="cover" @click="play(0)">
-          <img :src="base + '.webp'" :alt="narration === 'zh' ? '订单服务的开发授权、存储审批与上线演示海报' : 'Order service development access, storage approval and release demo poster'" decoding="async" width="1280" height="720">
+          <img :src="posterSource" :alt="narration === 'zh' ? '订单服务的开发授权、存储审批与上线演示海报' : 'Order service development access, storage approval and release demo poster'" decoding="async" width="1280" height="720">
           <span class="watch-now"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2Q3 .5 4.3 1.3L14 7Q15.4 8 14 9L4.3 14.7Q3 15.5 3 14Z"/></svg>
             {{ t('播放', 'Play') }}<span>{{ duration }}</span>
           </span>
         </button>
         <video v-else :key="narration" ref="video" controls playsinline preload="metadata"
-          :src="base + '.mp4'" :poster="base + '.webp'" :lang="narration"
+          :src="videoSource" :poster="posterSource" :lang="narration"
           :aria-label="t('KubeBerth 开发授权、存储审批与生产发布演示', 'Development access, storage approval and production release walkthrough')"
           aria-describedby="film-description" @loadedmetadata="seekWhenReady" @timeupdate="updatePosition"
           @playing="failed = false" @error="failed = true">
-          <track default kind="captions" :src="base + '.vtt'" :srclang="narration" :label="narration === 'zh' ? '中文' : 'English'">
+          <track default kind="captions" :src="captionSource" :srclang="narration" :label="narration === 'zh' ? '中文' : 'English'">
         </video>
       </div>
       <nav class="chapters" :aria-label="t('视频章节', 'Video chapters')">
@@ -161,8 +165,8 @@ watch([transcriptOpen, base], async ([open, path], _, cleanup) => {
     <div class="film-links">
       <a :href="page('guide/first-deployment')">{{ t('首次部署指南', 'First deployment guide') }} ↗</a>
       <a :href="page('guide/field-test#demo-recording')">{{ t('录制环境与验证范围', 'Recording environment and scope') }}</a>
-      <a :href="base + '.mp4'">{{ t('打开视频', 'Open MP4') }}</a>
-      <a :href="base + '.vtt'" download>{{ t('下载字幕', 'Download captions') }}</a>
+      <a :href="videoSource">{{ t('打开视频', 'Open MP4') }}</a>
+      <a :href="captionSource" download>{{ t('下载字幕', 'Download captions') }}</a>
     </div>
     <details @toggle="transcriptOpen = ($event.target as HTMLDetailsElement).open">
       <summary>{{ t('阅读旁白文字稿', 'Read transcript') }}</summary>

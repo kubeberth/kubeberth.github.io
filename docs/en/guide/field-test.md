@@ -1,10 +1,10 @@
 # Field test
 
-## December 23 demo recording {#demo-recording}
+## December 24, 2026 live-system demo {#demo-recording}
 
-[Watch the demo](../experience.md#demo-film). This film uses a build from main commit `46e812a`, with a Chinese UI, rather than a released tag. It runs `nginx:1.27-alpine` as a simulated order service in separate development, test and production spaces on one isolated k3s `v1.33.9+k3s1` cluster.
+[Watch the demo](../experience.md#demo-film). This film uses a build from main commit `46e812a`, with a Chinese UI, rather than a released tag. It combines real kubectl output excerpts executed by Codex, high-resolution frame-by-frame captures of actual console interactions, and narration. Captures include real hover, button-down, click and result states. Nginx simulates an order service in separate development, test and production namespaces on one isolated k3s cluster.
 
-The film combines excerpts of real CLI output executed by Codex with console operation recordings. The command excerpts come from a later rerun, not the original approval timestamps or an AI chat screenshot. A 20Gi storage request exceeds the 10Gi automatic approval limit and requires human review. After test workload readiness and version checks, an administrator approves the production release, which reaches Ready 1/1.
+A 20Gi storage request exceeds the 10Gi automatic approval limit and requires human review. After approval, the demo PVC waited for binding because its storage class did not match the reserved volume. The administrator corrected the reserved volume's storage class, then verified that both PVC and PV were Bound. After test workload readiness and version checks, an administrator approved the production release, which reached Ready 1/1.
 
 Images were not all pinned by digest. Service connectivity and order business flows were not tested end to end. To reproduce the setup, start with the [first deployment guide](./first-deployment.md) and configure the spaces and approval limit above.
 
