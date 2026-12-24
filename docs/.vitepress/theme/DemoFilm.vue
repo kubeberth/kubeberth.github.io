@@ -191,11 +191,17 @@ watch([transcriptOpen, captionSource], async ([open, path], _, cleanup) => {
 .kb-film :is(button, summary, a, video):focus-visible { outline: 3px solid var(--vp-c-brand-1); outline-offset: 3px; }
 .languages button { padding: 5px 15px; font-size: 14px; line-height: 24px; font-weight: 620; color: var(--kb-body); border-radius: 9px; }
 .languages [aria-pressed="true"] { background: var(--kb-action); color: #fff; }
-.stage { position: relative; background: #0a142b; border-radius: 17px; box-shadow: 0 8px 30px -15px #03123973; }
+.film-view { container-type: inline-size; container-name: film; }
+.stage { box-sizing: content-box; padding-bottom: var(--film-controls-space, 0px); position: relative; background: #0a142b; border-radius: 17px; box-shadow: 0 8px 30px -15px #03123973; }
 .stage, video, .cover, .cover img { display: block; width: 100%; aspect-ratio: 16/9; height: auto; }
 video, .cover, .cover img { border-radius: inherit; }
-.cover { position: relative; }
-.watch-now { position: absolute; left: 6%; bottom: 15%; gap: .6em; background: #72f0d6; padding: .62em 1.05em; line-height: 1.3; font-size: clamp(14px, 2vw, 21px); font-weight: 720; color: #102440; border-radius: 8em; box-shadow: 0 3px 20px #061c3773; opacity: 0.96; }
+/* The content box stays 16:9; padding reserves controls below the image. */
+.stage > :is(video, .cover) { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+.stage video { object-fit: contain; object-position: var(--film-object-position, center); }
+.stage video:fullscreen { width: 100%; height: 100%; object-position: center; }
+.cover img { position: absolute; top: 0; left: 0; height: auto; }
+.cover { background: #0a142b; }
+.watch-now { position: absolute; left: var(--watch-left, 6%); bottom: var(--watch-bottom, 15%); transform: var(--watch-transform, none); white-space: nowrap; gap: .6em; background: #72f0d6; padding: .62em 1.05em; line-height: 1.3; font-size: clamp(14px, 2vw, 21px); font-weight: 720; color: #102440; border-radius: 8em; box-shadow: 0 3px 20px #061c3773; opacity: 0.96; }
 .watch-now span { font-size: .87em; font-weight: 540; font-variant-numeric: tabular-nums; color: #154a52; border-left: 1px solid #14555555; padding-left: .68em; }
 .cover:hover .watch-now { background: white; opacity: 1; }
 .chapters { margin: 20px 0 17px; display: grid; gap: 8px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -218,12 +224,33 @@ li { display: grid; grid-template-columns: 45px 1fr; align-items: baseline; gap:
   .film-top { margin-bottom: 10px; }
   .stage { border-radius: 10px; }
   .languages button { padding: 4px 10px; font-size: 13px; }
-  .watch-now { font-size: 13px; bottom: 11%; }
+  .watch-now { font-size: 13px; }
   .watch-now svg { width: 13px; height: 13px; }
   .chapters { margin-block: 15px; }
   .chapters button { padding-inline: 3px; font-size: 13px; }
 }
 @media (max-width: 380px) {
   .chapters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container film (max-width: 530px) {
+  .stage {
+    --film-controls-space: 90px;
+    --film-object-position: top;
+    --watch-left: 50%;
+    --watch-bottom: 45px;
+    --watch-transform: translate(-50%, 50%);
+  }
+}
+/* Browsers without container queries retain the viewport-based trigger. */
+@supports not (container-type: inline-size) {
+  @media (max-width: 530px) {
+    .stage {
+      --film-controls-space: 90px;
+      --film-object-position: top;
+      --watch-left: 50%;
+      --watch-bottom: 45px;
+      --watch-transform: translate(-50%, 50%);
+    }
+  }
 }
 </style>
