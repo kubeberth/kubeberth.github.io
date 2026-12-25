@@ -7,7 +7,7 @@ const en = computed(() => props.locale === 'en')
 const t = (zh: string, english: string) => (en.value ? english : zh)
 const docLink = (path: string) => withBase((en.value ? '/en/' : '/') + path)
 
-type TabKey = 'overview' | 'aikit' | 'spaces' | 'releases' | 'audit'
+type TabKey = 'overview' | 'lead' | 'aikit' | 'spaces' | 'releases' | 'audit'
 
 interface ShowcaseTab {
   key: TabKey
@@ -24,22 +24,36 @@ interface ShowcaseTab {
 const tabs = computed<ShowcaseTab[]>(() => [
   {
     key: 'overview',
-    label: t('工作台', 'Workbench'),
-    badge: t('多角色视角', 'Role-aware'),
+    label: t('全局指挥台', 'Admin Deck'),
+    badge: t('闭环态势', 'Closed-Loop'),
     route: '#/overview',
     caption: t(
-      '分角色呈现集群底座健康、多团队资源预算预警、待办审批、近 24 小时 AI 护栏拦截与发布通道进度。',
-      'Role-aware workbench unifying cluster health, team resource budget alerts, approvals, 24h AI guardrail blocks, and release progress.'
+      '平台管理员视角：一屏掌控四段 AI 交付闭环态势、多团队双层资源预算水位预警与近 24h AI 护栏 403 实时拦截墙。',
+      'Platform Admin cockpit unifying 4-stage AI delivery telemetry, multi-team two-tier budget alerts, and a live 24h AI 403 guardrail intercept wall.'
     ),
     docPath: 'guide/first-deployment',
     docLabel: t('首次部署指南', 'First deployment guide'),
-    alt: t('KubeBerth 新版工作台实景：展示集群底座、团队资源预算预警、空间规模与近期发布通道', 'KubeBerth Workbench showing cluster bar, team budget alerts, space capacity, and release tracks'),
+    alt: t('KubeBerth 全局指挥工作台实景：四段 AI 交付闭环态势、多团队双层预算矩阵与 403 实时拦截墙', 'KubeBerth Admin Cockpit showing 4-stage AI delivery telemetry, multi-team budget matrix, and 403 guardrail wall'),
     icon: 'M3 3h8v8H3V3Zm10 0h8v5h-8V3ZM3 13h8v8H3v-8Zm10-3h8v11h-8V10Z',
+  },
+  {
+    key: 'lead',
+    label: t('团队负责人', 'Team Lead'),
+    badge: t('分角色视角', 'Role-Aware'),
+    route: '#/overview?role=lead',
+    caption: t(
+      '业务负责人专属指挥台：聚焦本团队 CPU/内存/存储/Pod 配额余量、三环境版本晋级流水线、团队 AI 武器库与成员实名授权。',
+      'Team Lead launchpad tailored to team quota headroom, 3-stage release promotion pipelines, team AI Kit standards, and active member grants.'
+    ),
+    docPath: 'guide/ai-workflow',
+    docLabel: t('了解团队与 AI 协作流', 'Team & AI workflow'),
+    alt: t('KubeBerth 团队负责人指挥台实景：聚焦团队配额余量、版本晋级流水线与成员 AI 接入包', 'KubeBerth Team Lead cockpit showing team quota headroom, release promotion pipeline, and active AI grants'),
+    icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
   },
   {
     key: 'aikit',
     label: t('Skill 与 MCP', 'Skills & MCP'),
-    badge: t('统一接入包', 'Team AI Kit'),
+    badge: t('统一接入包', 'AI Kit'),
     route: '#/teams/aikit',
     caption: t(
       '按团队统一装配内置与自定义规范 Skill 及受控 MCP 目录，随 AI 接入包或 kubeberth sync 自动同步，规则与凭据严格分离。',
@@ -52,8 +66,8 @@ const tabs = computed<ShowcaseTab[]>(() => [
   },
   {
     key: 'spaces',
-    label: t('空间与拓扑', 'Spaces & Topology'),
-    badge: t('15 类资源', '15 K8s Kinds'),
+    label: t('空间与拓扑', 'Spaces'),
+    badge: t('15 类资源', '15 Kinds'),
     route: '#/spaces',
     caption: t(
       '一屏纳管 15 类 K8s 运维资源（工作负载、网络、存储、密钥盲引、HPA/PDB）与 12+ 微服务零交叉调用拓扑。',
@@ -67,7 +81,7 @@ const tabs = computed<ShowcaseTab[]>(() => [
   {
     key: 'releases',
     label: t('版本发布', 'Releases'),
-    badge: t('12 类快照', '12-Kind Snap'),
+    badge: t('12 类快照', '12-Kind'),
     route: '#/releases',
     caption: t(
       '锁定 12 类资源不可变快照，沿开发 → 测试验收 → 生产审批可控晋级，支持变更 Diff、实时滚动监控与一键回滚。',
@@ -80,8 +94,8 @@ const tabs = computed<ShowcaseTab[]>(() => [
   },
   {
     key: 'audit',
-    label: t('操作审计', 'Audit Log'),
-    badge: t('403 全留痕', 'Full Trail'),
+    label: t('操作审计', 'Audit'),
+    badge: t('403 全留痕', '403 Trail'),
     route: '#/audit',
     caption: t(
       '所有 AI-kubectl 403 越权拦截、MCP 工具调用、审批决定与控制台运维操作全链路留痕，支持按任务号与凭据溯源。',
@@ -213,9 +227,10 @@ onBeforeUnmount(restoreScroll)
   display: inline-flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   padding: 5px;
   margin-inline: auto;
+  max-width: 100%;
   border-radius: 14px;
   background: color-mix(in srgb, var(--kb-wash) 88%, var(--vp-c-bg));
   border: 1px solid var(--kb-line);
@@ -225,23 +240,24 @@ onBeforeUnmount(restoreScroll)
 .kb-showcase-tabs button {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 0 13px;
+  gap: 5.5px;
+  min-height: 38px;
+  padding: 0 10px;
   border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--kb-body);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 620;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color .18s, color .18s, border-color .18s, box-shadow .18s;
 }
 
 .tab-micro {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
-  padding: 2px 7px;
+  padding: 1.5px 6px;
   border-radius: 999px;
   color: var(--kb-body);
   background: color-mix(in srgb, var(--kb-line) 55%, transparent);
