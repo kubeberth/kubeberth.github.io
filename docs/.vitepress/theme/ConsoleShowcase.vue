@@ -24,35 +24,35 @@ interface ShowcaseTab {
 const tabs = computed<ShowcaseTab[]>(() => [
   {
     key: 'overview',
-    label: t('全局指挥台', 'Admin Deck'),
-    badge: t('闭环态势', 'Closed-Loop'),
+    label: t('工作台', 'Workbench'),
+    badge: t('管理员视角', 'Admin'),
     route: '#/overview',
     caption: t(
-      '平台管理员视角：一屏掌控四段 AI 交付闭环态势、多团队双层资源预算水位预警与近 24h AI 护栏 403 实时拦截墙。',
-      'Platform Admin cockpit unifying 4-stage AI delivery telemetry, multi-team two-tier budget alerts, and a live 24h AI 403 guardrail intercept wall.'
+      '平台管理员工作台：一屏查看团队 Skill & MCP 接入包、多团队双层资源预算预警与近 24h AI 护栏 403 拦截实录。',
+      'Platform Admin workbench unifying team AI kits, multi-team two-tier budget alerts, and 24h AI 403 guardrail blocks.'
     ),
     docPath: 'guide/first-deployment',
     docLabel: t('首次部署指南', 'First deployment guide'),
-    alt: t('KubeBerth 全局指挥工作台实景：四段 AI 交付闭环态势、多团队双层预算矩阵与 403 实时拦截墙', 'KubeBerth Admin Cockpit showing 4-stage AI delivery telemetry, multi-team budget matrix, and 403 guardrail wall'),
+    alt: t('KubeBerth 工作台（管理员视角）：展示多团队资源预算矩阵与 403 拦截实录', 'KubeBerth Workbench (Admin view) showing multi-team budget matrix and 403 guardrail blocks'),
     icon: 'M3 3h8v8H3V3Zm10 0h8v5h-8V3ZM3 13h8v8H3v-8Zm10-3h8v11h-8V10Z',
   },
   {
     key: 'lead',
-    label: t('团队负责人', 'Team Lead'),
-    badge: t('分角色视角', 'Role-Aware'),
+    label: t('团队工作台', 'Team Lead'),
+    badge: t('负责人视角', 'Lead'),
     route: '#/overview?role=lead',
     caption: t(
-      '业务负责人专属指挥台：聚焦本团队 CPU/内存/存储/Pod 配额余量、三环境版本晋级流水线、团队 AI 武器库与成员实名授权。',
-      'Team Lead launchpad tailored to team quota headroom, 3-stage release promotion pipelines, team AI Kit standards, and active member grants.'
+      '团队负责人工作台：聚焦本团队 CPU/内存/存储/Pod 配额余量、三环境版本晋级进度与成员 AI 接入包。',
+      'Team Lead workbench tailored to team quota headroom, 3-stage release promotion pipelines, and active member AI packs.'
     ),
     docPath: 'guide/ai-workflow',
     docLabel: t('了解团队与 AI 协作流', 'Team & AI workflow'),
-    alt: t('KubeBerth 团队负责人指挥台实景：聚焦团队配额余量、版本晋级流水线与成员 AI 接入包', 'KubeBerth Team Lead cockpit showing team quota headroom, release promotion pipeline, and active AI grants'),
+    alt: t('KubeBerth 工作台（团队负责人视角）：聚焦团队配额余量、版本晋级与成员 AI 接入包', 'KubeBerth Workbench (Team Lead view) showing team quota headroom, release promotion, and active AI packs'),
     icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
   },
   {
     key: 'aikit',
-    label: t('Skill 与 MCP', 'Skills & MCP'),
+    label: t('Skill 市场', 'Skill Market'),
     badge: t('统一接入包', 'AI Kit'),
     route: '#/teams/aikit',
     caption: t(
