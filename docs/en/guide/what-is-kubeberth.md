@@ -1,6 +1,6 @@
 # About KubeBerth
 
-**AI Writes Code. KubeBerth Ships It. — The AI-native development, runtime, and delivery platform for Kubernetes.**
+**Cloud-Native Delivery, Redefined for the AI Era — unite team Skills, MCP toolchains, governed Kubernetes sandboxes, and production releases in one loop.**
 
 KubeBerth unites **team standards (Skill Market) + toolchains (MCP Catalog) + governed Kubernetes sandboxes + immutable staged releases + white-box Helm delivery** in one loop. Developers build and verify inside scoped sandboxes using Cursor, Claude Code, Codex, or Antigravity; when requests pass through KubeBerth, the platform checks permissions, quotas, and guardrails before forwarding them to Kubernetes and recording audit trails. KubeBerth governs only requests routed through it.
 

@@ -75,7 +75,7 @@ export default defineConfig({
     root: {
       label: '简体中文',
       lang: 'zh-CN',
-      description: 'AI 写代码，KubeBerth 管交付。面向 AI 时代的云原生开发、运行与交付平台——把团队 Skill、MCP、受控 K8s 沙箱与生产发布收进同一条闭环。',
+      description: '重新定义 AI 时代的云原生研发与交付——把团队 Skill、MCP、受控 K8s 沙箱与生产发布收进同一条闭环，让 AI 自由构建，让生产绝对可控。',
       themeConfig: {
         ...navigation(false),
         sidebarMenuLabel: '菜单',
@@ -90,7 +90,7 @@ export default defineConfig({
     en: {
       label: 'English',
       lang: 'en-US',
-      description: 'AI Writes Code. KubeBerth Ships It. The AI-native development, runtime, and delivery platform for Kubernetes — uniting team Skills, MCP toolchains, governed sandboxes, and production releases.',
+      description: 'Cloud-Native Delivery, Redefined for the AI Era — unite team Skills, MCP toolchains, governed Kubernetes sandboxes, and production releases in one loop.',
       themeConfig: navigation(true),
     },
   },

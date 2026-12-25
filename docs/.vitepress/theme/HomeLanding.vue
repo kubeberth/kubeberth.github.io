@@ -174,16 +174,16 @@ const roleCards = computed(() => [
         </a>
 
         <h1 class="kb-hero-title">
-          <span class="kb-title-intro">{{ t('AI 写代码，', 'AI Writes Code.') }}</span>
-          <span class="kb-title-focus">{{ t('KubeBerth 管交付', 'KubeBerth Ships It.') }}</span>
+          <span class="kb-title-intro">{{ t('重新定义 AI 时代的', 'Cloud-Native Delivery,') }}</span>
+          <span class="kb-title-focus">{{ t('云原生研发与交付', 'Redefined for the AI Era') }}</span>
         </h1>
 
         <p class="kb-hero-lead">
           <template v-if="!en">
             <span>把团队 Skill、MCP、受控 K8s 沙箱与生产发布收进同一条闭环，</span>
-            <span>重新定义 AI 时代的云原生交付模式——让 AI 自由构建，让生产绝对可控。</span>
+            <span>让 AI 自由构建，让生产绝对可控。</span>
           </template>
-          <template v-else>The AI-native development, runtime, and delivery platform for Kubernetes — uniting team Skills, MCP toolchains, governed sandboxes, and production releases in one loop.</template>
+          <template v-else>Unite team Skills, MCP toolchains, governed Kubernetes sandboxes, and production releases in one loop — let AI build freely, keep production in control.</template>
         </p>
 
         <div class="kb-actions">

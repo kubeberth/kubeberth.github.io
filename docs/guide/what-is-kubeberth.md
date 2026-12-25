@@ -1,6 +1,6 @@
 # 认识 KubeBerth
 
-**AI 写代码，KubeBerth 管交付——面向 AI 时代的云原生开发、运行与交付平台。**
+**重新定义 AI 时代的云原生研发与交付——把团队 Skill、MCP、受控 K8s 沙箱与生产发布收进同一条闭环，让 AI 自由构建，让生产绝对可控。**
 
 KubeBerth 把**团队规范（Skill 市场）+ 工具链（MCP 目录）+ 受控 Kubernetes 沙箱 + 不可变分级发布 + 白盒 Helm 交付**收进同一条闭环。开发者可以用 Cursor、Claude Code、Codex 或 Antigravity 在隔离空间里高效构建与自测；请求经过 KubeBerth 时，平台先检查权限、配额与护栏，再交给 Kubernetes 执行，并留存全链路操作审计。KubeBerth 只管控通过它的请求。
 
