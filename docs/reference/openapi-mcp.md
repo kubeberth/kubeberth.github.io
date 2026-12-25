@@ -24,7 +24,8 @@ curl -sS "$KB_API/space" -H "Authorization: Bearer $KB_TOKEN"
 
 | 方法与路径 | 用途和返回字段 |
 | --- | --- |
-| `GET /space` | 查看空间、集群、团队、配额、护栏、审批联系人和已分配的 `allocated.volumes`、`allocated.routes` |
+| `GET /space` | 查看空间、集群、团队、配额、护栏、审批联系人、`aiKit` 能力包摘要及已分配的 `allocated.volumes`、`allocated.routes` |
+| `GET /ai-kit` | 拉取当前空间所属团队的 Skill 列表、外部 MCP 零明文模板（`mcpTemplateJson`）、`kitHash` 与纯规则同步归档（`syncPackB64`），不含任何私密凭据 |
 | `GET /space/diagnose` | 汇总异常 Pod、近期日志、Warning 事件和服务端点健康度，详见[脱敏范围](../guide/secret-vault.md) |
 | `GET /secrets` | 在 `items` 中返回 Secret 元数据，省略字段值 |
 | `POST /requests` | 提交存储、路由、配额或应急 NodePort 申请 |

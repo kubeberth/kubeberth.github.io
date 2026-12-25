@@ -24,7 +24,8 @@ All paths below are relative to `/openapi/v1`. Use `Content-Type: application/js
 
 | Method and path | Purpose and response |
 | --- | --- |
-| `GET /space` | Space, cluster, team, quota, guardrails, approver, `allocated.volumes` and `allocated.routes` |
+| `GET /space` | Space, cluster, team, quota, guardrails, approver, `aiKit` summary, `allocated.volumes` and `allocated.routes` |
+| `GET /ai-kit` | Fetch the space team's bound Skills, credential-free `mcpTemplateJson`, `kitHash`, and rules-only sync archive (`syncPackB64`) with zero private credentials |
 | `GET /space/diagnose` | Unhealthy Pods, recent logs, Warning events and Service endpoint health. See [redaction coverage](../guide/secret-vault.md) |
 | `GET /secrets` | Secret metadata in `items`, omitting values |
 | `POST /requests` | Request storage, a route, a quota change or an emergency NodePort |

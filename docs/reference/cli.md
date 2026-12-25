@@ -97,11 +97,27 @@ kubectl --kubeconfig ./.kubeberth/kubeconfig.yaml get pods
 | `--password` | 空 | 可选的门户登录密码，设置时至少 6 个字符 |
 | `--template` | 首个可用模板 | 空间模板 ID |
 | `--space` | `<username>-dev` | 开发空间名称 |
-| `--output-dir` | `./.kubeberth` | 写入 `kubeconfig.yaml`、`SKILL.md` 和 `mcp.json`，已有同名文件会被覆盖 |
+| `--output-dir` | `./.kubeberth` | 写入 `kubeconfig.yaml`、`SKILL.md`、团队 `skills/*/SKILL.md`、`mcp/mcp.template.json` 与 `install-ai-env.sh`，已有同名文件会被覆盖 |
 
 ::: warning 保护接入包
 将接入文件保存在只有本人可读的目录，避免上传、粘贴或交给助手读取。授权轮换或续期后，使用新接入包更新客户端。命令行参数可能出现在进程列表中，共享环境可改用 **我的开发环境**。
 :::
+
+## `kubeberth sync`
+
+无需轮换 Token，拉取所属团队最新绑定的 Skill 规范与零明文 MCP 模板到本地目录。详见[团队 Skill 与 MCP 接入包](../guide/ai-kit.md)。
+
+```bash
+source ~/.kubeberth/spaces/<namespace>/kubeberth.env
+kubeberth sync --server "$KB_API" --token "$KB_TOKEN"
+```
+
+| 参数 | 默认值 | 作用 |
+|---|---|---|
+| `--server` | 读取 `KB_API` | KubeBerth 服务端地址（或带 `/openapi/v1` 的地址） |
+| `--token` | 读取 `KB_TOKEN` | 空间接入授权 Bearer Token（仅用于拉取规则，不会轮换凭据） |
+| `--dir` | `~/.kubeberth/ai-kit` | 解压写入 `skills/*/SKILL.md`、`mcp/mcp.template.json`、`mcp/clients.md` 与 `install-ai-env.sh` 的目录 |
+| `--ca-file` | 空 | 私有 HTTPS CA 公开证书 PEM 路径 |
 
 ## `kubeberth doctor`
 

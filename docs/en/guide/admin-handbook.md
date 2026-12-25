@@ -16,10 +16,11 @@ Have a teammate open the console URL from their own computer. If only the server
 
 Open **Teams & Access** and complete these steps.
 
-1. Open **Teams & Approvers → New Team**, set quotas and fill in **Approver Name** and **Approver Contact**. Select **Save**. Pending resource requests include those contact details. A member’s role and access grants determine what they may do.
-2. Open **Space Templates → New Space Template**. Select a development cluster, set CPU, memory and storage limits, choose a lifetime and limit active spaces per member. Keep the required guardrails. Under **Token Preset**, choose **Read-Only Inspector** (`readonly`) for inspection or **Controlled Deploy (No Exec / Raw Secrets)** (`deploy`) for deployment. Optionally select a registry and sleep schedule, then select **Create**.
-3. Open **Team invites → Generate Team Invite**. Select the team and role (**DEV**, **PM** or **QA**), review **Max Uses** and **Valid Days**, then select **Create**. Select **Copy Portal Link** in the list and share it privately with the intended member.
-4. Ask the member to [claim a space and verify access](./ai-workflow.md) through **My development environments** (`/#/portal`) or `kubeberth login`.
+1. Open **Teams → New Team**, configure hard team resource budgets (CPU, memory, storage, and Pod caps enforced across all spaces in the team, with ≥85% alerts on the Workbench), and fill in **Approver Name** and **Approver Contact**. Members can belong to multiple teams with independent per-team roles (`lead / dev / qa / viewer`).
+2. Open **Teams & Access → Skills & MCP** to bind built-in or custom team Skills, catalog credential-free external MCPs, and add team instructions shipped automatically in every Access Pack. See [Team AI Kit](./ai-kit.md).
+3. Open **Spaces → Space Templates → New Space Template**. Select a development cluster, set CPU, memory and storage limits, choose a lifetime and limit active spaces per member. Keep the required guardrails. Under **Token Preset**, choose **Read-Only Inspector** (`readonly`) for inspection or **Controlled Deploy (No Exec / Raw Secrets)** (`deploy`) for deployment. Optionally select a registry and sleep schedule, then select **Create**.
+4. Open **Members → Generate Team Invite**. Select the team and role (**DEV**, **PM** or **QA**), review **Max Uses** and **Valid Days**, then select **Create**. Select **Copy Portal Link** in the list and share it privately with the intended member.
+5. Ask the member to [claim a space and verify access](./ai-workflow.md) through **My development environments** (`/#/portal`) or `kubeberth login`.
 
 **Check template visibility** — The Beta 3 template form has no team selector. Templates created by a platform administrator are available to all teams by default. In a separate browser profile or private window, sign in as a member of each team you need to check. In **My development environments**, verify the team name and the templates under **Request a development environment**. You can check visibility without submitting a request.
 
@@ -50,6 +51,7 @@ Failed automatic provisioning can also send a request to manual review. Check **
 
 ## 5. Maintain existing spaces
 
+- Inside a **Project Space**, inspect the zero-crossing microservice topology (with upstream/downstream path focus and fullscreen zoom) and manage 15 Kubernetes resource kinds (Deployment, StatefulSet, DaemonSet, CronJob, Job, Service, Ingress, HTTPRoute, ConfigMap KV form, Secret Vault, PVC, HPA form, PDB, NetworkPolicy, and ServiceAccount) with direct form/YAML editing, scaling, and restarts in non-production spaces.
 - In **Guardrails & Quota**, review the rules for direct storage creation, external exposure, `hostPath` mounts and deleting stateful resources.
 - Configure optional Secret / ServiceAccount allowlists and automount restrictions per space. Use listed and unlisted names to check allowed and denied workloads. Before enabling egress restrictions, review DNS and application dependencies. Test actual connectivity afterward. See [control scope](./control-scope.md).
 - Enter sensitive values in **Secret Vault** and reference them in workloads with `secretKeyRef`. See [secret references and log redaction](./secret-vault.md).

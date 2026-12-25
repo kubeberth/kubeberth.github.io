@@ -7,7 +7,7 @@ const en = computed(() => props.locale === 'en')
 const t = (zh: string, english: string) => (en.value ? english : zh)
 const docLink = (path: string) => withBase((en.value ? '/en/' : '/') + path)
 
-type TabKey = 'overview' | 'approvals' | 'releases' | 'production' | 'audit'
+type TabKey = 'overview' | 'aikit' | 'spaces' | 'releases' | 'audit'
 
 interface ShowcaseTab {
   key: TabKey
@@ -26,64 +26,64 @@ const tabs = computed<ShowcaseTab[]>(() => [
     label: t('工作台', 'Workbench'),
     route: '#/overview',
     caption: t(
-      '一眼看清开发 → 测试 → 生产交付进度、待审批事项与最近操作。',
-      'Track dev → test → prod delivery progress, pending approvals, and recent activity in one view.'
+      '分角色呈现集群底座健康、多团队资源预算预警、待办审批、近 24 小时 AI 护栏拦截与发布通道进度。',
+      'Role-aware workbench unifying cluster health, team resource budget alerts, approvals, 24h AI guardrail blocks, and release progress.'
     ),
     docPath: 'guide/first-deployment',
     docLabel: t('首次部署指南', 'First deployment guide'),
-    alt: t('KubeBerth 工作台真实界面：展示开发、测试、生产交付进度与待办审批', 'KubeBerth Workbench showing dev, test, and prod delivery progress and pending approvals'),
+    alt: t('KubeBerth 新版工作台实景：展示集群底座、团队资源预算预警、空间规模与近期发布通道', 'KubeBerth Workbench showing cluster bar, team budget alerts, space capacity, and release tracks'),
     icon: 'M3 3h8v8H3V3Zm10 0h8v5h-8V3ZM3 13h8v8H3v-8Zm10-3h8v11h-8V10Z',
   },
   {
-    key: 'approvals',
-    label: t('审批中心', 'Approvals'),
-    route: '#/approvals',
+    key: 'aikit',
+    label: t('Skill 与 MCP', 'Skills & MCP'),
+    route: '#/teams/aikit',
     caption: t(
-      '规则条实时同步集群自动审批上限，支持按「待我处理 / 我提交的」清晰分流。',
-      'Live policy banner reflects real cluster limits with clear queues for your reviews and requests.'
+      '按团队统一装配内置与自定义规范 Skill 及受控 MCP 目录，随 AI 接入包或 kubeberth sync 自动同步，规则与凭据严格分离。',
+      'Curate built-in and team Skills plus governed MCP catalogs per team, delivered via Access Packs or kubeberth sync with zero plaintext credentials.'
     ),
-    docPath: 'guide/tri-color-approvals',
-    docLabel: t('查看审批规则', 'Approval rules'),
-    alt: t('KubeBerth 审批中心真实界面：实时显示自动审批规则和存储卷人工审批卡片', 'KubeBerth Approvals Center showing live policy banner and manual PVC review card'),
-    icon: 'M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+    docPath: 'guide/ai-kit',
+    docLabel: t('了解团队 AI 接入包', 'Team AI Kit guide'),
+    alt: t('KubeBerth 团队 Skill 市场与 MCP 目录界面：按团队装配基础规范并自动随接入包下发', 'KubeBerth Team Skill Market & MCP Catalog curating team standards for every Access Pack'),
+    icon: 'M12 3l2.2 4.5L19 8.2l-3.5 3.4.8 4.9L12 14.2 7.7 16.5l.8-4.9L5 8.2l4.8-.7L12 3Z',
+  },
+  {
+    key: 'spaces',
+    label: t('空间与拓扑', 'Spaces & Topology'),
+    route: '#/spaces',
+    caption: t(
+      '一屏纳管 15 类 K8s 运维资源（工作负载、网络、存储、密钥盲引、HPA/PDB）与 12+ 微服务零交叉调用拓扑。',
+      'Manage 15 Kubernetes resource kinds (workloads, networking, storage, blind-ref secrets, HPA/PDB) alongside a zero-crossing microservice topology.'
+    ),
+    docPath: 'guide/admin-handbook',
+    docLabel: t('查看空间与运维能力', 'Space & ops handbook'),
+    alt: t('KubeBerth 项目空间与 12 微服务应用拓扑实景：展示入口、服务、工作负载与密钥盲引关系', 'KubeBerth Project Space detail and 12-microservice application topology from ingress to workloads and Secret Vault'),
+    icon: 'M4 6h5v4H4V6Zm11-2h5v4h-5V4Zm0 10h5v4h-5v-4ZM9 8h3a2 2 0 0 1 2 2v6h1M12 10V6h3',
   },
   {
     key: 'releases',
     label: t('版本发布', 'Releases'),
     route: '#/releases',
     caption: t(
-      '固定镜像摘要跨开发、测试、生产晋级，发布前可预览变更并保留既有数据卷。',
-      'Promote pinned image digests across dev, test, and prod with diff previews that retain existing PVCs.'
+      '锁定 12 类资源不可变快照，沿开发 → 测试验收 → 生产审批可控晋级，支持变更 Diff、实时滚动监控与一键回滚。',
+      'Promote 12-kind immutable snapshots across dev → test sign-off → prod approval with manifest diff, live rollout tracking, and rollback.'
     ),
     docPath: 'guide/releases',
     docLabel: t('了解发布通道', 'Release tracks'),
-    alt: t('KubeBerth 版本发布真实界面：三环境发布通道与版本晋级记录', 'KubeBerth Releases view showing three-stage release tracks and promotion history'),
+    alt: t('KubeBerth 版本发布实景：12 微服务三环境发布通道、生产保护锁与回滚记录', 'KubeBerth Releases view showing 12-microservice three-stage release tracks, production lock, and rollback'),
     icon: 'M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
-  },
-  {
-    key: 'production',
-    label: t('生产应用', 'Production'),
-    route: '#/production',
-    caption: t(
-      '生产空间默认禁止 AI 直写，由管理员和运维人工核验、重启、扩缩容或恢复配置。',
-      'Production spaces lock direct AI writes so operators control verification, restarts, scaling, and restores.'
-    ),
-    docPath: 'guide/production',
-    docLabel: t('管理生产应用', 'Production operations'),
-    alt: t('KubeBerth 生产应用真实界面：受保护生产服务管理与验证视图', 'KubeBerth Production view showing protected service controls and verification'),
-    icon: 'M12 2 3.5 5v6c0 5 3.5 8.5 8.5 11 5-2.5 8.5-6 8.5-11V5L12 2Z',
   },
   {
     key: 'audit',
     label: t('操作审计', 'Audit Log'),
     route: '#/audit',
     caption: t(
-      '所有 AI 工具调用、403 越权拦截、审批决定与发布操作均留痕可追溯。',
-      'Every AI tool call, 403 guardrail block, approval decision, and release event is fully traceable.'
+      '所有 AI-kubectl 403 越权拦截、MCP 工具调用、审批决定与控制台运维操作全链路留痕，支持按任务号与凭据溯源。',
+      'Every AI-kubectl 403 block, MCP tool call, approval decision, and console action is recorded with credential and task-ID traceability.'
     ),
     docPath: 'guide/control-scope',
     docLabel: t('了解管控范围', 'Control scope'),
-    alt: t('KubeBerth 操作审计真实界面：记录工具调用、403 拦截与审批历史', 'KubeBerth Audit Log showing tool calls, 403 blocks, and approval history'),
+    alt: t('KubeBerth 操作审计实景：清晰区分 AI-kubectl 护栏拦截、审批决定与控制台运维操作', 'KubeBerth Audit Log highlighting AI-kubectl 403 blocks, approvals, and console operations'),
     icon: 'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4',
   },
 ])
@@ -149,7 +149,7 @@ onBeforeUnmount(restoreScroll)
         </div>
         <span class="kb-live-pill">
           <i></i>
-          {{ t('k3s 实机界面', 'Real k3s console') }}
+          {{ t('实机控制台界面', 'Real console UI') }}
         </span>
       </div>
 

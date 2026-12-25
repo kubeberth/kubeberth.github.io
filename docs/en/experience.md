@@ -28,7 +28,7 @@ head:
 <section id="console-tour">
   <div class="kb-exp-section-head">
     <h2>Explore the real console</h2>
-    <p>Switch between 5 live screenshots captured from a real k3s cluster without installing anything first.</p>
+    <p>Switch between 5 live screenshots of the console (Workbench, Skills &amp; MCP, Spaces &amp; Topology, Releases, Audit Log) without installing anything first.</p>
   </div>
   <ConsoleShowcase locale="en" />
 </section>

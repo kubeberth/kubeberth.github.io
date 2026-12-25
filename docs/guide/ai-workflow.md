@@ -16,7 +16,9 @@
 
 1. 打开邀请链接或在平台地址后加 `/#/portal`，核对团队和角色，填写邀请码和用户名，点 **加入团队**。团队已启用企业 SSO 时，可从控制台登录页进入。
 2. 在 **我的开发环境** 选择模板，填写 **应用名称**，点 **申请开发环境**。若当前团队没有可申请的开发环境，请联系管理员[检查模板可见范围](./admin-handbook.md)。
-3. 在接入卡片上点 **下载接入包（.zip）**。压缩包包含 `kubeconfig.yaml`、`SKILL.md`、`SKILL.en.md` 和 `README.txt`。使用 MCP 时，另点 **复制 MCP 配置（含凭据）** 并确认，仅粘贴到受信任的本地客户端配置中。
+3. 在接入卡片上点 **下载接入包（.zip）**。新版接入包除 `kubeconfig.yaml`、`SKILL.md` / `SKILL.en.md` 外，还自动随团队附带 `skills/*/SKILL.md`、`mcp/mcp.template.json`（零明文占位符）、`mcp/clients.md` 与 `install-ai-env.sh` 一键装配脚本；详见[团队 Skill 与 MCP 接入包](./ai-kit.md)。使用内置 MCP 时，可直接按脚本或点 **复制 MCP 配置（含凭据）** 并确认，仅粘贴到受信任的本地客户端配置中。
+
+团队更新 Skill 或 MCP 目录后，无需轮换 Token，可直接运行 `kubeberth sync` 或在 `/#/portal` 下载纯规则同步包刷新本机规范。
 
 ### 命令行
 

@@ -28,7 +28,7 @@ head:
 <section id="console-tour">
   <div class="kb-exp-section-head">
     <h2>真实控制台全景预览</h2>
-    <p>无需先装集群，直接切换查看来自 k3s 实机的 5 个核心管理页面。</p>
+    <p>无需先装集群，直接切换查看新版控制台的 5 个核心管理页面（工作台、Skill 与 MCP、空间与拓扑、版本发布、操作审计）。</p>
   </div>
   <ConsoleShowcase locale="zh" />
 </section>

@@ -1,14 +1,14 @@
 # About KubeBerth
 
-**Kubernetes access control and audit**
+**AI Writes Code. KubeBerth Ships It. — The AI-native development, runtime, and delivery platform for Kubernetes.**
 
-Developers can start a deployment with Codex or another AI agent on their own workstation. When a request passes through KubeBerth, the platform checks permissions before forwarding it to Kubernetes. The cluster runs the applications. KubeBerth governs only requests routed through it.
+KubeBerth unites **team standards (Skill Market) + toolchains (MCP Catalog) + governed Kubernetes sandboxes + immutable staged releases + white-box Helm delivery** in one loop. Developers build and verify inside scoped sandboxes using Cursor, Claude Code, Codex, or Antigravity; when requests pass through KubeBerth, the platform checks permissions, quotas, and guardrails before forwarding them to Kubernetes and recording audit trails. KubeBerth governs only requests routed through it.
 
-Take an orders service as an example. Give this connection access to test only, then let the assistant update the test application. Submit a request before making the service publicly accessible. Administrators open the audit log and use a deployment task ID to inspect existing request, approval and resource records. Requested CPU and memory are shown separately from actual usage for the project space.
+For a multi-service team, leads configure hard team budgets and default Skills/MCPs once. Developers claim an isolated dev space and unified Access Pack to start coding against shared team rules. Storage and public routes follow tri-color approvals; once validated, 12-kind immutable snapshots promote across test QA and production approval with live rollout tracking and rollback.
 
-The current KubeBerth beta is **v0.1.0-beta.3**. Developers can use an MCP client such as Codex, or use authorized kubectl and API access to a project space.
+The current public beta release is **v0.1.0-beta.3** (with active source milestones adding Team Skill/MCP Access Packs, multi-team member roles, team budget alerts, and 15-kind space resource operations). Developers can connect MCP clients or scoped `kubectl` / OpenAPI credentials.
 
-For operations after deployment, see [Production operations](./production.md). Team leads can request changes. Administrators and operators review and execute them.
+For operations after deployment, see [Administrator setup](./admin-handbook.md) and [Production operations](./production.md) for topology inspection, space resource operations, and reviewed production changes.
 
 <DemoFilm locale="en" />
 

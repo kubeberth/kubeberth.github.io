@@ -16,7 +16,9 @@ Choose either the portal or the CLI. Both create a new space. You only need one 
 
 1. Open your invite link or append `/#/portal` to the platform URL. Check the team and role, enter the invite code and username, then select **Join Team Now**. If your team uses SSO, start from the console sign-in page.
 2. In **My development environments**, select a template, fill in **Application name** and click **Request a development environment**. If the team has no available environments, ask an administrator to [check template visibility](./admin-handbook.md).
-3. On the access card, select **Download Pack (.zip)**. The archive contains `kubeconfig.yaml`, `SKILL.md`, `SKILL.en.md` and `README.txt`. For MCP, also select **Copy MCP config (sensitive)** and confirm. Paste the configuration only into a trusted local client.
+3. On the access card, select **Download Pack (.zip)**. In addition to `kubeconfig.yaml` and `SKILL.md` / `SKILL.en.md`, the upgraded Access Pack bundles your team's `skills/*/SKILL.md`, credential-free `mcp/mcp.template.json`, `mcp/clients.md`, and `install-ai-env.sh`; see [Team AI Kit (Skills & MCP)](./ai-kit.md). For direct MCP setup, follow the script or select **Copy MCP config (sensitive)** and confirm, pasting only into a trusted local client.
+
+Whenever your team updates Skills or MCP templates, run `kubeberth sync` or download the credential-free sync archive from `/#/portal` without rotating your token.
 
 ### Command line
 

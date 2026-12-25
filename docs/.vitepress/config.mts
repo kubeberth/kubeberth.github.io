@@ -27,6 +27,7 @@ function navigation(en: boolean) {
           page('实机验证记录', 'Field test', 'guide/field-test'),
           page('管理员配置', 'Administrator setup', 'guide/admin-handbook'),
           page('接入 AI Agent', 'Connect an AI agent', 'guide/ai-workflow'),
+          page('团队 Skill 与 MCP 接入包', 'Team AI Kit (Skills & MCP)', 'guide/ai-kit'),
         ],
       },
       {
@@ -74,7 +75,7 @@ export default defineConfig({
     root: {
       label: '简体中文',
       lang: 'zh-CN',
-      description: '让 AI Agent 在授权范围内部署 Kubernetes 应用，按规则申请资源。团队可核对审批与操作记录，由管理员和运维接手生产变更。',
+      description: 'AI 写代码，KubeBerth 管交付。面向 AI 时代的云原生开发、运行与交付平台——把团队 Skill、MCP、受控 K8s 沙箱与生产发布收进同一条闭环。',
       themeConfig: {
         ...navigation(false),
         sidebarMenuLabel: '菜单',
@@ -89,7 +90,7 @@ export default defineConfig({
     en: {
       label: 'English',
       lang: 'en-US',
-      description: 'Scope Kubernetes access for coding agents, review resource requests, trace operations and manage production changes with human approval.',
+      description: 'AI Writes Code. KubeBerth Ships It. The AI-native development, runtime, and delivery platform for Kubernetes — uniting team Skills, MCP toolchains, governed sandboxes, and production releases.',
       themeConfig: navigation(true),
     },
   },

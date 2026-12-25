@@ -97,11 +97,27 @@ kubectl --kubeconfig ./.kubeberth/kubeconfig.yaml get pods
 | `--password` | Empty | Optional portal password, at least six characters if set |
 | `--template` | First available template | Space template ID |
 | `--space` | `<username>-dev` | Development space name |
-| `--output-dir` | `./.kubeberth` | Writes `kubeconfig.yaml`, `SKILL.md` and `mcp.json`, replacing existing files of the same names |
+| `--output-dir` | `./.kubeberth` | Writes `kubeconfig.yaml`, `SKILL.md`, bundled `skills/*/SKILL.md`, `mcp/mcp.template.json`, and `install-ai-env.sh`, replacing matching files |
 
 ::: warning Protect the access pack
 Keep the files in a directory only you can read. Never upload or paste the files or give an assistant access to them. After rotating or renewing a grant, update your client with the new pack. Command arguments may appear in process listings. On shared systems, consider using **My development environments**.
 :::
+
+## `kubeberth sync`
+
+Sync your team's latest bound Skills and credential-free MCP templates locally without rotating your kubeconfig token. See [Team AI Kit](../guide/ai-kit.md).
+
+```bash
+source ~/.kubeberth/spaces/<namespace>/kubeberth.env
+kubeberth sync --server "$KB_API" --token "$KB_TOKEN"
+```
+
+| Flag | Default | Purpose |
+|---|---|---|
+| `--server` | Reads `KB_API` | KubeBerth server base URL (or `/openapi/v1` endpoint) |
+| `--token` | Reads `KB_TOKEN` | Space grant Bearer token (read-only rule sync; does not rotate credentials) |
+| `--dir` | `~/.kubeberth/ai-kit` | Target directory for `skills/*/SKILL.md`, `mcp/mcp.template.json`, `mcp/clients.md`, and `install-ai-env.sh` |
+| `--ca-file` | Empty | Public CA certificate PEM path for private HTTPS verification |
 
 ## `kubeberth doctor`
 
