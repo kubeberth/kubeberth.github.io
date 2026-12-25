@@ -52,78 +52,151 @@ const ecosystem = computed(() => [
   { name: 'MCP & OpenAPI', icon: 'M9 3v4m6-4v4M7 7h10v3a5 5 0 0 1-10 0V7Zm5 8v6' },
 ])
 
-const risks = computed(() => [
-  t('裸给高权限 kubeconfig，AI 一句幻觉就可能误改或删掉共享与生产服务', 'Raw high-privilege kubeconfig lets a single hallucination break shared or production services'),
-  t('团队 AI 规范与 MCP 配置散落在各自电脑里，新人上手慢且质量参差不齐', 'Team AI skills and MCP setups live ad hoc on individual laptops, creating inconsistent output'),
-  t('绕过预算直建大额 PVC、NodePort，Secret 明文直接进入 AI 对话与日志', 'Unchecked PVCs, NodePorts, and plaintext Secrets leak directly into AI context and tool logs'),
-  t('缺乏分级定版与回滚记录，多人共用凭据导致线上故障无法定位责任人', 'Shared credentials and manual deploys leave no immutable release history or clear audit trail'),
-])
-
-const safeguards = computed(() => [
-  t('统一 AI 接入包随团队下发：内置与自定义 Skill + 受控 MCP + 隔离 K8s 沙箱', 'Unified Team AI Kit delivers curated Skills, governed MCP templates, and an isolated K8s sandbox'),
-  t('经平台代理的越权请求实时返回 403 与申请路径，双层预算硬校验 + 三色审批', 'Guardrail proxy returns 403 with request paths; hard team budgets and tri-color approvals stay enforced'),
-  t('密钥保险箱只向 AI 暴露引用名并脱敏日志，规则文件与私有凭据严格分离', 'Secret Vault exposes key names only with masked logs; rules stay strictly separated from credentials'),
-  t('12 类资源不可变快照跨开发 → 测试 → 生产晋级，实时滚动监控、一键回滚与全链路审计', '12-kind immutable snapshots promote across dev → test → prod with live rollout tracking, rollback & audit'),
-])
-
-const paradigmSteps = computed(() => [
+const proofMetrics = computed(() => [
   {
+    value: '6+',
+    label: t('内置与团队 Skill 市场', 'Curated & Team Skills'),
+    sub: t('随接入包与 kubeberth sync 自动同步', 'Auto-delivered via Access Pack & sync'),
+  },
+  {
+    value: '15',
+    label: t('类 K8s 运维资源全纳管', 'Kubernetes Resource Kinds'),
+    sub: t('表单/YAML 运维 + 多微服务零交叉拓扑', 'Form/YAML ops + zero-crossing topology'),
+  },
+  {
+    value: '12',
+    label: t('类资源不可变发布快照', 'Kind Release Snapshots'),
+    sub: t('Diff 预览 · 居中滚动监控 · 一键回滚', 'Diff preview · live rollout · rollback'),
+  },
+  {
+    value: '0',
+    label: t('明文密钥入 AI 上下文', 'Plaintext Secrets in AI'),
+    sub: t('单二进制部署 · 规则与凭据严格分离', 'Single binary · rules & creds separated'),
+  },
+])
+
+type StageKey = 'onboard' | 'govern' | 'promote' | 'deliver'
+const activeStage = ref<StageKey>('onboard')
+
+const loopStages = computed(() => [
+  {
+    key: 'onboard' as StageKey,
     num: '01',
     stage: t('开发接入', 'Onboard'),
-    title: t('领包即开工', 'Claim Pack & Code'),
-    desc: t(
-      '按团队统一装配 Skill 市场、MCP 清单与受控 K8s 沙箱；一行脚本接入 Cursor / Claude Code / Codex / Antigravity，后续规则变更可免轮换 Token 一键同步。',
-      'Curate team Skills, MCP catalogs, and isolated K8s sandboxes once. Connect Cursor, Claude Code, Codex, or Antigravity in seconds and sync rules without rotating tokens.'
+    title: t('领包即开工：Skill + MCP + 隔离沙箱', 'Claim Pack & Code: Skills + MCP + Sandbox'),
+    summary: t(
+      '团队管理员一次配好内置与自定义工程 Skill、零明文外部 MCP 目录与开发空间模板；成员领取接入包后一行脚本装配本机客户端，后续更新规范运行 kubeberth sync 即可免轮换 Token 同步。',
+      'Curate team Skills, credential-free MCP templates, and dev space templates once. Developers configure their local client in one command and refresh updated rules via kubeberth sync without rotating tokens.'
     ),
-    pills: [t('Skill 市场', 'Skill Market'), t('MCP 目录', 'MCP Catalog'), 'kubeberth sync'],
+    bullets: [
+      t('仅根目录 kubeconfig.yaml 含私有凭据（0600 本机保存）', 'Only root kubeconfig.yaml carries credentials (0600 local)'),
+      t('内置 6 套云原生 Skill + 团队自定义 + HTTPS/GitHub 快照导入', '6 built-in cloud-native Skills + team custom & URL snapshot import'),
+      t('MCP 模板强禁明文密钥，敏感头强制 ${KB_TOKEN} / ${ENV_VAR}', 'MCP templates reject plaintext secrets, enforcing ${ENV_VAR} placeholders'),
+    ],
+    docPath: 'guide/ai-kit',
+    docLabel: t('阅读团队 AI 接入包指南', 'Read Team AI Kit guide'),
   },
   {
+    key: 'govern' as StageKey,
     num: '02',
     stage: t('开发态治理', 'Govern'),
-    title: t('护栏与运维纳管', 'Guardrails & Live Ops'),
-    desc: t(
-      '代理实时 403 拦截越权操作，密钥盲引不露明文；运维在控制台一屏纳管 15 类 K8s 资源与多微服务调用拓扑，支持直接表单/YAML 运维。',
-      'Real-time 403 guardrails, blind-reference secrets, and tri-color approvals paired with 15-kind K8s resource management and zero-crossing microservice topology.'
+    title: t('代理实时 403 护栏与 15 类资源运维纳管', 'Real-Time 403 Guardrails & 15-Kind Live Ops'),
+    summary: t(
+      'AI 发起的所有经平台 kubectl 与 /mcp 调用先过护栏代理：生产锁与超额资源实时 403 并附带申请入口；团队双层预算硬校验防刷爆集群；运维人员一屏掌控 15 类资源与零交叉调用拓扑。',
+      'Every proxied kubectl and /mcp request is checked in real time: prod locks and policy breaches return 403 with request paths, team budgets cap cumulative usage, and operators manage 15 resource kinds + topology.'
     ),
-    pills: [t('实时 403', 'Live 403'), t('15 类资源', '15 K8s Kinds'), t('调用拓扑', 'Topology')],
+    bullets: [
+      t('越权写生产、直建大 PVC / NodePort / hostPath 实时返回 403', 'Direct prod writes, large PVCs, NodePorts, and hostPath return 403'),
+      t('双层配额硬校验（团队总预算 ≥ 空间配额和），≥85% 工作台预警', 'Hard team budget caps with ≥85% alerts across multi-team roles'),
+      t('15 类 K8s 资源表单/YAML 编辑 + 密钥保险箱盲引脱敏', '15-kind form/YAML editing + Secret Vault blind refs & log redaction'),
+    ],
+    docPath: 'guide/guardrail-proxy',
+    docLabel: t('了解护栏与审批机制', 'Explore guardrails & approvals'),
   },
   {
+    key: 'promote' as StageKey,
     num: '03',
     stage: t('分级推进', 'Promote'),
-    title: t('不可变发布与回滚', 'Immutable Promotion'),
-    desc: t(
-      '开发定版 → 测试验收 → 生产审批，覆盖 12 类核心资源快照与清单 Diff；升级/回滚过程居中实时追踪各组件滚动进度，默认保留既有生产 PVC。',
-      'Cut immutable 12-kind snapshots from dev through test QA to prod approval with YAML diff, centered live rollout tracking, and safe rollback that retains PVCs.'
+    title: t('12 类资源不可变发布、实时监控与一键回滚', '12-Kind Immutable Releases, Rollout & Rollback'),
+    summary: t(
+      '应用在开发空间跑通后一键打包不可变快照，按「开发定版 → 测试验收 → 生产审批」受控晋级；升级与回滚弹出居中实时进度监控，逐组件核验镜像与 Pod 就绪状态，并默认保留既有生产 PVC。',
+      'Cut immutable 12-kind snapshots from dev through test QA to production approval. Both upgrades and rollbacks stream per-component rollout readiness in a centered modal while preserving existing PVCs.'
     ),
-    pills: [t('12 类快照', '12-Kind Snapshot'), t('滚动监控', 'Rollout Modal'), t('一键回滚', 'Rollback')],
+    bullets: [
+      t('快照覆盖 Deployment / StatefulSet / Ingress / HPA / PDB 等 12 类对象', 'Snapshots cover 12 kinds including workloads, routes, HPA & PDB'),
+      t('部署前预览目标环境 YAML Diff，生产发布强绑定人工审批', 'Preview target YAML Diff before promotion with human prod approval'),
+      t('支持基于发布前快照一键回滚配置，全链路留存操作审计', 'One-click configuration rollback from pre-release snapshot with full audit'),
+    ],
+    docPath: 'guide/releases',
+    docLabel: t('查看发布与回滚手册', 'Read release & rollback guide'),
   },
   {
+    key: 'deliver' as StageKey,
     num: '04',
     stage: t('对外交付', 'Deliver'),
-    title: t('白盒 Helm & 离线交付', 'White-Box Helm Delivery'),
-    desc: t(
-      '直接从已验证的运行态捕获导出标准 Helm Chart 与离线安装包，兼容客户现有 GitOps 流水线或使用 kubeberth deliver 快速交付现场。',
-      'Capture verified running workloads into clean Helm charts and offline bundles ready for customer GitOps pipelines or local kubeberth deliver handoff.'
+    title: t('白盒 Helm Chart 捕获与现场离线交付', 'White-Box Helm Export & Air-Gapped Delivery'),
+    summary: t(
+      '无需从零手写复杂 Chart 模板——直接从已验证的运行态捕获导出干净可读的标准 Helm Chart 与离线交付包，无缝衔接客户 GitOps 流水线，或用 kubeberth deliver 快速交付客户现场。',
+      'Capture verified running workloads directly into readable standard Helm charts and offline bundles — hand off cleanly to customer GitOps pipelines or deploy on-site with kubeberth deliver.'
     ),
-    pills: [t('白盒 Chart', 'Helm Export'), t('离线交付包', 'Offline Bundle'), 'kubeberth deliver'],
+    bullets: [
+      t('导出标准 .tgz Helm Chart，支持 helm template 本地白盒审计', 'Exports clean .tgz Helm charts verifiable with helm template'),
+      t('支持离线归档包（Chart + 镜像清单），适配受限内网现场交付', 'Builds offline bundles with image lists for air-gapped environments'),
+      t('单二进制附带 kubeberth deliver 轻量模式，无需先搭重型底座', 'Single binary includes kubeberth deliver for lightweight on-site delivery'),
+    ],
+    docPath: 'reference/cli',
+    docLabel: t('查看 CLI 与交付命令', 'View CLI & delivery commands'),
+  },
+])
+
+const currentStage = computed(() => loopStages.value.find((s) => s.key === activeStage.value) ?? loopStages.value[0])
+
+const compareRows = computed(() => [
+  {
+    dim: t('AI 接入与团队规范', 'AI Onboarding & Rules'),
+    oldTitle: t('规范散落、各自拼凑', 'Ad-hoc per developer'),
+    oldDesc: t('每人自己找 Prompt、配 MCP，新人上手慢，Dockerfile/探针/迁移风格五花八门。', 'Everyone configures prompts and MCPs manually, producing inconsistent manifests and probes.'),
+    newTitle: t('团队 Skill + MCP 统一随包下发', 'Unified Team AI Kit'),
+    newDesc: t('内置 6 套精选 Skill + 团队自定义 + 零明文 MCP 目录，领包即统一，支持 kubeberth sync 免轮换同步。', 'Curated + team Skills and credential-free MCP catalogs ship in every Access Pack with kubeberth sync.'),
+  },
+  {
+    dim: t('集群权限与资源护栏', 'Access & Guardrails'),
+    oldTitle: t('裸给高权 kubeconfig', 'Raw cluster-admin risk'),
+    oldDesc: t('AI 一句幻觉就可能误改共享命名空间或删库，绕过审批直建大额 PVC 与 NodePort。', 'One hallucination can break shared workloads or create unchecked PVCs and NodePorts.'),
+    newTitle: t('空间隔离 + 实时 403 + 双层预算', 'Scoped Sandbox + Live 403'),
+    newDesc: t('按人按空间隔离授权、生产写锁默认开启；越权实时返回 403 与申请路径，团队预算硬校验 ≥85% 预警。', 'Per-member space grants, prod write locks, real-time 403 request paths, and hard team budgets.'),
+  },
+  {
+    dim: t('密钥安全与审计溯源', 'Secrets & Audit Trail'),
+    oldTitle: t('明文泄密、出事查无此人', 'Leaked keys & blind logs'),
+    oldDesc: t('Secret 明文直接进入对话上下文与终端日志，团队共用 kubeconfig 无法追责。', 'Plaintext secrets leak into AI prompts/logs while shared kubeconfigs hide ownership.'),
+    newTitle: t('密钥盲引脱敏 + 任务级全审计', 'Blind Vault + Task Audit'),
+    newDesc: t('AI 仅见 secretKeyRef 字段名，日志自动脱敏；每次 403 拦截、MCP 调用与审批按成员与任务号完整留痕。', 'Agents see key names only with masked logs; every 403 block, MCP call, and approval is traceable.'),
+  },
+  {
+    dim: t('多环境发布与运维', 'Promotion & Operations'),
+    oldTitle: t('手写 YAML、盲推线上', 'Manual pushes & blind drift'),
+    oldDesc: t('开发测试生产配置漂移，出了问题缺少快照与可视化回滚，运维接手困难。', 'Config drift across environments with no snapshots, rollout visibility, or safe rollback.'),
+    newTitle: t('12 类快照晋级 + 15 类资源运维', '12-Kind Releases + 15-Kind Ops'),
+    newDesc: t('Dev → Test 验收 → Prod 审批，居中实时追踪滚动进度并保留 PVC，控制台一屏纳管 15 类资源与拓扑。', 'Dev → Test QA → Prod approval with live rollout modal, PVC retention, 15-kind ops & topology.'),
   },
 ])
 
 const quicksteps = computed(() => [
   {
     num: '01',
-    title: t('一行命令启动控制面', 'Start with one command'),
-    desc: t('单二进制内嵌控制台与 SQLite（生产可切 PG/MySQL），支持 Linux / macOS 快速启动。', 'Single binary with embedded console and SQLite (or Postgres/MySQL). Runs on Linux or macOS in seconds.'),
+    title: t('60 秒启动单二进制控制面', 'Launch single binary in 60s'),
+    desc: t('自带内嵌控制台与 SQLite（生产可切 PG/MySQL），Linux / macOS 一条命令即跑起来。', 'Embedded console + SQLite (or Postgres/MySQL). Runs on Linux or macOS in one command.'),
   },
   {
     num: '02',
-    title: t('配好团队预算、Skill 与 MCP', 'Configure budgets, Skills & MCP'),
-    desc: t('绑定 Kubernetes / k3s 集群，设定双层资源预算、生产保护锁，并勾选团队默认下发的 Skill 与 MCP。', 'Attach Kubernetes or k3s, set team budgets and production locks, and curate default team Skills & MCPs.'),
+    title: t('配好预算、生产锁与团队 Skill', 'Set budgets, prod locks & Skills'),
+    desc: t('接入现有 Kubernetes / k3s，设定团队双层配额、审批策略，并勾选团队默认 Skill 与 MCP。', 'Connect Kubernetes/k3s, configure team budgets and approval rules, and bind default Skills & MCPs.'),
   },
   {
     num: '03',
-    title: t('开发者领包，AI 即刻受控交付', 'Claim pack & ship safely'),
-    desc: t('成员自助领取隔离开发空间与 AI 接入包，写完代码即可在护栏内自测并走发布通道安全上线。', 'Developers claim isolated dev spaces and AI Access Packs, iterate safely inside guardrails, and promote to prod.'),
+    title: t('成员领包，AI 受控开发到上线', 'Claim pack & ship to prod'),
+    desc: t('开发者一键装配 Cursor / Claude Code / Codex / Antigravity，在护栏内自测并走通道安全发布。', 'Developers onboard Cursor, Claude Code, Codex, or Antigravity and promote safely through release tracks.'),
   },
 ])
 
@@ -163,7 +236,7 @@ const roleCards = computed(() => [
 
 <template>
   <main class="kb-home" :class="{ 'kb-english': en }">
-    <!-- ================= BAND 1: HERO ================= -->
+    <!-- ================= BAND 1: HERO + INLINE ECOSYSTEM + CONSOLE SHOWCASE ================= -->
     <div class="kb-intro">
       <div class="kb-hero-bg" aria-hidden="true"></div>
       <section class="kb-width kb-hero">
@@ -198,84 +271,266 @@ const roleCards = computed(() => [
           <a class="kb-button kb-ghost" href="#install">{{ t('一行命令安装', 'Install KubeBerth') }} ↓</a>
         </div>
 
+        <ul class="kb-hero-eco" :aria-label="t('原生兼容主流 AI 编程工具与云原生底座', 'Works with leading AI coding tools and cloud-native infrastructure')">
+          <li class="eco-label">{{ t('原生兼容', 'Built for') }}</li>
+          <li v-for="item in ecosystem" :key="item.name">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path :d="item.icon" />
+            </svg>
+            <span>{{ item.name }}</span>
+          </li>
+        </ul>
+
         <div class="kb-hero-showcase">
           <ConsoleShowcase :locale="locale" />
         </div>
       </section>
     </div>
 
+    <!-- ================= BAND 2: ENGINEERING PROOF STRIP ================= -->
+    <div class="kb-proof-band">
+      <div class="kb-width kb-proof-grid">
+        <div v-for="m in proofMetrics" :key="m.label" class="kb-proof-item">
+          <strong class="proof-val">{{ m.value }}</strong>
+          <div class="proof-meta">
+            <span>{{ m.label }}</span>
+            <small>{{ m.sub }}</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= BAND 3: DARK INTERACTIVE 4-STEP DELIVERY LOOP STAGE ================= -->
+    <section class="kb-dark-stage" aria-labelledby="kb-loop-heading">
+      <div class="kb-dark-grid-bg" aria-hidden="true"></div>
+      <div class="kb-width kb-dark-inner">
+        <div class="kb-dark-head">
+          <p class="kb-label is-dark">{{ t('四步新模式全景', 'The New Delivery Loop') }}</p>
+          <h2 id="kb-loop-heading">{{ t('从开发到生产，四步闭环走到底', 'Onboard → Govern → Promote → Deliver in one loop') }}</h2>
+          <p>{{ t('点选下方任意阶段，看清 KubeBerth 如何把 AI 规范、护栏治理、不可变发布与白盒交付串成工程闭环。', 'Select any stage below to see how KubeBerth connects AI onboarding, guardrails, immutable promotion, and Helm delivery.') }}</p>
+        </div>
+
+        <!-- Step selector rail -->
+        <div class="kb-stage-rail" role="tablist" :aria-label="t('研发交付四阶段', 'Four delivery stages')">
+          <button
+            v-for="s in loopStages"
+            :key="s.key"
+            type="button"
+            role="tab"
+            :data-testid="`loop-stage-${s.key}`"
+            :aria-selected="activeStage === s.key"
+            :class="{ active: activeStage === s.key }"
+            @click="activeStage = s.key"
+          >
+            <span class="rail-num">{{ s.num }}</span>
+            <span class="rail-text">
+              <strong>{{ s.stage }}</strong>
+              <small>{{ s.key === 'onboard' ? t('领包即开工', 'Claim Pack') : s.key === 'govern' ? t('护栏与运维', 'Guardrails') : s.key === 'promote' ? t('发布与回滚', 'Promote') : t('白盒交付', 'Helm Export') }}</small>
+            </span>
+          </button>
+        </div>
+
+        <!-- Stage split panel: left story + right live engineering visual -->
+        <div class="kb-stage-panel">
+          <div class="kb-stage-copy">
+            <span class="stage-chip">{{ currentStage.num }} · {{ currentStage.stage }}</span>
+            <h3>{{ currentStage.title }}</h3>
+            <p class="stage-summary">{{ currentStage.summary }}</p>
+            <ul class="stage-bullets">
+              <li v-for="b in currentStage.bullets" :key="b">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" /></svg>
+                <span>{{ b }}</span>
+              </li>
+            </ul>
+            <a class="stage-link" :href="link(currentStage.docPath)">
+              {{ currentStage.docLabel }} <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div class="kb-stage-visual" aria-live="polite">
+            <!-- Visual 1: Onboard AI Access Pack Tree & Sync -->
+            <div v-if="activeStage === 'onboard'" class="stage-card">
+              <div class="sc-bar">
+                <span class="sc-dots"><i></i><i></i><i></i></span>
+                <span class="sc-title">shop-core-ai-pack.zip · hash c93e890db9ec</span>
+                <span class="sc-pill ok">{{ t('规则与凭据分离', 'Zero-Leak Split') }}</span>
+              </div>
+              <div class="sc-tree">
+                <div class="tree-row is-priv">
+                  <span class="t-badge red">0600</span>
+                  <code>kubeconfig.yaml</code>
+                  <em>{{ t('唯一私密凭据 · 仅存本机', 'Private cred · local only') }}</em>
+                </div>
+                <div class="tree-row">
+                  <span class="t-badge indigo">SKILL</span>
+                  <code>skills/dockerfile-production-ready/SKILL.md</code>
+                  <em>{{ t('官方内置', 'Built-in') }}</em>
+                </div>
+                <div class="tree-row">
+                  <span class="t-badge indigo">SKILL</span>
+                  <code>skills/k8s-workload-standards/SKILL.md</code>
+                  <em>{{ t('官方内置', 'Built-in') }}</em>
+                </div>
+                <div class="tree-row">
+                  <span class="t-badge cyan">TEAM</span>
+                  <code>skills/shop-go-microservice/SKILL.md</code>
+                  <em>{{ t('团队规范', 'Team custom') }}</em>
+                </div>
+                <div class="tree-row">
+                  <span class="t-badge emerald">MCP</span>
+                  <code>mcp/mcp.template.json</code>
+                  <em>${KB_TOKEN} · ${LOKI_MCP_TOKEN}</em>
+                </div>
+              </div>
+              <div class="sc-cmd">
+                <span class="prompt">$</span>
+                <code>./install-ai-env.sh --client auto && kubeberth sync</code>
+              </div>
+            </div>
+
+            <!-- Visual 2: Guardrail Proxy Split & 15-Kind Ops -->
+            <div v-else-if="activeStage === 'govern'" class="stage-card">
+              <div class="sc-bar">
+                <span class="sc-dots"><i></i><i></i><i></i></span>
+                <span class="sc-title">guardrail-proxy · ns/kb-shop-dev</span>
+                <span class="sc-pill warn">{{ t('护栏严格模式', 'Strict Guardrails') }}</span>
+              </div>
+              <div class="sc-logs">
+                <div class="log-row bad">
+                  <span class="code-bad">403</span>
+                  <code>kubectl apply -n kb-shop-prod</code>
+                  <em>{{ t('生产写入锁已拦截', 'Prod lock denied') }}</em>
+                </div>
+                <div class="log-row bad">
+                  <span class="code-bad">403</span>
+                  <code>kind: PVC (50Gi) / hostPath</code>
+                  <em>{{ t('请走 request_storage', 'Use request_storage') }}</em>
+                </div>
+                <div class="log-row ok">
+                  <span class="code-ok">200</span>
+                  <code>deploy/order-api + secretKeyRef</code>
+                  <em>{{ t('开发空间放行 · 已入审计', 'Allowed & audited') }}</em>
+                </div>
+              </div>
+              <div class="sc-meter">
+                <div class="meter-head">
+                  <span>{{ t('电商核心组 · 团队双层预算监控', 'E-Commerce Team · Budget Guard') }}</span>
+                  <strong>{{ t('Pod 90/100 (90% 预警)', 'Pods 90/100 (90% Alert)') }}</strong>
+                </div>
+                <div class="meter-track"><div class="meter-fill" style="width: 90%"></div></div>
+                <div class="meter-tags">
+                  <span>Deployment</span><span>StatefulSet</span><span>HPA</span><span>PDB</span><span>Ingress</span><span>NetworkPolicy</span><span>+9 Kinds</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visual 3: 3-Stage Promotion & Live Rollout Modal -->
+            <div v-else-if="activeStage === 'promote'" class="stage-card">
+              <div class="sc-bar">
+                <span class="sc-dots"><i></i><i></i><i></i></span>
+                <span class="sc-title">{{ t('电商核心平台 · v1.0.1 滚动发布监控', 'Shop Core · v1.0.1 Live Rollout') }}</span>
+                <span class="sc-pill ok">{{ t('12 类快照 · PVC 保留', '12-Kind · PVC Kept') }}</span>
+              </div>
+              <div class="sc-stages-mini">
+                <div class="sm-box done"><strong>1. Dev</strong><span>v1.0.1</span></div>
+                <span class="sm-arrow">→</span>
+                <div class="sm-box done"><strong>2. Test QA</strong><span>{{ t('已验收', 'Verified') }}</span></div>
+                <span class="sm-arrow">→</span>
+                <div class="sm-box active"><strong>3. Prod</strong><span>{{ t('滚动升级中', 'Rolling out') }}</span></div>
+              </div>
+              <div class="sc-rollout-list">
+                <div class="ro-row">
+                  <code>api-gateway</code>
+                  <div class="ro-bar"><i style="width:100%"></i></div>
+                  <span class="ro-ok">2/2 Ready</span>
+                </div>
+                <div class="ro-row">
+                  <code>order-api</code>
+                  <div class="ro-bar"><i style="width:100%"></i></div>
+                  <span class="ro-ok">2/2 Ready</span>
+                </div>
+                <div class="ro-row">
+                  <code>payment-svc</code>
+                  <div class="ro-bar"><i style="width:100%"></i></div>
+                  <span class="ro-ok">1/1 Ready</span>
+                </div>
+                <div class="ro-row">
+                  <code>shop-db-pvc (20Gi)</code>
+                  <span class="ro-retain">{{ t('既有生产数据卷原样保留', 'Existing PVC retained untouched') }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visual 4: White-Box Helm & Offline Delivery -->
+            <div v-else class="stage-card">
+              <div class="sc-bar">
+                <span class="sc-dots"><i></i><i></i><i></i></span>
+                <span class="sc-title">shop-core-1.0.1-offline.tar.gz</span>
+                <span class="sc-pill info">{{ t('白盒 Helm + 离线包', 'Helm + Air-Gapped') }}</span>
+              </div>
+              <div class="sc-tree">
+                <div class="tree-row">
+                  <span class="t-badge indigo">CHART</span>
+                  <code>charts/shop-core-1.0.1.tgz</code>
+                  <em>{{ t('标准可读模板', 'Readable templates') }}</em>
+                </div>
+                <div class="tree-row">
+                  <span class="t-badge cyan">VALUES</span>
+                  <code>values.yaml (domain / replicas / secretRefs)</code>
+                  <em>{{ t('按客户覆写', 'Site overrides') }}</em>
+                </div>
+                <div class="tree-row">
+                  <span class="t-badge emerald">IMAGES</span>
+                  <code>images.manifest.json (sha256 pinned)</code>
+                  <em>{{ t('离线镜像清单', 'Pinned digests') }}</em>
+                </div>
+              </div>
+              <div class="sc-cmd">
+                <span class="prompt">$</span>
+                <code>kubeberth deliver --bundle ./shop-core-1.0.1-offline.tar.gz</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="kb-width">
-      <!-- ================= BAND 2: PARADIGM COMPARISON ================= -->
+      <!-- ================= BAND 4: DIMENSION-BY-DIMENSION PARADIGM MATRIX ================= -->
       <section class="kb-band">
         <div class="kb-band-head">
           <p class="kb-label">{{ t('研发交付范式升级', 'Why KubeBerth') }}</p>
-          <h2>{{ t('从“裸给 kubeconfig + 人肉配工具”升级到 AI 交付闭环', 'Move from raw kubeconfigs & ad-hoc prompts to a governed AI delivery loop') }}</h2>
-          <p>{{ t('当写代码越来越快，交付瓶颈不再是编码速度，而是团队 AI 规范割裂、共享集群失控与生产上线风险。', 'When AI writes code in minutes, the bottleneck shifts to fragmented team rules, unsafe shared clusters, and risky manual releases.') }}</p>
+          <h2>{{ t('告别裸连与割裂，建立工程级 AI 交付闭环', 'Leave raw kubeconfigs & ad-hoc AI setups behind') }}</h2>
+          <p>{{ t('当写代码越来越快，交付瓶颈不再是编码速度，而是团队规范失控、共享集群裸奔与线上变更风险。', 'When AI writes code in minutes, the real bottleneck is inconsistent standards, unsafe shared clusters, and risky manual deploys.') }}</p>
         </div>
 
-        <div class="kb-compare-grid">
-          <article class="kb-compare-card is-risk">
-            <header>
-              <span class="badge-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
-              </span>
-              <div>
-                <h3>{{ t('传统裸连与割裂模式', 'Raw kubeconfig & ad-hoc AI setup') }}</h3>
-                <small>{{ t('高权直连 · 规范散落 · 缺乏审批与追溯', 'Broad access · Fragmented rules · No release gate') }}</small>
-              </div>
-            </header>
-            <ul>
-              <li v-for="(item, idx) in risks" :key="idx">
-                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 8 8m0-8-8 8" /></svg>
-                <span>{{ item }}</span>
-              </li>
-            </ul>
-          </article>
-
-          <article class="kb-compare-card is-safe">
-            <header>
-              <span class="badge-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7" /></svg>
-              </span>
-              <div>
-                <h3>{{ t('AI 时代 KubeBerth 交付闭环', 'The KubeBerth AI delivery loop') }}</h3>
-                <small>{{ t('统一 AI 接入包 · 护栏审批 · 不可变发布与审计', 'Team AI Kit · Guardrails · Immutable promotion & audit') }}</small>
-              </div>
-            </header>
-            <ul>
-              <li v-for="(item, idx) in safeguards" :key="idx">
-                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" /></svg>
-                <span>{{ item }}</span>
-              </li>
-            </ul>
-          </article>
+        <div class="kb-matrix">
+          <div class="kb-matrix-head">
+            <span>{{ t('核心维度', 'Dimension') }}</span>
+            <span class="mh-old">
+              <i aria-hidden="true">×</i>
+              {{ t('传统裸连与割裂模式', 'Raw kubeconfig & ad-hoc setup') }}
+            </span>
+            <span class="mh-new">
+              <i aria-hidden="true">✓</i>
+              {{ t('接入 KubeBerth 闭环之后', 'With KubeBerth') }}
+            </span>
+          </div>
+          <div v-for="row in compareRows" :key="row.dim" class="kb-matrix-row">
+            <div class="mr-dim">{{ row.dim }}</div>
+            <div class="mr-cell is-old">
+              <strong>{{ row.oldTitle }}</strong>
+              <p>{{ row.oldDesc }}</p>
+            </div>
+            <div class="mr-cell is-new">
+              <strong>{{ row.newTitle }}</strong>
+              <p>{{ row.newDesc }}</p>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- ================= BAND 3: FOUR-STEP NEW PARADIGM ================= -->
-      <section class="kb-band">
-        <div class="kb-band-head">
-          <p class="kb-label">{{ t('四步新模式全景', 'The New Delivery Loop') }}</p>
-          <h2>{{ t('从开发到生产，四步闭环走到底', 'Onboard → Govern → Promote → Deliver in one loop') }}</h2>
-          <p>{{ t('让 AI 专注写代码与自测，把环境规范、权限边界、运维纳管和发布风控交给 KubeBerth 平台统一托底。', 'Let AI focus on writing and testing code while KubeBerth enforces standards, sandboxes, operations, and release safety.') }}</p>
-        </div>
-
-        <div class="kb-paradigm-grid">
-          <article v-for="step in paradigmSteps" :key="step.num" class="kb-paradigm-card">
-            <div class="paradigm-head">
-              <span class="step-num">{{ step.num }}</span>
-              <span class="paradigm-stage">{{ step.stage }}</span>
-            </div>
-            <h3>{{ step.title }}</h3>
-            <p>{{ step.desc }}</p>
-            <div class="paradigm-pills">
-              <span v-for="pill in step.pills" :key="pill">{{ pill }}</span>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- ================= BAND 4: BENTO GRID ================= -->
+      <!-- ================= BAND 5: HIGH-CRAFT VISUAL BENTO GRID ================= -->
       <section class="kb-band">
         <div class="kb-band-head">
           <p class="kb-label">{{ t('平台核心能力', 'Platform Capabilities') }}</p>
@@ -284,12 +539,12 @@ const roleCards = computed(() => [
         </div>
 
         <div class="kb-bento">
-          <!-- Card 1: Span 4 — Team AI Kit (Skill Market + MCP Catalog) -->
+          <!-- Card 1: Span 4 — Team AI Kit -->
           <a class="kb-bento-card span-4" :href="link('guide/ai-kit')">
             <div class="bento-copy">
               <span class="bento-tag">{{ t('团队 Skill 与 MCP', 'Team AI Kit') }}</span>
               <h3>{{ t('把团队工程规范和受控 MCP 打包随接入包下发', 'Ship team Skills & governed MCPs inside every Access Pack') }}</h3>
-              <p>{{ t('内置 6 套云原生精选 Skill，支持团队自定义与 HTTPS/GitHub 导入；MCP 强制零明文占位符，规则层与私有 kubeconfig 严格分离，支持 kubeberth sync 免轮换同步。', '6 built-in cloud-native Skills plus team custom/URL imports. MCP templates enforce ${ENV_VAR} placeholders, keep rules strictly separate from kubeconfig, and sync via kubeberth sync.') }}</p>
+              <p>{{ t('内置 6 套云原生精选 Skill，支持团队自定义与 HTTPS/GitHub 导入；MCP 强制零明文占位符，规则层与私有 kubeconfig 严格分离，支持 kubeberth sync 免轮换同步。', '6 built-in cloud-native Skills plus team custom/URL imports. MCP templates enforce ${ENV_VAR} placeholders, keep rules separate from kubeconfig, and sync via kubeberth sync.') }}</p>
             </div>
             <div class="mini-terminal" aria-hidden="true">
               <div class="term-bar"><span></span><span></span><span></span><small>ai-access-pack.zip</small></div>
@@ -315,7 +570,7 @@ const roleCards = computed(() => [
             </div>
           </a>
 
-          <!-- Card 3: Span 2 — Tri-color approvals & Team Budgets -->
+          <!-- Card 3: Span 2 — Team Budgets & Tri-color approvals -->
           <a class="kb-bento-card span-2" :href="link('guide/tri-color-approvals')">
             <div class="bento-copy">
               <span class="bento-tag">{{ t('审批与预算', 'Approvals & Budgets') }}</span>
@@ -324,7 +579,7 @@ const roleCards = computed(() => [
             </div>
             <div class="mini-traffic" aria-hidden="true">
               <div class="traffic-row green"><i></i><span>{{ t('绿灯 · 小额存储按上限放行', 'Green · Small PVC auto-allowed') }}</span></div>
-              <div class="traffic-row amber"><i></i><span>{{ t('黄灯 · 预算预警 & 临时租期', 'Amber · Budget ≥85% & route lease') }}</span></div>
+              <div class="traffic-row amber"><i></i><span>{{ t('黄灯 · 预算 ≥85% & 临时租期', 'Amber · Budget ≥85% & route lease') }}</span></div>
               <div class="traffic-row red"><i></i><span>{{ t('红灯 · 大存储与生产人工核准', 'Red · Large PVC & prod approval') }}</span></div>
             </div>
           </a>
@@ -366,11 +621,11 @@ const roleCards = computed(() => [
             </div>
             <div class="mini-vault" aria-hidden="true">
               <div class="vault-chip">
-                <small>{{ t('AI 可见', 'Agent sees') }}</small>
+                <small>{{ t('AI 可见（仅引用名）', 'Agent sees (ref only)') }}</small>
                 <code>secretKeyRef: shop-pay-keys / PAY_SECRET</code>
               </div>
               <div class="vault-chip masked">
-                <small>{{ t('日志输出', 'Log output') }}</small>
+                <small>{{ t('诊断与容器日志输出', 'Masked log output') }}</small>
                 <code>PAY_SECRET=••••••••••••</code>
               </div>
             </div>
@@ -383,104 +638,106 @@ const roleCards = computed(() => [
               <h3>{{ t('15 类资源运维、零交叉拓扑与单二进制部署', '15-kind ops, clean topology & single-binary architecture') }}</h3>
               <p>{{ t('支持一人多团队权限、表单/YAML 运维编辑与多微服务链路聚焦；单二进制即开即用，网关与镜像仓通过开放插件中心解耦。', 'Multi-team RBAC, form/YAML editing, and focused microservice topology in one binary with open Helm/plugin extensions.') }}</p>
             </div>
-            <div class="mini-pills" aria-hidden="true">
-              <span>{{ t('15 类 K8s 资源运维', '15 K8s Resource Kinds') }}</span>
-              <span>{{ t('多微服务零交叉拓扑', 'Zero-Crossing Topology') }}</span>
-              <span>{{ t('一人多团队独立角色', 'Multi-Team Roles') }}</span>
-              <span>{{ t('单二进制 · 开放插件', 'Single Binary · Plugins') }}</span>
+            <div class="mini-topo" aria-hidden="true">
+              <div class="topo-col">
+                <span class="topo-node n-in">Ingress</span>
+              </div>
+              <span class="topo-link"></span>
+              <div class="topo-col">
+                <span class="topo-node n-svc">api-gateway</span>
+                <span class="topo-node n-svc">order-api</span>
+              </div>
+              <span class="topo-link"></span>
+              <div class="topo-col">
+                <span class="topo-node n-pod">Deploy 2/2</span>
+                <span class="topo-node n-vault">Vault Ref</span>
+              </div>
             </div>
           </a>
         </div>
       </section>
 
-      <!-- ================= BAND 5: INTERACTIVE DEMO ================= -->
+      <!-- ================= BAND 6: INTERACTIVE SANDBOX ================= -->
       <ExperienceSandbox id="demo" :locale="locale" mode="release" />
 
-      <!-- ================= BAND 6: QUICKSTART + ROLE ENTRY ================= -->
+      <!-- ================= BAND 7: LAUNCH DECK + ROLE PORTAL ================= -->
       <section id="install" class="kb-band kb-onboarding">
-        <div class="kb-band-head">
-          <p class="kb-label">{{ t('快速上手', 'Get Started') }}</p>
-          <h2>{{ t('三步跑通团队的 AI 云原生交付闭环', 'Launch your governed AI delivery loop in 3 steps') }}</h2>
-          <p>{{ t('单二进制 60 秒即可在现有开发集群或单机 k3s 上跑起来，先拿一个核心服务试点即可。', 'Start in 60 seconds on an existing dev cluster or single-node k3s — pilot with one service first.') }}</p>
-        </div>
-
-        <div class="kb-steps-grid">
-          <article v-for="s in quicksteps" :key="s.num" class="kb-step-card">
-            <span class="step-num">{{ s.num }}</span>
-            <h3>{{ s.title }}</h3>
-            <p>{{ s.desc }}</p>
-          </article>
-        </div>
-
-        <div class="kb-install-box">
-          <div class="kb-install-tabs" role="tablist" :aria-label="t('选择下载源', 'Choose install source')">
-            <button
-              type="button"
-              role="tab"
-              data-testid="install-src-global"
-              :aria-selected="installSrc === 'global'"
-              :class="{ active: installSrc === 'global' }"
-              @click="installSrc = 'global'; copied = false"
-            >
-              {{ t('GitHub（国际）', 'GitHub (Global)') }}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              data-testid="install-src-cn"
-              :aria-selected="installSrc === 'cn'"
-              :class="{ active: installSrc === 'cn' }"
-              @click="installSrc = 'cn'; copied = false"
-            >
-              {{ t('国内镜像（CNB）', 'China Mirror (CNB)') }}
-            </button>
+        <div class="kb-launch-deck">
+          <div class="kb-launch-head">
+            <p class="kb-label is-dark">{{ t('快速上手', 'Get Started') }}</p>
+            <h2>{{ t('三步跑通团队的 AI 云原生交付闭环', 'Launch your governed AI delivery loop in 3 steps') }}</h2>
+            <p>{{ t('单二进制 60 秒即可在现有开发集群或单机 k3s 上跑起来，先拿一个核心服务试点即可。', 'Start in 60 seconds on an existing dev cluster or single-node k3s — pilot with one service first.') }}</p>
           </div>
-          <div class="kb-install-cmd">
-            <span class="prompt" aria-hidden="true">$</span>
-            <code data-testid="install-cmd-text">{{ installCmd }}</code>
-            <button type="button" data-testid="btn-copy-install" :class="{ copied }" @click="copyInstall">
-              <svg v-if="!copied" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-              </svg>
-              <svg v-else viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m5 12 5 5L20 7" />
-              </svg>
-              <span>{{ copied ? t('已复制', 'Copied') : t('复制', 'Copy') }}</span>
-            </button>
+
+          <div class="kb-steps-grid is-dark-cards">
+            <article v-for="s in quicksteps" :key="s.num" class="kb-step-card">
+              <span class="step-num">{{ s.num }}</span>
+              <h3>{{ s.title }}</h3>
+              <p>{{ s.desc }}</p>
+            </article>
           </div>
-          <a class="kb-install-cn" :href="link('guide/china-install')">
-            {{ t('离线安装 / 企业代理 / 手动校验 →', 'Offline install / Proxy / SHA256 check →') }}
-          </a>
+
+          <div class="kb-install-box">
+            <div class="kb-install-tabs" role="tablist" :aria-label="t('选择下载源', 'Choose install source')">
+              <button
+                type="button"
+                role="tab"
+                data-testid="install-src-global"
+                :aria-selected="installSrc === 'global'"
+                :class="{ active: installSrc === 'global' }"
+                @click="installSrc = 'global'; copied = false"
+              >
+                {{ t('GitHub（国际）', 'GitHub (Global)') }}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                data-testid="install-src-cn"
+                :aria-selected="installSrc === 'cn'"
+                :class="{ active: installSrc === 'cn' }"
+                @click="installSrc = 'cn'; copied = false"
+              >
+                {{ t('国内镜像（CNB）', 'China Mirror (CNB)') }}
+              </button>
+            </div>
+            <div class="kb-install-cmd">
+              <span class="prompt" aria-hidden="true">$</span>
+              <code data-testid="install-cmd-text">{{ installCmd }}</code>
+              <button type="button" data-testid="btn-copy-install" :class="{ copied }" @click="copyInstall">
+                <svg v-if="!copied" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <svg v-else viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m5 12 5 5L20 7" />
+                </svg>
+                <span>{{ copied ? t('已复制', 'Copied') : t('复制', 'Copy') }}</span>
+              </button>
+            </div>
+            <a class="kb-install-cn" :href="link('guide/china-install')">
+              {{ t('离线安装 / 企业代理 / 手动校验 →', 'Offline install / Proxy / SHA256 check →') }}
+            </a>
+          </div>
+
+          <div class="kb-onboarding-cta">
+            <a class="kb-button kb-dark-ghost" href="https://github.com/kubeberth/kubeberth">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.13v3.15c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .5Z"/></svg>
+              GitHub
+            </a>
+            <a class="kb-button kb-primary" :href="link('guide/first-deployment')">
+              {{ t('查看首次部署指南', 'First deployment guide') }} →
+            </a>
+            <a class="kb-button kb-dark-ghost" :href="link('experience#walkthrough')">
+              {{ t('体验多角色上线闭环', 'Try team delivery demo') }} →
+            </a>
+          </div>
+
+          <p class="kb-scope-note is-dark-note">
+            {{ t(
+              '管控范围说明：KubeBerth 护栏与内置 /mcp 仅覆盖经平台发起的请求，请在 Agent 工作区中隔离其他高权限集群凭据；团队登记的外部 MCP 仅分发零明文模板，其权限控制由目标 MCP 服务端独立负责。',
+              'Scope note: KubeBerth guardrails and built-in /mcp govern requests routed through KubeBerth. Isolate other cluster credentials from the agent workspace; external cataloged MCPs ship credential-free templates whose permissions are enforced by the target MCP server.'
+            ) }}
+          </p>
         </div>
-
-        <ul class="kb-ecosystem" :aria-label="t('兼容工具与生态', 'Compatible tools and ecosystem')">
-          <li v-for="item in ecosystem" :key="item.name">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path :d="item.icon" />
-            </svg>
-            <span>{{ item.name }}</span>
-          </li>
-        </ul>
-
-        <div class="kb-onboarding-cta">
-          <a class="kb-button kb-ghost" href="https://github.com/kubeberth/kubeberth">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.13v3.15c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .5Z"/></svg>
-            GitHub
-          </a>
-          <a class="kb-button kb-primary" :href="link('guide/first-deployment')">
-            {{ t('查看首次部署指南', 'First deployment guide') }} →
-          </a>
-          <a class="kb-button" :href="link('experience#walkthrough')">
-            {{ t('体验多角色上线闭环', 'Try team delivery demo') }} →
-          </a>
-        </div>
-
-        <p class="kb-scope-note">
-          {{ t(
-            '管控范围说明：KubeBerth 护栏与内置 /mcp 仅覆盖经平台发起的请求，请在 Agent 工作区中隔离其他高权限集群凭据；团队登记的外部 MCP 仅分发零明文模板，其权限控制由目标 MCP 服务端独立负责。',
-            'Scope note: KubeBerth guardrails and built-in /mcp govern requests routed through KubeBerth. Isolate other cluster credentials from the agent workspace; external cataloged MCPs ship credential-free templates whose permissions are enforced by the target MCP server.'
-          ) }}
-        </p>
 
         <div class="kb-role-grid">
           <article v-for="card in roleCards" :key="card.title" class="kb-role-card">

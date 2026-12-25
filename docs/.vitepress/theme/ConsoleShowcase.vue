@@ -12,6 +12,7 @@ type TabKey = 'overview' | 'aikit' | 'spaces' | 'releases' | 'audit'
 interface ShowcaseTab {
   key: TabKey
   label: string
+  badge: string
   route: string
   caption: string
   docPath: string
@@ -24,6 +25,7 @@ const tabs = computed<ShowcaseTab[]>(() => [
   {
     key: 'overview',
     label: t('工作台', 'Workbench'),
+    badge: t('多角色视角', 'Role-aware'),
     route: '#/overview',
     caption: t(
       '分角色呈现集群底座健康、多团队资源预算预警、待办审批、近 24 小时 AI 护栏拦截与发布通道进度。',
@@ -37,6 +39,7 @@ const tabs = computed<ShowcaseTab[]>(() => [
   {
     key: 'aikit',
     label: t('Skill 与 MCP', 'Skills & MCP'),
+    badge: t('统一接入包', 'Team AI Kit'),
     route: '#/teams/aikit',
     caption: t(
       '按团队统一装配内置与自定义规范 Skill 及受控 MCP 目录，随 AI 接入包或 kubeberth sync 自动同步，规则与凭据严格分离。',
@@ -50,6 +53,7 @@ const tabs = computed<ShowcaseTab[]>(() => [
   {
     key: 'spaces',
     label: t('空间与拓扑', 'Spaces & Topology'),
+    badge: t('15 类资源', '15 K8s Kinds'),
     route: '#/spaces',
     caption: t(
       '一屏纳管 15 类 K8s 运维资源（工作负载、网络、存储、密钥盲引、HPA/PDB）与 12+ 微服务零交叉调用拓扑。',
@@ -63,6 +67,7 @@ const tabs = computed<ShowcaseTab[]>(() => [
   {
     key: 'releases',
     label: t('版本发布', 'Releases'),
+    badge: t('12 类快照', '12-Kind Snap'),
     route: '#/releases',
     caption: t(
       '锁定 12 类资源不可变快照，沿开发 → 测试验收 → 生产审批可控晋级，支持变更 Diff、实时滚动监控与一键回滚。',
@@ -76,6 +81,7 @@ const tabs = computed<ShowcaseTab[]>(() => [
   {
     key: 'audit',
     label: t('操作审计', 'Audit Log'),
+    badge: t('403 全留痕', 'Full Trail'),
     route: '#/audit',
     caption: t(
       '所有 AI-kubectl 403 越权拦截、MCP 工具调用、审批决定与控制台运维操作全链路留痕，支持按任务号与凭据溯源。',
@@ -94,6 +100,7 @@ const imageDialog = ref<HTMLDialogElement>()
 const previousOverflow = ref<string>()
 let imageOpener: HTMLElement | null = null
 let pagePosition = { x: 0, y: 0 }
+
 function enlarge() {
   if (!imageDialog.value || imageDialog.value.open) return
   imageOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -129,51 +136,58 @@ onBeforeUnmount(restoreScroll)
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path :d="tab.icon" />
         </svg>
-        <span>{{ tab.label }}</span>
+        <span class="tab-label">{{ tab.label }}</span>
+        <span class="tab-micro">{{ tab.badge }}</span>
       </button>
     </div>
 
-    <div class="kb-browser-frame">
-      <div class="kb-browser-bar">
-        <div class="kb-window-dots" aria-hidden="true">
-          <span class="dot red"></span>
-          <span class="dot amber"></span>
-          <span class="dot green"></span>
+    <div class="kb-frame-aura">
+      <div class="kb-browser-frame">
+        <div class="kb-browser-bar">
+          <div class="kb-window-dots" aria-hidden="true">
+            <span class="dot red"></span>
+            <span class="dot amber"></span>
+            <span class="dot green"></span>
+          </div>
+          <div class="kb-address-pill" data-testid="showcase-address">
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="3" y="7" width="10" height="7" rx="1.5" />
+              <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+            </svg>
+            <span>console.kubeberth.local/{{ activeTab.route }}</span>
+          </div>
+          <span class="kb-live-pill">
+            <i></i>
+            {{ t('实机控制台界面', 'Real console UI') }}
+          </span>
         </div>
-        <div class="kb-address-pill" data-testid="showcase-address">
-          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <rect x="3" y="7" width="10" height="7" rx="1.5" />
-            <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
-          </svg>
-          <span>console.kubeberth.local/{{ activeTab.route }}</span>
+
+        <button type="button" class="kb-screen-stage" :aria-label="t('放大查看：', 'Enlarge: ') + activeTab.label" @click="enlarge">
+          <span class="kb-enlarge-hint">{{ t('放大查看 ↗', 'Enlarge ↗') }}</span>
+          <img
+            v-for="tab in tabs"
+            v-show="activeKey === tab.key"
+            :key="tab.key"
+            :src="withBase(`/media/console/${tab.key}.webp`)"
+            :alt="tab.alt"
+            width="1440"
+            height="860"
+            :loading="tab.key === 'overview' ? 'eager' : 'lazy'"
+            decoding="async"
+            class="kb-screen-img"
+          />
+        </button>
+
+        <div class="kb-showcase-caption">
+          <div class="caption-left">
+            <span class="caption-badge">{{ activeTab.badge }}</span>
+            <p data-testid="showcase-caption">{{ activeTab.caption }}</p>
+          </div>
+          <a :href="docLink(activeTab.docPath)">{{ activeTab.docLabel }} →</a>
         </div>
-        <span class="kb-live-pill">
-          <i></i>
-          {{ t('实机控制台界面', 'Real console UI') }}
-        </span>
-      </div>
-
-      <button type="button" class="kb-screen-stage" :aria-label="t('放大查看：', 'Enlarge: ') + activeTab.label" @click="enlarge">
-        <span class="kb-enlarge-hint">{{ t('放大查看 ↗', 'Enlarge ↗') }}</span>
-        <img
-          v-for="tab in tabs"
-          v-show="activeKey === tab.key"
-          :key="tab.key"
-          :src="withBase(`/media/console/${tab.key}.webp`)"
-          :alt="tab.alt"
-          width="1440"
-          height="860"
-          :loading="tab.key === 'overview' ? 'eager' : 'lazy'"
-          decoding="async"
-          class="kb-screen-img"
-        />
-      </button>
-
-      <div class="kb-showcase-caption">
-        <p data-testid="showcase-caption">{{ activeTab.caption }}</p>
-        <a :href="docLink(activeTab.docPath)">{{ activeTab.docLabel }} →</a>
       </div>
     </div>
+
     <Teleport to="body">
       <dialog ref="imageDialog" class="kb-image-dialog" :aria-label="t('控制台原图', 'Console image at full size')" @close="restoreScroll" @click="($event.target === imageDialog) && imageDialog?.close()">
         <div class="kb-image-tools">
@@ -192,7 +206,7 @@ onBeforeUnmount(restoreScroll)
 .kb-showcase {
   width: 100%;
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
 
 .kb-showcase-tabs {
@@ -203,54 +217,73 @@ onBeforeUnmount(restoreScroll)
   padding: 5px;
   margin-inline: auto;
   border-radius: 14px;
-  background: var(--kb-wash);
+  background: color-mix(in srgb, var(--kb-wash) 88%, var(--vp-c-bg));
   border: 1px solid var(--kb-line);
+  box-shadow: 0 4px 16px -10px rgba(15, 23, 42, .12);
 }
 
 .kb-showcase-tabs button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 38px;
-  padding: 0 14px;
+  min-height: 40px;
+  padding: 0 13px;
   border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--kb-body);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 620;
   cursor: pointer;
   transition: background-color .18s, color .18s, border-color .18s, box-shadow .18s;
 }
 
+.tab-micro {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: var(--kb-body);
+  background: color-mix(in srgb, var(--kb-line) 55%, transparent);
+}
+
 .kb-showcase-tabs button:hover {
   color: var(--kb-ink);
-  background: color-mix(in srgb, var(--vp-c-bg) 65%, transparent);
+  background: color-mix(in srgb, var(--vp-c-bg) 70%, transparent);
 }
 
 .kb-showcase-tabs button.active {
   background: var(--vp-c-bg);
   color: var(--vp-c-brand-1);
-  border-color: color-mix(in srgb, var(--vp-c-brand-1) 24%, var(--kb-line));
-  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, .16);
+  border-color: color-mix(in srgb, var(--vp-c-brand-1) 28%, var(--kb-line));
+  box-shadow: 0 3px 12px -4px rgba(79, 70, 229, .24);
+}
+.kb-showcase-tabs button.active .tab-micro {
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+
+.kb-frame-aura {
+  position: relative;
+  padding: 1px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(79, 70, 229, .34), rgba(8, 145, 178, .22) 48%, rgba(148, 163, 184, .22));
+  box-shadow:
+    0 40px 90px -36px rgba(45, 38, 160, .30),
+    0 14px 34px -18px rgba(15, 23, 42, .16);
+}
+.dark .kb-frame-aura {
+  background: linear-gradient(135deg, rgba(129, 140, 248, .42), rgba(34, 211, 238, .24) 48%, rgba(51, 65, 85, .4));
+  box-shadow:
+    0 44px 100px -32px rgba(0, 0, 0, .82),
+    0 0 0 1px rgba(136, 143, 254, .12);
 }
 
 .kb-browser-frame {
   position: relative;
-  border-radius: 18px;
-  border: 1px solid var(--kb-line);
+  border-radius: 19px;
   background: var(--vp-c-bg);
   overflow: hidden;
-  box-shadow:
-    0 32px 80px -36px rgba(45, 38, 160, .28),
-    0 12px 30px -18px rgba(15, 23, 42, .18);
-}
-
-.dark .kb-browser-frame {
-  border-color: #343d5e;
-  box-shadow:
-    0 36px 90px -34px rgba(0, 0, 0, .72),
-    0 0 0 1px rgba(136, 143, 254, .12);
 }
 
 .kb-browser-bar {
@@ -275,16 +308,16 @@ onBeforeUnmount(restoreScroll)
   border-radius: 50%;
   display: inline-block;
 }
-.kb-window-dots .red { background: #ff5f57; opacity: .82; }
-.kb-window-dots .amber { background: #febc2e; opacity: .82; }
-.kb-window-dots .green { background: #28c840; opacity: .82; }
+.kb-window-dots .red { background: #ff5f57; opacity: .88; }
+.kb-window-dots .amber { background: #febc2e; opacity: .88; }
+.kb-window-dots .green { background: #28c840; opacity: .88; }
 
 .kb-address-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  max-width: 380px;
+  max-width: 390px;
   width: 100%;
   margin-inline: auto;
   padding: 4px 12px;
@@ -346,9 +379,26 @@ onBeforeUnmount(restoreScroll)
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 13px 18px;
+  padding: 14px 18px;
   background: var(--vp-c-bg);
   border-top: 1px solid var(--kb-line);
+}
+
+.caption-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.caption-badge {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 680;
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
 }
 
 .kb-showcase-caption p {
@@ -372,6 +422,10 @@ onBeforeUnmount(restoreScroll)
   text-underline-offset: 3px;
 }
 
+@media (max-width: 960px) {
+  .tab-micro { display: none; }
+}
+
 @media (max-width: 720px) {
   .kb-showcase-tabs {
     width: 100%;
@@ -383,7 +437,8 @@ onBeforeUnmount(restoreScroll)
   .kb-browser-bar { grid-template-columns: auto minmax(0, 1fr); }
   .kb-live-pill { display: none; }
   .kb-address-pill { font-size: 11px; justify-content: flex-start; }
-  .kb-showcase-caption { flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 14px; }
+  .kb-showcase-caption { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; }
+  .caption-left { flex-direction: column; align-items: flex-start; gap: 6px; }
 }
 
 @media (max-width: 359px) { .kb-showcase-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -406,11 +461,12 @@ onBeforeUnmount(restoreScroll)
   padding: 5px 12px;
   border-radius: 8px;
   border: 1px solid var(--kb-line);
-  background: var(--vp-c-bg);
+  background: color-mix(in srgb, var(--vp-c-bg) 92%, transparent);
+  backdrop-filter: blur(8px);
   color: var(--vp-c-brand-1);
   font-size: 13px;
   font-weight: 650;
-  box-shadow: 0 2px 10px #0002;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .14);
 }
 .kb-image-dialog {
   width: min(1500px, 96vw);
