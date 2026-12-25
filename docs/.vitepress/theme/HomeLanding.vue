@@ -300,12 +300,12 @@ const roleCards = computed(() => [
       </div>
     </div>
 
-    <!-- ================= BAND 3: DARK INTERACTIVE 4-STEP DELIVERY LOOP STAGE ================= -->
-    <section class="kb-dark-stage" aria-labelledby="kb-loop-heading">
-      <div class="kb-dark-grid-bg" aria-hidden="true"></div>
-      <div class="kb-width kb-dark-inner">
-        <div class="kb-dark-head">
-          <p class="kb-label is-dark">{{ t('四步新模式全景', 'The New Delivery Loop') }}</p>
+    <!-- ================= BAND 3: INTERACTIVE 4-STEP DELIVERY LOOP STAGE ================= -->
+    <section class="kb-loop-stage" aria-labelledby="kb-loop-heading">
+      <div class="kb-loop-grid-bg" aria-hidden="true"></div>
+      <div class="kb-width kb-loop-inner">
+        <div class="kb-band-head">
+          <p class="kb-label">{{ t('四步新模式全景', 'The New Delivery Loop') }}</p>
           <h2 id="kb-loop-heading">{{ t('从开发到生产，四步闭环走到底', 'Onboard → Govern → Promote → Deliver in one loop') }}</h2>
           <p>{{ t('点选下方任意阶段，看清 KubeBerth 如何把 AI 规范、护栏治理、不可变发布与白盒交付串成工程闭环。', 'Select any stage below to see how KubeBerth connects AI onboarding, guardrails, immutable promotion, and Helm delivery.') }}</p>
         </div>
@@ -664,12 +664,12 @@ const roleCards = computed(() => [
       <section id="install" class="kb-band kb-onboarding">
         <div class="kb-launch-deck">
           <div class="kb-launch-head">
-            <p class="kb-label is-dark">{{ t('快速上手', 'Get Started') }}</p>
+            <p class="kb-label">{{ t('快速上手', 'Get Started') }}</p>
             <h2>{{ t('三步跑通团队的 AI 云原生交付闭环', 'Launch your governed AI delivery loop in 3 steps') }}</h2>
             <p>{{ t('单二进制 60 秒即可在现有开发集群或单机 k3s 上跑起来，先拿一个核心服务试点即可。', 'Start in 60 seconds on an existing dev cluster or single-node k3s — pilot with one service first.') }}</p>
           </div>
 
-          <div class="kb-steps-grid is-dark-cards">
+          <div class="kb-steps-grid">
             <article v-for="s in quicksteps" :key="s.num" class="kb-step-card">
               <span class="step-num">{{ s.num }}</span>
               <h3>{{ s.title }}</h3>
@@ -719,19 +719,19 @@ const roleCards = computed(() => [
           </div>
 
           <div class="kb-onboarding-cta">
-            <a class="kb-button kb-dark-ghost" href="https://github.com/kubeberth/kubeberth">
+            <a class="kb-button kb-ghost" href="https://github.com/kubeberth/kubeberth">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.13v3.15c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .5Z"/></svg>
               GitHub
             </a>
             <a class="kb-button kb-primary" :href="link('guide/first-deployment')">
               {{ t('查看首次部署指南', 'First deployment guide') }} →
             </a>
-            <a class="kb-button kb-dark-ghost" :href="link('experience#walkthrough')">
+            <a class="kb-button" :href="link('experience#walkthrough')">
               {{ t('体验多角色上线闭环', 'Try team delivery demo') }} →
             </a>
           </div>
 
-          <p class="kb-scope-note is-dark-note">
+          <p class="kb-scope-note">
             {{ t(
               '管控范围说明：KubeBerth 护栏与内置 /mcp 仅覆盖经平台发起的请求，请在 Agent 工作区中隔离其他高权限集群凭据；团队登记的外部 MCP 仅分发零明文模板，其权限控制由目标 MCP 服务端独立负责。',
               'Scope note: KubeBerth guardrails and built-in /mcp govern requests routed through KubeBerth. Isolate other cluster credentials from the agent workspace; external cataloged MCPs ship credential-free templates whose permissions are enforced by the target MCP server.'
