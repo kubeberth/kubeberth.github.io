@@ -40,9 +40,11 @@ A successful first submission includes the fields below. Use `riskTier` for the 
 }
 ```
 
-This local console screenshot uses the sample data above. Check the space, claim name and size before approving.
+The screenshot below shows the pending review queue in **Approvals → Manual Queue**. Verify the requester, target space, version or resource spec, and any pre-check notices before deciding.
 
-![Pending 20Gi request for pg-data in the Approvals view with Approve and Reject actions](./review-en.webp)
+![Approvals manual queue view (beta.6 sample data)](/media/console/en/approvals.webp)
+
+*Beta 6 sample data: approved production releases enter `executing` while replicas roll out, then settle to `approved` or `failed`. When quota exceeds target space limits, approval is blocked while Cancel and Reject remain available.*
 
 1. Record the `request.id`. Use the contact details in `approver` to send the reviewer the ID, target space and purpose. The reviewer finds the ID in **Approvals → Manual Queue** and checks the applicant, space, claim name and capacity.
 2. To grant the request, select **Approve**, check the storage class and provisioning method, then select **Approve & Provision**. To return it for changes, choose **Reject**, enter the reason and select **Confirm Reject**.
@@ -53,7 +55,7 @@ See the [guardrail walkthrough](./guardrail-proxy.md) for a green-tier storage e
 
 ## Example 2 · Publish a two-hour HTTP preview
 
-Enable a gateway plugin, check that the `crm` Service on port `80` is safe to share, and point the preview domain to the gateway. Set `KB_API` locally to the platform URL plus `/openapi/v1` and `KB_TOKEN` to the access pack authorization value.
+First enable the gateway under **Clusters → Cluster Components** and initialize the default Gateway, check that the `crm` Service on port `80` is safe to share, and point the preview domain to the gateway. Set `KB_API` locally to the platform URL plus `/openapi/v1` and `KB_TOKEN` to the access pack authorization value.
 
 **This command requests external access. Approval can make the service publicly reachable.**
 

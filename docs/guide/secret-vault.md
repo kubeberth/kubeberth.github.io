@@ -6,7 +6,7 @@
 
 ## 1. 管理员录入 Secret
 
-在「项目空间 → 密钥保险箱」中选择目标空间，创建名为 `vault-app-secrets` 的 Secret，添加 `DATABASE_URL` 字段。仅在控制台录入实际值，描述中也应避免包含敏感信息。
+在 **项目空间 → 存储与配置 → 密钥保险箱** 中选择目标空间，创建名为 `vault-app-secrets` 的 Secret，添加 `DATABASE_URL` 字段。仅在控制台录入实际值，描述中也应避免包含敏感信息。
 
 保险箱直接在目标命名空间创建或更新 Kubernetes `Opaque` Secret。平台数据库对集群配置等敏感字段使用 AES-256-GCM，这与集群内 Secret 的存储保护是两项独立配置。请单独核实集群的静态加密和访问策略。
 

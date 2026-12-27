@@ -39,9 +39,9 @@ head:
 
 <section id="console-tour" class="kb-exp-console-wrap">
   <div class="kb-exp-section-head">
-    <span class="kb-exp-eyebrow">REAL CONSOLE UI</span>
-    <h2>Explore the real console</h2>
-    <p>Switch across 5 live screenshots of the redesigned console (Workbench, Skills &amp; MCP, Spaces &amp; Topology, Releases, and Audit Log) and click any frame to inspect full-resolution details.</p>
+    <span class="kb-exp-eyebrow">KUBEBERTH BETA 6</span>
+    <h2>Console tour</h2>
+    <p>Explore seven console views with sample data. Select an image to enlarge it. No cluster connection is required.</p>
   </div>
   <ConsoleShowcase locale="en" />
 </section>

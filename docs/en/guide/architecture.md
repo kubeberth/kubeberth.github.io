@@ -20,18 +20,19 @@ One Go binary serves the console, guardrail proxy, OpenAPI and MCP. KubeBerth st
 
 **Requesting resources.** Agents use MCP or OpenAPI to request resources such as storage and routes. KubeBerth applies the approval policy and returns a request and reviewer when manual review is needed. After approval, the agent uses the claim name or access URL and checks application status. See [Approvals](./tri-color-approvals.md).
 
-## Where administrators configure rules
+## Console modules and role boundaries
 
-| Object | Responsibility |
+| Module / object | Responsibility |
 | --- | --- |
-| Cluster | Environment, storage, gateway settings and automatic approval conditions |
-| Team | Members, team quotas, reviewers and space templates |
-| Project space | Namespace in a cluster, quotas, guardrails, secrets and production lock |
-| Access grant | Allowed operations for a member, individually revocable |
-| Release track | Development, test and production spaces, versions, overrides and production review |
+| Clusters | Cluster connectivity and environment, **Usage & Quotas**, Storage, Routes, **Cluster Components** (Available Components and Default Gateway separated), and auto-approval policies |
+| Platform Settings | **Registries** (container registry configuration) and minimalist **Extensions** (Installed / Discover tabs; sources, offline `.tgz`, and non-notification integrations under More) |
+| Approvals | Pending queue, request history, and **Notification Channels** (`#/approvals?tab=notifiers`); Team Leads can approve non-prod storage/routes in their team, while Platform Admins/Ops approve production releases and changes |
+| Teams & Access | Member assignments & per-team roles, team budgets, reviewers, and Team AI Kit (Skills/MCP) |
+| Project Spaces | Namespace in a cluster, service status and on-demand Pod logs, Kaniko source builds, quotas, guardrails, secrets, production lock, and release entry |
+| My Workspace | Member-facing read-only and self-service view: assigned spaces, on-demand logs, and release history first; local AI Access Pack available on demand when granted |
 
 ## What moves between environments
 
-Capture workloads and related manifests from development as a release. Override replicas, resource limits, registry, hostnames and secret references in test or production. Check image digests and target secrets before promotion. Move persistent data separately. See [Releases and rollback scope](./releases.md).
+Capture workloads and related manifests from development as a release. Override replicas, resource limits, registry, hostnames and secret references in test or production. Check image digests and target secrets before promotion; configuration rollback reapplies managed resource definitions only and does not roll back database or PVC data. See [Releases and rollback scope](./releases.md).
 
-[Optional plugins](./plugins.md) provide gateways, registries and source builds. These components may add workloads to your cluster.
+Install cluster gateway or registry components on demand under **Clusters → Cluster Components**, and manage platform extensions under **Platform Settings → Extensions** (see [Extensions & cluster components](./plugins.md)). These components may add workloads to your cluster.

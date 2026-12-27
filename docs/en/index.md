@@ -9,7 +9,7 @@ head:
       content: KubeBerth · Cloud-Native Delivery, Redefined for the AI Era
   - - meta
     - property: og:description
-      content: Unite team Skills, MCP toolchains, governed Kubernetes sandboxes, and production releases in one loop — let AI build freely, keep production in control.
+      content: Unite team Skills, MCP toolchains, governed Kubernetes sandboxes, and production releases in one loop — let AI build freely, keep production governed.
   - - meta
     - property: og:image
       content: https://kubeberth.github.io/media/kubeberth-en.png

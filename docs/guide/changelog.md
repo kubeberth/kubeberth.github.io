@@ -1,5 +1,19 @@
 # 版本说明
 
+## v0.1.0-beta.6 {#beta-6}
+
+[GitHub 公开测试版](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.6) · 2026-12-27
+
+- **生产发布状态机收敛**：`AppRelease.prodStatus` 新增 `deploying`（已下发、等待副本就绪）中间态，并配套 `prodStatusReason`、`prodDeployStartedAt` 与 `prodIsRollback`；仅在全部目标副本真实就绪（或纯配置变更）时转为 `deployed`，触发 `ReplicaSet` `FailedCreate`/配额拦截、容器异常或超过默认 `3m` 超时自动收敛为 `failed`。部署中或回滚失败期间保留原 `deployed` 线上版本。
+- **配额预检与超额拦截（`quotaCheck`）**：生产发布差异预览与审批弹窗前置展示目标空间配额校验结果（超额维度、需要/上限及解决建议）、滚动升级 `maxSurge` 峰值风险提示与实时核对失败说明；明确超额（`allowed: false`）时前端阻断提交/批准（保留取消与驳回），后端统一返回 `409 Conflict`。
+- **审批执行与并发保护**：批准生产发布进入滚动期间，审批单状态置为 `executing`，完成后收敛为 `approved` 或 `failed`；同一通道存在 `deploying` 版本期间阻止重复上线、回滚与手动生产变更（`409 Conflict`）。
+- **信息架构与操作路径对齐**：网关与 Zot 归属 **集群管理 → 集群组件**，共享镜像仓库与可选扩展归属 **平台设置**，仓库绑定与源码构建归属 **项目空间**，审批通知归属 **审批中心**；不再引导用户在旧版插件中心查找内置功能。
+- **交互与移动端一致性**：优化发布列表长通道名截断、375px 移动端单挂载响应式卡片、列表版本数与 `releaseLimit=0` 摘要回退、以及滚动监控中的配额创建受阻提示。
+
+## [v0.1.0-beta.5](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.5) {#beta-5}
+
+## [v0.1.0-beta.4](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.4) {#beta-4}
+
 ## v0.1.0-beta.3 {#beta-3}
 
 **0.1 Beta 3** · 2026 年 12 月 22 日

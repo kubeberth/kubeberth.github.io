@@ -1,70 +1,80 @@
 # Administrator guide
 
-Already connected your cluster? [Set up a team and test an application](./first-deployment.md#team).
+Once your cluster is connected, follow [First deployment](./first-deployment.md#team) to set up a team and project space, then verify that your first teammate can deploy an application under guardrails.
 
-Help your first teammate claim a development space and verify its permissions. Complete the [quickstart](./quickstart.md) first, then configure storage, gateways and registries as needed.
+This guide maps daily governance tasks to the real routes of the KubeBerth management console. Complete the [Quickstart](./quickstart.md) first, then enable storage, gateways, and registries as needed.
 
 ## 1. Verify the cluster and platform URL
 
-Open **Clusters** and check that the target cluster is connected and marked `dev`. The automatically registered `host-cluster` defaults to `dev`. For a test or production cluster, use **Connect Cluster** and select its actual environment. To install on a new host, choose **Bootstrap New Cluster**.
+Open **Clusters** (`#/clusters`) and check that the target cluster shows `connected` with the expected environment (`host-cluster` defaults to `dev` on auto-registration). For test or production clusters, use **Connect Cluster** and choose the environment explicitly; to bootstrap a fresh host, choose **Bootstrap New Cluster**.
 
-A development cluster can also host production targets. Check the target space and workload in **[Production](./production.md)** before making changes.
+![Clusters usage and quota view (beta.6 sample data)](/media/console/en/clusters.webp)
 
-Have a teammate open the console URL from their own computer. If only the server can reach it, adjust the listener, HTTPS and `--public-url` before issuing access packs.
+*Beta 6 sample data: review cluster connectivity, resource usage, and quota allocations under **Clusters**. When expanding a space quota, check the owning team's total budget as well.*
 
-## 2. Invite your first teammate
+A development cluster can also host protected production spaces (the left sidebar no longer has a standalone **Production** menu — all spaces are managed together under **Spaces**; see [Production operations](./production.md)).
 
-Open **Teams & Access** and complete these steps.
+Have a teammate open the console URL from their own machine before issuing access packs. If the server listens only on `127.0.0.1:8080`, configure a reachable HTTPS endpoint and `--public-url` first.
 
-1. Open **Teams → New Team**, configure hard team resource budgets (CPU, memory, storage, and Pod caps enforced across all spaces in the team, with ≥85% alerts on the Workbench), and fill in **Approver Name** and **Approver Contact**. Members can belong to multiple teams with independent per-team roles (`lead / dev / qa / viewer`).
-2. Open **Teams & Access → Skills & MCP** to bind built-in or custom team Skills, catalog credential-free external MCPs, and add team instructions shipped automatically in every Access Pack. See [Team AI Kit](./ai-kit.md).
-3. Open **Spaces → Space Templates → New Space Template**. Select a development cluster, set CPU, memory and storage limits, choose a lifetime and limit active spaces per member. Keep the required guardrails. Under **Token Preset**, choose **Read-Only Inspector** (`readonly`) for inspection or **Controlled Deploy (No Exec / Raw Secrets)** (`deploy`) for deployment. Optionally select a registry and sleep schedule, then select **Create**.
-4. Open **Members → Generate Team Invite**. Select the team and role (**DEV**, **PM** or **QA**), review **Max Uses** and **Valid Days**, then select **Create**. Select **Copy Portal Link** in the list and share it privately with the intended member.
-5. Ask the member to [claim a space and verify access](./ai-workflow.md) through **My development environments** (`/#/portal`) or `kubeberth login`.
+## 2. Set up teams, spaces, and access packs
 
-**Check template visibility** — The Beta 3 template form has no team selector. Templates created by a platform administrator are available to all teams by default. In a separate browser profile or private window, sign in as a member of each team you need to check. In **My development environments**, verify the team name and the templates under **Request a development environment**. You can check visibility without submitting a request.
+Complete these steps in order:
 
-**Verify the result** — Open the member’s new space in **Spaces** and compare its environment, namespace, permissions and guardrails with the `get_space_context` output.
+1. **Create a team and two-tier resource budget**: Open **Teams & Access → Teams** (`#/teams`) and select **New Team** (or edit the default team). Fill in the team name, **Approver Contact**, and optional team resource budget caps (CPU, memory, storage, max Pods, and max spaces). KubeBerth enforces a two-tier quota check: the sum of hard quotas across all spaces in the team cannot exceed the team budget (triggering high-water alerts on the Workbench), while each space enforces Kubernetes `ResourceQuota` and `LimitRange` in its Namespace. A single account can belong to multiple teams with independent per-team roles (`lead / dev / qa / viewer`).
+2. **Configure Team Skills & MCP**: There is no standalone **Skill Market** menu in the left sidebar — under **Teams & Access → Teams**, click the **AI Kit** button on the team row (e.g. `4 Skill · 1 MCP`, or expand **Details → Configure →**, route `#/teams/aikit?team=<teamId>`). Bind built-in or custom team Skills in **Skill Library**, and review the governed `/mcp` plus credential-free external MCP templates in **MCP Catalog**. See [Team AI Kit](./ai-kit.md).
+3. **Create a Project Space**: Open **Spaces** (`#/spaces`) → **New Space**. Select the cluster, owning team, and environment (Development / Test / Production), set CPU, memory, storage, and Pod limits, keep the four default AI safety guardrails active, optionally bind a container registry, and save.
+4. **Distribute AI Access Packs (two paths)**:
+   - **Batch onboarding via invite link**: Open **Teams & Access → Members → Invite links**. Select the team, max uses, and link validity, check the non-production spaces under **Auto-issue AI Access Packs for spaces**, choose the default permission preset (**Read-only** `readonly` for inspection or **App deploy** `deploy` for development), click **Generate**, and share the copied `/#/portal?invite=kb-inv-...` link privately.
+   - **Manual member creation & grant issuance**: Under **Members → Add Member**, enter the username and team role. If the member needs browser sign-in to **My Workspace** (`/#/portal`) or the management console, check **Allow Admin Console Login** and set a password of at least 6 characters (leaving it unchecked marks the account **No Login · Pack Only**). Then click **Issue grant** on the member row or go to **AI Access Grants → Issue Access Pack** (`#/teams/access`) to export the pack for an assigned space.
+5. Ask the member to sign in or open the invite link to enter **My Workspace** (`/#/portal`), [download their pack, and run a read-only permission check](./ai-workflow.md).
 
-**Delegate management tasks** — In **Teams & Access → Members (No Login) → Add Member**, select the team and choose **LEAD** or **OPS**. Check **Allow Admin Console Login** if the member needs console access, then select **Create**. A team lead can coordinate releases for their team, record test acceptance and request production changes. Administrators or operators review production releases and changes. Testers [report their results](./releases.md) through the team’s usual channel.
+**Verify the result** — Open the target space in **Spaces** and compare its environment, namespace, permissions, and guardrails against `get_space_context`.
+
+**Delegate team management** — Assigning a member the **Team Admin** (`lead`) role in a team with web login enabled lets them sign in at `/#/`, create non-production spaces within their team budget, configure their team's AI Kit, manage team members and invite links, coordinate releases and test sign-offs, and submit production release or change requests. Approving production releases/changes, managing clusters or global budgets, and viewing the global **Audit Log** (`#/audit`) remain restricted to Platform Admins and Ops (`admin` / `ops`).
 
 ## 3. Set resource approval rules
 
-Open **Clusters → Gateway & Policy Settings**. The examples below keep manual approval enabled for non-development clusters.
+Open **Clusters → Gateway & Policy Settings** on the target cluster to configure tri-color auto-approval thresholds (non-development clusters require manual approval by default):
 
 | Rule | Example for a development cluster | Expected result |
 | --- | --- | --- |
-| Green storage threshold | Set the threshold to `10` Gi and request `5Gi` with enough space quota. | Successful provisioning returns `request.claimName`. |
-| Automatic HTTP approval | Enable the rule for a healthy Service under the base domain. | Successful routing returns `request.accessUrl`. |
-| Yellow preview | Set the default lease to 24 hours. | Temporary routes expire and a background task cleans them up. |
-| Red manual review | Request storage above the threshold, expose TCP or request resources outside Dev. | An administrator reviews the reason in **Approvals → Manual Queue**. |
+| Green storage threshold | Set threshold to `10` Gi and request `5Gi` within remaining space quota. | Provisions the PVC automatically and returns `request.claimName`. |
+| Automatic HTTP approval | Enable for a healthy Service under the base domain using a simple subdomain. | Provisions `HTTPRoute` and returns `request.accessUrl`. |
+| Yellow preview lease | Set default lease (e.g. 24 hours). | Temporary routes carry an expiry timestamp for periodic background cleanup (verify endpoint closure after expiry). |
+| Red manual review | Storage above the threshold, TCP exposure, custom domains, or protected spaces. | Queues in **Approvals → Manual Queue** (`#/approvals`) for human review. |
 
-Failed automatic provisioning can also send a request to manual review. Check **Approvals → All Requests** for results. In **Resources**, check **Storage Ledger** and **Gateway API Routes** for actual volumes and routes. See [approval rules](./tri-color-approvals.md).
+Failed automatic provisioning also falls back to manual review. Check **Approvals → All Requests** for decision timelines, and inspect **Clusters** and each **Space** for actual cluster objects. See [Tri-color approvals](./tri-color-approvals.md).
 
-## 4. Enable optional services
+## 4. Enable gateways, registries, notifications, and extensions
 
-- **External access**. Set the base domain under **Clusters → Gateway & Policy Settings** and configure DNS. In **Plugins**, select the target cluster and expand **Raw detection results** to find a `GatewayClass` such as `eg`. Verify controller readiness separately. Expand **View and select gateway adapter** and click **Activate Gateway** for the desired adapter. Check the HTTP port and click **Bootstrap Default Gateway**. Refresh, check `Gateway` in **Raw detection results** and test the URL after requesting a route.
-- **Image registry**. Connect an existing registry under **Resources → Registries → Add Registry**. To deploy Zot, install `local-registry` from **Plugins → Plugin Marketplace** or use **Plugins → Import .tgz**. Bind the registry in the template or **Spaces → Guardrails & Quota**. Verify `defaultRegistry` in `get_space_context`. Source builds also need an available builder.
-- **Notifications**. Configure Feishu, DingTalk or WeCom under **Approvals → Notification Channels** and select **Send Test** to verify delivery.
+- **Cluster gateway components**: Configure the base domain and DNS under **Clusters → Gateway & Policy Settings**, then open **Clusters → Cluster Components** (`#/clusters/components?cluster=<clusterId>`) to deploy the embedded offline Envoy Gateway manifests (or reuse an existing Gateway API controller). Once a `GatewayClass` (such as `eg`) is detected, click **Initialize Default Gateway**, request a test route, and verify live traffic.
+- **Image registries**: Register shared registries under **Platform Settings → Registries**, or deploy `local-registry` (Zot) under **Clusters → Cluster Components**. Bind a registry inside the target **Space**, then verify `defaultRegistry` via `get_space_context`.
+- **Source builds**: Trigger and inspect builds at **Spaces → Select a non-production space → Workloads → Build from source**.
+  - Enter an HTTPS Git repository URL (plain HTTP tarball URLs are not supported as a Kaniko build context).
+  - Distinguish **Job created** from **build/push succeeded** by checking build status and Pod logs.
+  - The executor runs inside the build Pod, which must be able to reach both the Git source and the target registry.
+- **Approval notifications**: Configure Feishu, DingTalk, or WeCom webhooks under **Approvals → Notification Channels** and click **Send Test** to verify delivery.
+- **Optional extensions**: For third-party extensions, open **Platform Settings → Extensions** to subscribe to Helm repositories or upload local `.tgz` packages (do not look for built-in gateways, builds, or notifications there).
 
-[Install plugins and import offline packages](./plugins.md)
+[Component ownership and extensions guide](./plugins.md)
 
-## 5. Maintain existing spaces
+## 5. Operate spaces (including protected production spaces)
 
-- Inside a **Project Space**, inspect the zero-crossing microservice topology (with upstream/downstream path focus and fullscreen zoom) and manage 15 Kubernetes resource kinds (Deployment, StatefulSet, DaemonSet, CronJob, Job, Service, Ingress, HTTPRoute, ConfigMap KV form, Secret Vault, PVC, HPA form, PDB, NetworkPolicy, and ServiceAccount) with direct form/YAML editing, scaling, and restarts in non-production spaces.
-- In **Guardrails & Quota**, review the rules for direct storage creation, external exposure, `hostPath` mounts and deleting stateful resources.
-- Configure optional Secret / ServiceAccount allowlists and automount restrictions per space. Use listed and unlisted names to check allowed and denied workloads. Before enabling egress restrictions, review DNS and application dependencies. Test actual connectivity afterward. See [control scope](./control-scope.md).
-- Enter sensitive values in **Secret Vault** and reference them in workloads with `secretKeyRef`. See [secret references and log redaction](./secret-vault.md).
-- Capture a configuration snapshot before making changes. Back up databases and persistent volume data separately because configuration rollback only restores configuration. In a development space, use **Production Lock** to restrict writes or **Sleep Mode** to free idle compute resources.
+Opening any space under **Spaces** organizes live operations into five tabs (15-kind resource management and aligned multi-service topology are part of beta.6):
 
-## 6. Issue, rotate and revoke access {#access-grants}
+- **Overview**: Displays the `Ingress/Route → Service → Workload → PVC / Secret Vault` topology (with path-focus highlighting, fullscreen zoom, and **Diagnose**). For protected production spaces, this tab also surfaces **Service checks** and **Production activity**.
+- **Workloads**: Manages `Deployment`, `StatefulSet`, `DaemonSet`, `CronJob`, `Job`, Pod logs, plus `HPA` (visual scaling form) and `PDB`. Non-production spaces allow quick replica scaling and rolling restarts; all mutations in protected production spaces automatically open a reviewed preview with an audited reason.
+- **Network**: Inspects external routes (`Ingress`, `HTTPRoute`, `TCPRoute`), internal `Service` backends, and `NetworkPolicy`. Remember that egress policies and `NetworkPolicy` require CNI enforcement — policy submission alone does not guarantee network isolation; see [Control scope](./control-scope.md).
+- **Storage & Config**: Pre-allocates PVCs, edits `ConfigMap` keys via a visual KV form, stores write-only secrets in **Secret Vault** for `secretKeyRef` blind references (see [Secret references and log redaction](./secret-vault.md)), and inspects `ServiceAccount`, `ResourceQuota`, and `LimitRange` usage read-only.
+- **Governance**: Manages **Snapshots**, **Requests**, space **Activity**, and **Guardrails & Quota** (the four default guardrails, optional Secret/ServiceAccount allowlists, egress rules, production locks, and auto-sleep). Configuration snapshots restore `Deployment`, `StatefulSet`, `Service`, and `ConfigMap` definitions only — back up databases and PVC data separately.
 
-Open **Teams & Access → AI Access Packs** and check the member, target space, permissions, status and expiry. Space reminders, invitation validity and grant expiry have separate settings. Development templates created in the console issue 30-day grants by default.
+## 6. Issue, rotate, and revoke access {#access-grants}
 
-- To grant access for the first time or replace an expired grant, select **Issue Access Pack**. Choose a member and an existing space from the same team. Review **Preset**. Under **Token Expiry**, choose 7, 30 or 90 days, or **No expiry**. The default is 30 days. Only administrators and operators can grant production access, using **Read-Only Inspector**.
-- To replace a pack for a non-production space, select **Rotate** on the grant and confirm. The console issues a new pack for the same member, space and permissions. The new 30-day term starts at rotation. After successful rotation, new requests using the old pack are denied. Deliver the new pack through a trusted channel and ask the member to [update the client and verify access](./ai-workflow.md#renew-access). Check running tasks and long-lived connections separately.
-- When a grant expires, the portal directs the member to an administrator. Check team membership and the required permissions before reissuing access to the existing space. If the operation times out or the original grant has changed, refresh the list and check which grant is active before retrying.
-- To revoke one grant, select **Revoke** and confirm. The account and other grants remain unchanged. Select **Show revoked grants** to verify the result. If rotation or revocation reports incomplete cluster cleanup, have an administrator inspect the Roles and RoleBindings in the target namespace.
-- To disable an account, open **Teams & Access → Members (No Login)**. Locate the member, select **Offboard** and confirm. The platform disables the account and attempts to end the member’s sessions and revoke all tool grants. Check for **Disabled** and review the cleanup result. If any sessions, grants or cluster permissions still need cleanup, review them and select **Retry cleanup**.
+Open **Teams & Access → AI Access Grants** (`#/teams/access`) to review every grant's member, target space, permissions, status, and expiry.
+
+- **Manual issuance**: Select **Issue Access Pack**, pick a member and a space owned by their team, and choose a permission preset and expiry (`7`, `30`, or `90` days, or no expiry; default `30` days). Protected production spaces only allow Platform Admins or Ops to issue **Read-only** (`readonly`) grants.
+- **Live permission updates & rotation**: Editing permission toggles updates the grant's Kubernetes `Role` in place without reissuing `kubeconfig.yaml`. Selecting **Rotate** issues a fresh 30-day pack and immediately invalidates the old credential — deliver the new pack privately and have the member [update their client](./ai-workflow.md#renew-access).
+- **Revoking a single grant**: Select **Revoke** and confirm. The member's account and grants in other spaces remain intact. Check **Show revoked grants** to verify, and inspect namespace `Role`/`RoleBinding` objects if cluster cleanup reports pending items.
+- **Removing from a team vs. account offboarding**: Under **Teams & Access → Members**, Team Admins can remove a multi-team member from their own team (revoking grants only in that team while preserving other teams). Global **Offboard** is reserved for Platform Admins/Ops (or single-team members); it disables sign-in and revokes all sessions and AI grants, offering **Retry cleanup** if any cluster bindings remain.
 
 [Explore release promotion](./releases.md)

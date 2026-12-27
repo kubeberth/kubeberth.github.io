@@ -7,7 +7,7 @@ const en = computed(() => props.locale === 'en')
 const t = (zh: string, english: string) => (en.value ? english : zh)
 const docLink = (path: string) => withBase((en.value ? '/en/' : '/') + path)
 
-type TabKey = 'overview' | 'lead' | 'aikit' | 'spaces' | 'releases' | 'audit'
+type TabKey = 'overview' | 'portal' | 'spaces' | 'releases' | 'approvals' | 'clusters' | 'audit'
 
 interface ShowcaseTab {
   key: TabKey
@@ -21,89 +21,106 @@ interface ShowcaseTab {
   icon: string
 }
 
+const mediaPath = (key: TabKey) =>
+  withBase(en.value ? `/media/console/en/${key}.webp` : `/media/console/${key}.webp`)
+
 const tabs = computed<ShowcaseTab[]>(() => [
   {
     key: 'overview',
-    label: t('工作台', 'Workbench'),
-    badge: t('管理员视角', 'Admin'),
+    label: t('管理员工作台', 'Admin'),
+    badge: t('平台全局', 'Platform'),
     route: '#/overview',
     caption: t(
-      '平台管理员工作台：一屏查看团队 Skill & MCP 接入包、多团队双层资源预算预警与近 24h AI 护栏 403 拦截实录。',
-      'Platform Admin workbench unifying team AI kits, multi-team two-tier budget alerts, and 24h AI 403 guardrail blocks.'
+      '平台管理员视角：集中查看待审批事项、发布通道推进状态、团队配额余量与近期拦截动态。beta.6 界面 · 示例数据。',
+      'Platform Admin view: review pending approvals, release track progress, team quota headroom, and recent blocked actions. Beta 6 UI · sample data.'
     ),
     docPath: 'guide/first-deployment',
     docLabel: t('首次部署指南', 'First deployment guide'),
-    alt: t('KubeBerth 工作台（管理员视角）：展示多团队资源预算矩阵与 403 拦截实录', 'KubeBerth Workbench (Admin view) showing multi-team budget matrix and 403 guardrail blocks'),
+    alt: t('KubeBerth 管理员工作台界面（示例数据）', 'KubeBerth Admin workbench preview (sample data)'),
     icon: 'M3 3h8v8H3V3Zm10 0h8v5h-8V3ZM3 13h8v8H3v-8Zm10-3h8v11h-8V10Z',
   },
   {
-    key: 'lead',
-    label: t('团队工作台', 'Team Lead'),
-    badge: t('负责人视角', 'Lead'),
-    route: '#/overview?role=lead',
+    key: 'portal',
+    label: t('我的工作空间', 'My Workspace'),
+    badge: t('成员视角', 'Member'),
+    route: '#/portal',
     caption: t(
-      '团队负责人工作台：聚焦本团队 CPU/内存/存储/Pod 配额余量、三环境版本晋级进度与成员 AI 接入包。',
-      'Team Lead workbench tailored to team quota headroom, 3-stage release promotion pipelines, and active member AI packs.'
+      '成员视角：首屏直达本人可访问的项目空间、服务与日志、已登记预览地址与只读交付版本；开发迭代通过本地 AI 工具接入授权空间。beta.6 界面 · 示例数据。',
+      'Member view: access assigned project spaces, service logs, registered preview links, and read-only delivery versions; develop via local AI tools connected to scoped grants. Beta 6 UI · sample data.'
     ),
     docPath: 'guide/ai-workflow',
-    docLabel: t('了解团队与 AI 协作流', 'Team & AI workflow'),
-    alt: t('KubeBerth 工作台（团队负责人视角）：聚焦团队配额余量、版本晋级与成员 AI 接入包', 'KubeBerth Workbench (Team Lead view) showing team quota headroom, release promotion, and active AI packs'),
+    docLabel: t('了解成员与 AI 协作流', 'Member & AI workflow'),
+    alt: t('KubeBerth 我的工作空间界面（示例数据）', 'KubeBerth My Workspace member view (sample data)'),
     icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
   },
   {
-    key: 'aikit',
-    label: t('Skill 市场', 'Skill Market'),
-    badge: t('统一接入包', 'AI Kit'),
-    route: '#/teams/aikit',
-    caption: t(
-      '按团队统一装配内置与自定义规范 Skill 及受控 MCP 目录，随 AI 接入包或 kubeberth sync 自动同步，规则与凭据严格分离。',
-      'Curate built-in and team Skills plus governed MCP catalogs per team, delivered via Access Packs or kubeberth sync with zero plaintext credentials.'
-    ),
-    docPath: 'guide/ai-kit',
-    docLabel: t('了解团队 AI 接入包', 'Team AI Kit guide'),
-    alt: t('KubeBerth 团队 Skill 市场与 MCP 目录界面：按团队装配基础规范并自动随接入包下发', 'KubeBerth Team Skill Market & MCP Catalog curating team standards for every Access Pack'),
-    icon: 'M12 3l2.2 4.5L19 8.2l-3.5 3.4.8 4.9L12 14.2 7.7 16.5l.8-4.9L5 8.2l4.8-.7L12 3Z',
-  },
-  {
     key: 'spaces',
-    label: t('空间与拓扑', 'Spaces'),
-    badge: t('15 类资源', '15 Kinds'),
+    label: t('项目空间', 'Spaces'),
+    badge: t('资源与拓扑', 'Topology'),
     route: '#/spaces',
     caption: t(
-      '一屏纳管 15 类 K8s 运维资源（工作负载、网络、存储、密钥盲引、HPA/PDB）与 12+ 微服务零交叉调用拓扑。',
-      'Manage 15 Kubernetes resource kinds (workloads, networking, storage, blind-ref secrets, HPA/PDB) alongside a zero-crossing microservice topology.'
+      '项目空间汇总工作负载、网络入口、存储配置、密钥盲引与服务调用拓扑，供研发与负责人排查运行态。beta.6 界面 · 示例数据。',
+      'Project Spaces bring together workloads, routes, storage, blind-referenced secrets, and service topology for day-to-day inspection. Beta 6 UI · sample data.'
     ),
     docPath: 'guide/admin-handbook',
     docLabel: t('查看空间与运维能力', 'Space & ops handbook'),
-    alt: t('KubeBerth 项目空间与 12 微服务应用拓扑实景：展示入口、服务、工作负载与密钥盲引关系', 'KubeBerth Project Space detail and 12-microservice application topology from ingress to workloads and Secret Vault'),
+    alt: t('KubeBerth 项目空间与拓扑界面（示例数据）', 'KubeBerth Project Space and topology view (sample data)'),
     icon: 'M4 6h5v4H4V6Zm11-2h5v4h-5V4Zm0 10h5v4h-5v-4ZM9 8h3a2 2 0 0 1 2 2v6h1M12 10V6h3',
   },
   {
     key: 'releases',
     label: t('版本发布', 'Releases'),
-    badge: t('12 类快照', '12-Kind'),
+    badge: t('通道交接', 'Tracks'),
     route: '#/releases',
     caption: t(
-      '锁定 12 类资源不可变快照，沿开发 → 测试验收 → 生产审批可控晋级，支持变更 Diff、实时滚动监控与一键回滚。',
-      'Promote 12-kind immutable snapshots across dev → test sign-off → prod approval with manifest diff, live rollout tracking, and rollback.'
+      '沿开发、测试确认到生产审批推进受管配置快照；发布前执行配额预检，工作负载就绪后才标为线上，回滚仅恢复可管理配置并保留既有数据卷。beta.6 界面 · 示例数据。',
+      'Promote managed configuration snapshots across dev, test sign-off, and prod approval with quota preflight. Releases mark live only when workloads become ready; rollback restores managed configs while retaining PVCs. Beta 6 UI · sample data.'
     ),
     docPath: 'guide/releases',
     docLabel: t('了解发布通道', 'Release tracks'),
-    alt: t('KubeBerth 版本发布实景：12 微服务三环境发布通道、生产保护锁与回滚记录', 'KubeBerth Releases view showing 12-microservice three-stage release tracks, production lock, and rollback'),
+    alt: t('KubeBerth 版本发布通道详情界面（示例数据）', 'KubeBerth Release track detail view (sample data)'),
     icon: 'M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
+  },
+  {
+    key: 'approvals',
+    label: t('审批中心', 'Approvals'),
+    badge: t('人工拍板', 'Review'),
+    route: '#/approvals',
+    caption: t(
+      '集中处理高风险资源申请、生产发布审批与历史记录，审批通知渠道（飞书、钉钉、企业微信等）在此统一配置。beta.6 界面 · 示例数据。',
+      'Review resource requests, production promotions, and approval history in one place, alongside notification channels. Beta 6 UI · sample data.'
+    ),
+    docPath: 'guide/guardrail-proxy',
+    docLabel: t('了解护栏与审批', 'Guardrails & approvals'),
+    alt: t('KubeBerth 审批中心界面（示例数据）', 'KubeBerth Approvals center view (sample data)'),
+    icon: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',
+  },
+  {
+    key: 'clusters',
+    label: t('集群管理', 'Clusters'),
+    badge: t('用量与组件', 'Infra'),
+    route: '#/clusters',
+    caption: t(
+      '统一查看集群概况、用量与配额、存储卷、访问入口与集群组件（网关检测与默认选择、内置仓库组件安装）。beta.6 界面 · 示例数据。',
+      'Unified cluster overview, usage & quotas, storage volumes, routes, and cluster components (gateway detection/selection and built-in registry install). Beta 6 UI · sample data.'
+    ),
+    docPath: 'guide/admin-handbook',
+    docLabel: t('查看集群管理说明', 'Cluster management guide'),
+    alt: t('KubeBerth 集群管理与用量配额界面（示例数据）', 'KubeBerth Cluster management and usage view (sample data)'),
+    icon: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Zm0 9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3Z',
   },
   {
     key: 'audit',
     label: t('操作审计', 'Audit'),
-    badge: t('403 全留痕', '403 Trail'),
+    badge: t('全留痕', 'Trail'),
     route: '#/audit',
     caption: t(
-      '所有 AI-kubectl 403 越权拦截、MCP 工具调用、审批决定与控制台运维操作全链路留痕，支持按任务号与凭据溯源。',
-      'Every AI-kubectl 403 block, MCP tool call, approval decision, and console action is recorded with credential and task-ID traceability.'
+      '记录经平台执行的写入、越权拦截、审批决定与控制台运维操作，便于按空间、成员与时间回溯。beta.6 界面 · 示例数据。',
+      'Trace writes, blocked requests, approvals, and console actions routed through KubeBerth by space, member, and time. Beta 6 UI · sample data.'
     ),
     docPath: 'guide/control-scope',
     docLabel: t('了解管控范围', 'Control scope'),
-    alt: t('KubeBerth 操作审计实景：清晰区分 AI-kubectl 护栏拦截、审批决定与控制台运维操作', 'KubeBerth Audit Log highlighting AI-kubectl 403 blocks, approvals, and console operations'),
+    alt: t('KubeBerth 操作审计界面（示例数据）', 'KubeBerth Audit log view (sample data)'),
     icon: 'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4',
   },
 ])
@@ -172,7 +189,7 @@ onBeforeUnmount(restoreScroll)
           </div>
           <span class="kb-live-pill">
             <i></i>
-            {{ t('实机控制台界面', 'Real console UI') }}
+            {{ t('beta.6 界面 · 示例数据', 'Beta 6 UI · Sample data') }}
           </span>
         </div>
 
@@ -182,10 +199,10 @@ onBeforeUnmount(restoreScroll)
             v-for="tab in tabs"
             v-show="activeKey === tab.key"
             :key="tab.key"
-            :src="withBase(`/media/console/${tab.key}.webp`)"
+            :src="mediaPath(tab.key)"
             :alt="tab.alt"
-            width="1440"
-            height="860"
+            width="2160"
+            height="1350"
             :loading="tab.key === 'overview' ? 'eager' : 'lazy'"
             decoding="async"
             class="kb-screen-img"
@@ -209,7 +226,7 @@ onBeforeUnmount(restoreScroll)
           <button type="button" autofocus @click="imageDialog?.close()">{{ t('关闭', 'Close') }} <span aria-hidden="true">×</span></button>
         </div>
         <div class="kb-image-scroll" tabindex="0" :aria-label="t('原图，可用方向键或滑动查看', 'Full-size image. Use arrow keys or swipe to explore')">
-          <img :src="withBase(`/media/console/${activeTab.key}.webp`)" :alt="activeTab.alt" width="1440" height="860">
+          <img :src="mediaPath(activeTab.key)" :alt="activeTab.alt" width="2160" height="1350">
         </div>
       </dialog>
     </Teleport>

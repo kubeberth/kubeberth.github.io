@@ -1,4 +1,8 @@
-# Team AI Kit: Skill Market & MCP Catalog
+# Team AI Kit: Skills & MCP Access Pack
+
+::: info Team AI Kit in beta.6
+Use KubeBerth **v0.1.0-beta.6** on both the server and the CLI for Team AI Kit, `install-ai-env.sh`, `GET /openapi/v1/ai-kit` and `kubeberth sync`.
+:::
 
 **Curate engineering Skills and governed MCP templates once per team. Every developer receives them automatically inside their KubeBerth Access Pack for Cursor, Claude Code, Codex, and Antigravity — with rules strictly separated from private credentials.**
 
@@ -7,7 +11,11 @@ When adopting AI coding agents across a team, distributing a bare `kubeconfig.ya
 - External read-only MCP configs (logs, docs, metrics) live ad hoc on individual laptops, risking plaintext API keys leaking into prompts or Git;
 - Updating team standards forces developers to rotate tokens if rules are tightly coupled to credentials.
 
-KubeBerth solves this in **Teams & Access → Skills & MCP**.
+KubeBerth manages this per team under **Teams & Access → Teams** (click the **AI Kit** button on a team row, or expand **Details → Configure →**, which opens `#/teams/aikit?team=<teamId>`). Team AI Kits serve members who hold a space AI grant and use local coding agents; members without an AI grant can still view their spaces, logs, and release versions in **My Workspace**.
+
+![Team Skill & MCP configuration (beta.6 UI with sample data)](/media/console/en/aikit.webp)
+
+*Figure: Team Skill Library and external MCP catalog configuration (beta.6 UI with sample data).*
 
 ## 1. Strict separation of rules and credentials
 
@@ -57,7 +65,7 @@ Admins and team leads can extend the library in three ways:
 
 ## 3. External MCP Catalog (zero plaintext secrets)
 
-In **Skills & MCP → MCP Catalog**, the **Built-in KubeBerth MCP** is pinned at the top, followed by optional global or team external MCP servers (such as read-only log query, metrics, or internal wiki MCPs):
+Inside a team's AI Kit configuration page, switch to the **MCP Catalog** sub-tab. The **Built-in KubeBerth MCP** is pinned at the top, followed by optional global or team external MCP servers added via **Register MCP** (such as read-only log query, metrics, or internal wiki MCPs):
 
 - Supports `http`, `sse`, and `stdio` transports;
 - Supports `none`, `kubeberth_token` (`${KB_TOKEN}`), `env_bearer`, and `env_headers` auth modes;
@@ -82,11 +90,11 @@ The script safely performs three steps:
 
 Whenever a team lead updates Skills, MCP catalog entries, or team instructions, developers **do not need to rotate or reissue their kubeconfig token**:
 
-- **CLI sync**:
+- **CLI sync** (`kubeberth.env` already exports `KB_API` and `KB_TOKEN`; running `kubeberth sync` resolves the base server URL automatically — if passing `--server` explicitly, supply the server root URL without `/openapi/v1`):
   ```bash
   source ~/.kubeberth/spaces/<namespace>/kubeberth.env
-  kubeberth sync --server "$KB_API" --token "$KB_TOKEN"
+  kubeberth sync
   ```
-- **Portal download**: Open `/#/portal` → **Team AI Skills & MCP**, inspect the latest skills per team, and download the credential-free rules sync ZIP.
+- **My Workspace download**: Open **My Workspace** (`/#/portal`) → **Team AI Skills & MCP Catalog**, inspect the latest skills per team, and click **Download rules sync (.zip)** (contains zero credentials; extract and run `./install-ai-env.sh` to refresh local skills).
 
 [Connect an AI agent](./ai-workflow.md) · [Administrator setup](./admin-handbook.md) · [OpenAPI & MCP reference](../reference/openapi-mcp.md)

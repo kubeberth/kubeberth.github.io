@@ -1,5 +1,19 @@
 # Release notes
 
+## v0.1.0-beta.6 {#beta-6}
+
+[GitHub prerelease](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.6) · 2026-12-27
+
+- **Production rollout state machine**: `AppRelease.prodStatus` adds `deploying` (dispatched, waiting for replica readiness) alongside `prodStatusReason`, `prodDeployStartedAt`, and `prodIsRollback`. Releases transition to `deployed` only when all target workload replicas are ready (or for config-only changes); `ReplicaSet` `FailedCreate`/quota blocks, container crashes, or exceeding the default `3m` wait timeout converge to `failed`. The previous `deployed` live version remains intact during `deploying` or failed rollbacks.
+- **Quota pre-check & hard block (`quotaCheck`)**: Release diff previews and approval modals surface target space quota checks (exceeded dimensions, required vs. limit, remediation hints), `maxSurge` rolling peak warnings, and live-inspection fallback notices. Explicit exceedance (`allowed: false`) blocks submit/approve in the UI (keeping Cancel and Reject available) and returns `409 Conflict` from the API.
+- **Approval execution & concurrency guard**: Approved production releases stay in `executing` while rolling out before settling to `approved` or `failed`. While a track has a `deploying` release, duplicate promotions, rollbacks, and manual production mutations return `409 Conflict`.
+- **Aligned navigation & ownership**: Gateways and Zot live under **Clusters → Cluster Components**, shared registries and optional extensions live under **Platform Settings**, registry bindings and source builds live under **Spaces**, and approval notifications live under **Approvals**. Built-in capabilities are no longer directed to a legacy Plugin Center.
+- **UI consistency & mobile responsiveness**: Fixed long track name truncation, switched to a single-mounted responsive mobile card layout at `375px`, aligned list version counts and `releaseLimit=0` summary fallbacks, and surfaced quota-blocked rollout events cleanly.
+
+## [v0.1.0-beta.5](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.5) {#beta-5}
+
+## [v0.1.0-beta.4](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.4) {#beta-4}
+
 ## v0.1.0-beta.3 {#beta-3}
 
 **0.1 Beta 3** · December 22, 2026

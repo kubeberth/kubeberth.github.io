@@ -90,7 +90,11 @@ After approval, test the application at `request.accessUrl`. See the [OpenAPI an
 
 ## Auditing and resource ownership
 
-Open the space audit view to inspect writes, deletes, container execution, port forwarding and denied operations. Events identify the member, grant, resource, action, response status and duration. Proxy denials also record the reason.
+Open **Spaces → Governance → Activity** (or the global **Audit Log** `#/audit` as a Platform Admin / Operator) to inspect writes, deletes, container execution, port forwarding and denied operations. Events identify the member, grant, resource, action, response status and duration. Proxy denials also record the reason.
+
+![Global Audit Log view (beta.6 sample data)](/media/console/en/audit.webp)
+
+*Beta 6 sample data: filter by source, outcome, or time range to trace guardrail 403 reasons, approval execution outcomes, and production change ownership.*
 
 KubeBerth attributes successful creates and updates of named resources to the acting member. The console supports CSV export. Extensions can integrate custom policies and audit systems through `ProxyMiddleware` and `AuditSink`.
 

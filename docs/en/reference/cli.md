@@ -1,8 +1,8 @@
 # CLI reference
 
-This reference covers KubeBerth **v0.1.0-beta.3**.
+This reference covers CLI in KubeBerth **v0.1.0-beta.6**. Check your installed version with `kubeberth version`.
 
-Administrators start the platform with `serve` and diagnose it with `doctor`. Team members use `login` to request a development space. See the [quick start](../guide/quickstart.md) for installation.
+Administrators start the platform with `serve` and diagnose it with `doctor`. Team members typically claim space access packs in **My Workspace** (`/#/portal`), or use `login` when space templates are configured via the server API. See the [quick start](../guide/quickstart.md) for installation.
 
 ## `kubeberth version`
 
@@ -83,7 +83,7 @@ Ask your administrator to configure a team invite and a space template. Run the 
 kubeberth login --server "$KB_SERVER" --invite "$KB_INVITE" --username "$KB_USERNAME"
 ```
 
-After `Dev Sandbox Ready`, check access with the command below. A new space can return an empty list. If you see `No Space Templates configured yet`, ask your administrator to configure a template.
+After `Dev Sandbox Ready`, check access with the command below. A new space can return an empty list. Because the web console now centers on admin-created Project Spaces and space-bound invite links, if no space templates are configured via API the command prints `No Space Templates configured yet` and directs you to `/#/portal` (**My Workspace**) to download your assigned space pack.
 
 ```bash
 kubectl --kubeconfig ./.kubeberth/kubeconfig.yaml get pods
@@ -97,24 +97,24 @@ kubectl --kubeconfig ./.kubeberth/kubeconfig.yaml get pods
 | `--password` | Empty | Optional portal password, at least six characters if set |
 | `--template` | First available template | Space template ID |
 | `--space` | `<username>-dev` | Development space name |
-| `--output-dir` | `./.kubeberth` | Writes `kubeconfig.yaml`, `SKILL.md`, bundled `skills/*/SKILL.md`, `mcp/mcp.template.json`, and `install-ai-env.sh`, replacing matching files |
+| `--output-dir` | `./.kubeberth` | Writes `kubeconfig.yaml`, `SKILL.md`, and `mcp.json` (beta.6 also extracts bundled `skills/*/SKILL.md`, `mcp/mcp.template.json`, and `install-ai-env.sh`), replacing matching files |
 
 ::: warning Protect the access pack
-Keep the files in a directory only you can read. Never upload or paste the files or give an assistant access to them. After rotating or renewing a grant, update your client with the new pack. Command arguments may appear in process listings. On shared systems, consider using **My development environments**.
+Keep the files in a directory only you can read. Never upload or paste the files or give an assistant access to them. After rotating or renewing a grant, update your client with the new pack. Command arguments may appear in process listings. On shared systems, prefer **My Workspace** (`/#/portal`).
 :::
 
-## `kubeberth sync`
+## `kubeberth sync` (beta.6)
 
-Sync your team's latest bound Skills and credential-free MCP templates locally without rotating your kubeconfig token. See [Team AI Kit](../guide/ai-kit.md).
+**New in beta.6** (not present in released `v0.1.0-beta.5` binaries). Sync your team's latest bound Skills and credential-free MCP templates locally without rotating your kubeconfig token. See [Team AI Kit](../guide/ai-kit.md).
 
 ```bash
 source ~/.kubeberth/spaces/<namespace>/kubeberth.env
-kubeberth sync --server "$KB_API" --token "$KB_TOKEN"
+kubeberth sync
 ```
 
 | Flag | Default | Purpose |
 |---|---|---|
-| `--server` | Reads `KB_API` | KubeBerth server base URL (or `/openapi/v1` endpoint) |
+| `--server` | Derived from `KB_API` | KubeBerth server root URL (e.g. `https://kb.example.com`, **without** `/openapi/v1`; omit when `kubeberth.env` is sourced) |
 | `--token` | Reads `KB_TOKEN` | Space grant Bearer token (read-only rule sync; does not rotate credentials) |
 | `--dir` | `~/.kubeberth/ai-kit` | Target directory for `skills/*/SKILL.md`, `mcp/mcp.template.json`, `mcp/clients.md`, and `install-ai-env.sh` |
 | `--ca-file` | Empty | Public CA certificate PEM path for private HTTPS verification |

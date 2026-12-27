@@ -2,9 +2,12 @@
 
 KubeBerth is for Kubernetes teams giving AI agents a role in application delivery. The test is whether an agent can finish a task with scoped access while the team retains control of production decisions and can verify the outcome.
 
-## Available in the public beta
+## Current public beta
 
-[0.1 Beta 3](./changelog.md) provides revocable space grants, a kubectl proxy, resource requests via MCP and OpenAPI, and audit records for tasks and MCP calls. Teams can set up release tracks, sign off tests, review production releases and restore configuration. See the [field test](./field-test.md) for coverage.
+KubeBerth is in public beta with no GA/stable release yet:
+
+- **Published public beta** (the hosted online installer currently pins [0.1 Beta 6](./changelog.md#beta-6)): provides revocable space grants, a guarded `kubectl` proxy, resource requests via MCP and OpenAPI, task and MCP call auditing, three-stage release tracks, QA sign-off, production approval, and space configuration snapshots. See the [field test](./field-test.md) for verified coverage.
+- **Beta 6**: merges standalone Production into unified **Spaces** (15-kind Kubernetes resource operations + aligned multi-service topology), adds per-team **Skill & MCP Access Packs** and `kubeberth sync` under **Teams & Access → Teams**, introduces multi-team per-team roles and two-tier team resource budgets, and expands release snapshots with a centered live rollout modal.
 
 ## What to verify in Beta 3
 

@@ -1,13 +1,13 @@
 # 国内网络与离线安装
 
-`v0.1.0-beta.3` 已同步至 CNB 国内镜像，直接复制下面这一行即可安装（Linux / macOS，AMD64 / ARM64），全程只访问 CNB、不访问 GitHub：
+请先在 [CNB 国内镜像](https://cnb.cool/kubeberth/releases/-/releases) 确认 `v0.1.0-beta.6` 附件已同步，再执行下方命令。若镜像尚未同步，请从 [GitHub 发行页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.6) 下载同版附件，按下文离线安装。
 
 ```sh
-curl -fsSL https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.0-beta.3/install.sh | KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_VERSION=v0.1.0-beta.3 sh
+curl -fsSL https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.0-beta.6/install.sh | KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_VERSION=v0.1.0-beta.6 sh
 ```
 
 - 默认安装到 `$HOME/.local/bin`（可提前设置 `KUBEBERTH_INSTALL_DIR` 自定义目录），安装器会自动校验二进制 SHA256。
-- 安装完成后运行 `kubeberth version`，看到 `v0.1.0-beta.3` 即可继续查看[首次部署指南](/guide/first-deployment)。
+- 安装完成后运行 `kubeberth version`，看到 `v0.1.0-beta.6` 即可继续查看[首次部署指南](/guide/first-deployment)。
 - 这里只安装平台控制面本体；k3s、网关与镜像仓库按需单独准备。
 
 ---
@@ -26,7 +26,7 @@ trap 'exit 1' HUP INT TERM
 cd "$work_dir"
 
 export KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download
-export KUBEBERTH_VERSION=v0.1.0-beta.3
+export KUBEBERTH_VERSION=v0.1.0-beta.6
 export KUBEBERTH_INSTALL_DIR="${KUBEBERTH_INSTALL_DIR:-$HOME/.local/bin}"
 unset KUBEBERTH_OFFLINE_DIR KUBEBERTH_DOWNLOAD_DIR
 
@@ -35,7 +35,7 @@ curl -q -fLs --proto '=https' --proto-redir '=https' \
   "$KUBEBERTH_RELEASE_BASE/$KUBEBERTH_VERSION/install.sh" -o install.sh
 
 printf '%s  install.sh\n' \
-  32b469ce4ec00ea4914a686188f28d3a2f29b1391345fd1695bf31f2575d8d3c \
+  256a6a1539cf0ba0bc3209dffcf8636ba5b24f26b25ac9cd8f6919179a071c3b \
   > install.sh.sha256
 if command -v sha256sum >/dev/null 2>&1; then
   sha256sum -c install.sh.sha256
@@ -71,11 +71,11 @@ KUBEBERTH_INSTALL
 <details>
 <summary>自建内网镜像 / 企业正向代理</summary>
 
-将同一版本的 `kubeberth-linux-amd64`、`kubeberth-linux-arm64`、`sha256sums.txt` 放到任意内网 HTTPS 目录 `<基址>/v0.1.0-beta.3/` 下，然后执行：
+将同一版本的 `kubeberth-linux-amd64`、`kubeberth-linux-arm64`、`sha256sums.txt` 放到任意内网 HTTPS 目录 `<基址>/v0.1.0-beta.6/` 下，然后执行：
 
 ```sh
 KUBEBERTH_RELEASE_BASE="${RELEASE_BASE:?设置可信 HTTPS 发行目录}" \
-KUBEBERTH_VERSION=v0.1.0-beta.3 \
+KUBEBERTH_VERSION=v0.1.0-beta.6 \
 KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
 ```
 
@@ -90,7 +90,7 @@ KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
 
 ```sh
 export KUBEBERTH_OFFLINE_DIR=/path/to/offline
-export KUBEBERTH_VERSION=v0.1.0-beta.3
+export KUBEBERTH_VERSION=v0.1.0-beta.6
 export KUBEBERTH_INSTALL_DIR="${KUBEBERTH_INSTALL_DIR:-$HOME/.local/bin}"
 sh /path/to/offline/install.sh
 ```

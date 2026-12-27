@@ -6,19 +6,17 @@
 全新空库、使用默认启动方式时，首次页面为 **创建首个平台管理员**。`admin` 只是可修改的预填用户名，**没有内置通用密码**。创建完成后直接进入控制台，之后使用已创建的账号登录。如果所连接的数据库中已存在管理员，页面会显示登录，这是正常情况，不需要重新创建管理员。初始化完成前，保持控制台仅本机可访问，或限制在受控访问范围内。
 :::
 
-本指南安装 KubeBerth 测试版 **v0.1.0-beta.3**。请保留命令中的完整版本标签。安装前请在 [GitHub 发布页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.3) 或 [CNB 国内发布页](https://cnb.cool/kubeberth/releases/-/releases) 确认所需文件齐全。
+本指南对应官网当前在线安装脚本默认固定的公开测试版 **v0.1.0-beta.6**（请保留命令中的完整版本标签，安装前在 [GitHub 发布页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.6) 或 [CNB 国内发布页](https://cnb.cool/kubeberth/releases/-/releases) 核对发行文件）。控制台已将用量/存储/路由/组件收口到 **集群管理**，将镜像仓库与扩展收口到 **平台设置**，审批通知收口到 **审批中心**，操作路径请对照[首次部署指南](./first-deployment.md)。
 
 ## 按角色选择路径
 
 | 角色 / 环境 | 从这里开始 |
 | --- | --- |
-| 已收到邀请的开发者 | [AI 接入包与权限验证](./ai-workflow.md)，无需安装控制平面 |
+| 普通成员（查看项目/日志或按需使用本地 AI） | 登录 **我的工作空间**（`#/portal`）查看项目与日志，获发授权后参考[本地 AI 接入指南](./ai-workflow.md)，无需安装控制平面 |
 | 已有集群的管理员 | 先走 2A，再[创建团队与空间](./admin-handbook.md) |
 | 空白 Linux 主机的管理员 | 走 2B，先 dry-run 检查再执行 |
 | 国内受限网络 | [下载、镜像与离线准备](./china-install.md) |
-| 审批人 | [管控范围](./control-scope.md) |
-
-已收到邀请的成员可直接[领取 AI 接入包](./ai-workflow.md)。
+| 团队负责人 / 审批人 | [管控范围](./control-scope.md) |
 
 <span id="install"></span>
 
@@ -29,32 +27,32 @@
 ::: code-group
 ```bash [在线安装]
 curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 32b469ce4ec00ea4914a686188f28d3a2f29b1391345fd1695bf31f2575d8d3c | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.3 sh ./install.sh &&
+(printf '%s  install.sh\n' 256a6a1539cf0ba0bc3209dffcf8636ba5b24f26b25ac9cd8f6919179a071c3b | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.6 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [可选 GitHub 代理]
 curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 32b469ce4ec00ea4914a686188f28d3a2f29b1391345fd1695bf31f2575d8d3c | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+(printf '%s  install.sh\n' 256a6a1539cf0ba0bc3209dffcf8636ba5b24f26b25ac9cd8f6919179a071c3b | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
 GH_PROXY="${TRUSTED_GH_PROXY:?请先设置可信 HTTPS 代理基址}" \
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.3 sh ./install.sh &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.6 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [离线目录]
 KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" \
-KUBEBERTH_VERSION=v0.1.0-beta.3 sh ./install.sh &&
+KUBEBERTH_VERSION=v0.1.0-beta.6 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 :::
 
-可选代理只填写团队信任的 HTTPS 地址。离线示例需将同一版本的安装脚本、对应平台的程序和校验清单放进同一个目录。请从 [Beta 3 发行页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.3) 下载并核对文件，然后在这个目录执行命令。其他架构和离线打包方法见[安装指南](./china-install.md)。
+可选代理只填写团队信任的 HTTPS 地址。离线示例需将同一版本的安装脚本、对应平台的程序和校验清单放进同一个目录。请从 [Beta 6 发行页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.6) 下载并核对文件，然后在这个目录执行命令。其他架构和离线打包方法见[安装指南](./china-install.md)。
 
-确认输出包含 **v0.1.0-beta.3**，再选择 **2A 或 2B**。若需由 systemd 托管，请将已验证的程序安装到服务配置使用的路径。
+确认输出包含 **v0.1.0-beta.6**，再选择 **2A 或 2B**。若需由 systemd 托管，请将已验证的程序安装到服务配置使用的路径。
 
 <span id="existing"></span>
 
@@ -120,6 +118,10 @@ sudo /usr/local/bin/kubeberth doctor \
 
 ## 引导下载源
 
+::: tip 新装 K3s 时的网关检查
+如果引导程序停在 Gateway API 检查，请先运行 `sudo k3s kubectl get jobs -n kube-system`。若集群自带的 Gateway API 安装任务仍在运行，等它完成后用 `sudo k3s kubectl get crd gateways.gateway.networking.k8s.io httproutes.gateway.networking.k8s.io` 确认资源已就绪。保留已有 CRD，重新预览安装计划后再重试。
+:::
+
 `--china-mirror` 配置 k3s 来源与容器仓库，不代理 Gateway API 和 Envoy 的 GitHub 清单，也不继承安装器的 `GH_PROXY`。
 
 - `--github-release-proxy`：显式可信 HTTP(S) 前缀，拼接完整 GitHub Release URL；不自动选择或切换第三方。
@@ -140,9 +142,9 @@ sudo /usr/local/bin/kubeberth doctor \
 ## 3. 验证并邀请成员
 
 1. 在全新实例的 **创建首个平台管理员** 页面完成注册。初始化前请限制控制台访问范围。
-2. 确认 `doctor` 输出包含 `[ OK ] Database` 和 `[ OK ] Kubernetes API`。打开 **集群管理** 核对目标集群和环境。即使控制台已启动，也要检查集群是否已连接。
-3. 若缺少默认 `StorageClass`，先配置存储再尝试动态创建存储卷。需要外部路由时，再检查 Gateway API 和控制器。
-4. 打开 **团队与权限**，[创建团队、开发环境模板并发送邀请](./admin-handbook.md)。收到邀请的成员可[验证 AI 的空间权限](./ai-workflow.md)。
+2. 确认 `doctor` 输出包含 `[ OK ] Database` 和 `[ OK ] Kubernetes API`。打开 **集群管理** 核对目标集群、环境、**用量与配额** 与 **集群组件**（可用组件与默认网关独立查看，已有可用网关无需重复安装）。
+3. 若缺少默认 `StorageClass`，先配置存储再尝试动态创建存储卷；容器镜像仓库在 **平台设置 → 镜像仓库** 维护，可选扩展在 **平台设置 → 扩展** 管理，审批通知机器人在 **审批中心 → 通知渠道**（`#/approvals?tab=notifiers`）统一配置。
+4. 打开 **项目空间** 创建开发空间，再到 **团队与权限** [配置团队预算、团队 Skill/MCP 并邀请成员或按需签发 AI 接入包](./admin-handbook.md)。成员登录 **我的工作空间** 即可先查看项目与服务日志，获发授权后可[验证本地 AI 工具权限](./ai-workflow.md)。
 
 ::: tip 路由排查
 在国内云环境使用 `nip.io` 等测试域名时，先核实域名、云平台端口策略与网关监听配置。可通过内网或 `kubectl port-forward` 单独验证应用。

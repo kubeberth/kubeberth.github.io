@@ -39,9 +39,9 @@ head:
 
 <section id="console-tour" class="kb-exp-console-wrap">
   <div class="kb-exp-section-head">
-    <span class="kb-exp-eyebrow">REAL CONSOLE UI</span>
-    <h2>真实控制台全景预览</h2>
-    <p>无需连接 Kubernetes 集群，直接切换查看新版控制台的 5 个核心管理界面（工作台、Skill 与 MCP、空间与拓扑、版本发布、操作审计），点击任意界面可放大查看细节。</p>
+    <span class="kb-exp-eyebrow">KUBEBERTH BETA 6</span>
+    <h2>控制台界面预览</h2>
+    <p>七个界面展示从开发到发布的常用操作，使用示例数据，无需连接集群。点击图片可放大查看。</p>
   </div>
   <ConsoleShowcase locale="zh" />
 </section>

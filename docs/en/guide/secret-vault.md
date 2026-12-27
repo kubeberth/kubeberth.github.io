@@ -6,7 +6,7 @@ To deploy an application, the assistant needs the Secret name and key. An admini
 
 ## 1. Store a Secret
 
-In the target space, open **Secret Vault**. Create a Secret named `vault-app-secrets` and add a `DATABASE_URL` key. Enter the value only in the console and keep the description free of sensitive information.
+In the target space, open **Storage & Config → Secret Vault**. Create a Secret named `vault-app-secrets` and add a `DATABASE_URL` key. Enter the value only in the console and keep the description free of sensitive information.
 
 The vault creates or updates a Kubernetes `Opaque` Secret directly in the target namespace. KubeBerth uses AES-256-GCM for sensitive database fields such as cluster configuration. Verify the cluster's own encryption at rest and access policies separately.
 

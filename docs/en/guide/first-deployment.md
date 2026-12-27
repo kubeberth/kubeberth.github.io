@@ -1,65 +1,87 @@
 # First deployment
 
-**Deploy a sample application in a development space.** Start Nginx with access limited to that space, open the welcome page on your computer, then check the deployment records in the console. You can complete the example without a public endpoint, a persistent volume or a production cluster.
+**Walk through a complete first delivery loop by actual task.** Initialize the first administrator or accept a team invite, create a project space, configure team Skills and MCPs under Teams & Access and issue an access pack, deploy a sample Nginx service under guardrails, and connect QA sign-off, production approval, and audit verification. You can complete the core deployment walkthrough without a public domain, persistent volume, or real production cluster.
 
-| What you already have | Where to start |
+| What you have right now | Where to start |
 | --- | --- |
-| A development cluster or a fresh Linux host | [1 · Install KubeBerth](#install) |
-| An administrator account with console access | [2 · Set up a development environment](#team) |
-| A team invitation link | [3 · Claim a space](#claim) |
-| A development access pack | [4 · Verify your permissions](#verify) |
+| A development cluster or a fresh Linux host to install KubeBerth | [1 · Install KubeBerth and create the first admin](#install) |
+| A Platform Admin or Team Admin account signed into the console | [2 · Create a space, configure Team Skills/MCP & issue packs](#team) |
+| A team invite link, or an existing member account | [3 · Sign in or accept an invite to get your access pack](#claim) |
+| A space-scoped AI Access Pack | [4 · Verify permissions](#verify) → [5 · Scoped deploy](#deploy) → [6 · Verify, promote & audit](#check) |
 
-## 1. Set up a development cluster as an administrator {#install}
+::: info Version and console navigation
+The hosted online installer currently defaults to public beta **v0.1.0-beta.6**, while this guide reflects the routes of **beta.6**: production spaces live under **Spaces**, team Skills & MCPs under **Teams & Access → Teams**, cluster usage/storage/routes/components under **Clusters**, registries and extensions under **Platform Settings**, and approval bots under **Approvals → Notification Channels**. Check the version shown in the sidebar if you use an older build.
+:::
 
-Follow the [installation instructions](./quickstart.md#install) for KubeBerth **v0.1.0-beta.3**. Run `kubeberth version` to confirm the version, then choose the path that matches your setup.
+## 1. Install KubeBerth and create the first admin {#install}
 
-- **Existing development cluster** — Check that your current Kubernetes context points to the development cluster. Follow [step 2A](./quickstart.md#existing) to start `kubeberth serve`. KubeBerth registers the first cluster automatically as `host-cluster`.
-- **Fresh Linux host** — Follow [step 2B](./quickstart.md#empty-host) to preview the components that `init-cluster` will install. Review the preview before removing `--dry-run` and running the command again. If you already have a cluster, use step 2A.
+Follow the [installation instructions](./quickstart.md#install) and run `kubeberth version` to verify your binary, then choose the path that matches your environment:
 
-Open the console on a network with restricted access. The default local address is [127.0.0.1:8080](http://127.0.0.1:8080). If the database is new, follow the prompts to create the first platform administrator. If the console on a remote host listens only on the loopback interface, connect through an SSH tunnel first. Before inviting remote teammates, set up [an HTTPS address your team can reach](./quickstart.md#team-deployment-and-maintenance) and check `--public-url`.
+- **Existing development cluster** — Confirm your current `kubeconfig` context points to a development cluster and follow [step 2A](./quickstart.md#existing) to start `kubeberth serve`. The host cluster is registered automatically as `host-cluster` (`dev`).
+- **Fresh Linux host** — Follow [step 2B](./quickstart.md#empty-host) with `--dry-run` first to review what `init-cluster` will configure, then run it without `--dry-run`. If you already have a cluster, use step 2A.
 
-**Check your setup** — Run `kubeberth doctor` as shown in the steps for your setup. Both the database and the Kubernetes API should show `[ OK ]`. In **Clusters**, check that the target cluster shows `connected` and its environment is `dev`. If the cluster is missing, select **Connect Cluster**.
+Open the console on a restricted network (default local address [127.0.0.1:8080](http://127.0.0.1:8080)). **On a fresh empty database, the console automatically prompts you to create the first Platform Admin** (there is no default password; passwords require at least 6 characters). Before inviting remote teammates, configure [a reachable HTTPS URL](./quickstart.md#team-deployment-and-maintenance) and verify `--public-url`.
 
-## 2. Set up a development environment as an administrator {#team}
+**Check your setup** — Run `kubeberth doctor`; both `Database` and `Kubernetes API` should show `[ OK ]`. In **Clusters** (`#/clusters`), confirm the target cluster is connected and marked as development.
 
-Open **Teams & Access** and work through these three steps. You can reuse an existing team or template if it meets your needs.
+## 2. Create a space, configure Team Skills/MCP & issue packs {#team}
 
-1. Open **Teams & Approvers → New Team**, enter the team name, approver and contact details, and select **Save**. To designate a team lead, follow the [administrator guide](./admin-handbook.md).
-2. Open **Space Templates → New Space Template**, choose the development cluster and set **Token Preset** to **Controlled Deploy (No Exec / Raw Secrets)**. Leave at least 100m CPU, 64Mi of memory and one Pod available for the example. Select **Create**.
-3. Open **Team invites → Generate Team Invite**, confirm the team, select **DEV** and review **Max Uses** and **Valid Days**. Select **Create**, then **Copy Portal Link** in the invitation list. Share the link privately with the intended member.
+Sign in as a Platform Admin (`admin` / `ops`) or Team Admin (`lead`) and complete these three tasks:
 
-**Check the result** — The template form has no team selector. Templates created by a platform administrator are available to all teams by default. In a separate browser profile or private window, open the invitation as a member of the intended team and join. In **My development environments**, confirm the team name and look for the template under **Request a development environment**. To check visibility for another team, use a member account for that team. If the template is missing, check the template, target cluster and per-member limit. See the [administrator guide](./admin-handbook.md).
+1. **Create a development Project Space**: Open **Spaces** (`#/spaces`) → **New Space**. Select the development cluster and owning team, enter a name such as `hello-dev` (which maps to an isolated Kubernetes Namespace), set the environment to **Development**, leave at least `100m` CPU, `64Mi` memory, and `1` Pod in quota limits, keep the default AI safety guardrails enabled, and save. (To rehearse full promotion later, you can also create `hello-test` and `hello-prod` under the same team.)
+2. **Configure Team Skills & MCP**: Open **Teams & Access** (`#/teams`) → **Teams** to create or review your team (approver contact and optional two-tier team resource budget, which caps the sum of space quotas). Note that **there is no standalone Skill Market item in the left sidebar** — click the **AI Kit** button on the team row (e.g. `4 Skill · 1 MCP`, or expand **Details → Configure →**, route `#/teams/aikit?team=<teamId>`). Toggle built-in or custom Skills in **Skill Library**, and verify the governed KubeBerth `/mcp` plus any `${ENV_VAR}` external MCP templates in **MCP Catalog**. See [Team AI Kit](./ai-kit.md).
+3. **Distribute real-name AI Access Packs (choose one)**:
+   - **Option A · Invite link with auto-issued packs (recommended)**: Go to **Teams & Access → Members** (`#/teams/members`) and click **Invite links**. Choose the team, max uses, and link validity, check `hello-dev` under **Auto-issue AI Access Packs for spaces** (production spaces are excluded for safety), keep **Default AI Permissions** set to **App deploy** (write/delete/port-forward enabled; Pod `exec` and plaintext secrets disabled), click **Generate**, and share the copied `/#/portal?invite=kb-inv-...` link privately.
+   - **Option B · Manual member & grant issuance**: Under **Members → Add Member**, create the member account (check **Allow Admin Console Login** — which enables web sign-in according to role — and set a ≥6-character password if they need browser access to **My Workspace**; leave unchecked for pack-only access). Then click **Issue grant** on that row (or go to **AI Access Grants → Issue Access Pack** `#/teams/access`, or click **Issue Member Grant** inside the space) to generate and deliver the pack privately.
 
-## 3. Claim a space as a team member {#claim}
+**Check the result** — `hello-dev` appears under **Spaces**, and you either have a space-bound invite link ready to share or have downloaded the member's AI Access Pack (`.zip`).
 
-On your first visit, open the invitation, check the team and role, enter your username and select **Join Team Now**. If you already joined, go straight to **My development environments**. Choose a template, fill in **Application name** and select **Request a development environment**. Select **Download Pack (.zip)** and extract the archive outside your project directory, in a private folder that only you can read. For MCP, select **Copy MCP config (sensitive)** and paste the configuration only into a trusted local client. If you use a private CA, [configure trust separately](./compatibility.md#in-development) in that client.
+![Team Lead Workbench (beta.6 UI with sample data)](/media/console/en/lead.webp)
 
-**Check the result** — The access card should show your space and namespace, and the extracted folder should contain `kubeconfig.yaml`. Choose either the portal or the CLI to claim your space. Each additional request creates another space. Keep the configuration files out of your repository and never send them to an assistant. See the [client setup guide](./ai-workflow.md).
+*Figure: Team Lead Workbench view summarizing team spaces, pending requests, and release progress (beta.6 UI with sample data).*
+
+## 3. Sign in or accept an invite to open My Workspace {#claim}
+
+Regular team members signing in to **My Workspace** (`#/portal`) **do not need an AI Access Pack first**: the landing view immediately shows their assigned spaces, on-demand service status and Pod logs, and read-only current/historical versions. **Local AI Access Packs are an on-demand authorized tool** used when a team issues a space grant.
+
+KubeBerth separates **regular account sign-in** from **invite-code onboarding** — pick the entry point matching what you have:
+
+- **Case A · You have an invite link or invite code (`kb-inv-...`)**:
+  - **New unauthenticated member**: Open the invite link (`/#/portal?invite=kb-inv-...`) directly, or click **Open My Workspace** (`#/portal`) below the main sign-in form. Verify the invited team, role, and bound spaces in the preview banner, fill in `Invite Code *`, `Username *`, and an optional password (≥6 chars so you can sign in directly next time), and submit to join.
+  - **Already signed-in member**: Opening a new `/#/portal?invite=kb-inv-...` link while signed in displays an invite banner at the top of **My Workspace**. Click **Accept & claim packs** (or **Accept & join team**) to add the team membership incrementally and receive new space packs without overwriting existing teams or active grants.
+- **Case B · You already have a regular account (no invite code)**:
+  - Sign in on the **main console sign-in page (`/#/`)** with your username and password (or Enterprise SSO) — **do not** use the unauthenticated `/#/portal` form, which requires an invite code.
+  - After signing in, regular team members (`dev` / `qa`) land automatically in **My Workspace** (`#/portal`). Platform Admins and Team Admins enter the management console and can switch to **My Workspace** anytime from the bottom of the left sidebar.
+
+When a space-bound invite is accepted or a pack is issued, an access card appears:
+1. Click **Download Pack (.zip)** and extract it into a **private local folder outside your Git repository** readable only by you.
+2. In beta.6, you can run `bash ./install-ai-env.sh --client auto` in the extracted folder: it isolates `kubeconfig.yaml` and `kubeberth.env` under `~/.kubeberth/spaces/<namespace>/` (`0600`) and installs credential-free `skills/*/SKILL.md` into your local AI client skill directory. You can also configure local MCP settings directly; see [Connect an AI agent](./ai-workflow.md).
+
+> [!IMPORTANT]
+> Plaintext credentials are shown only at issuance. If you lose them, click **Renew** on that space in **My Workspace** to issue a replacement pack (which revokes the previous credential). Never commit `kubeconfig.yaml`, `kubeberth.env`, or token-bearing MCP configs to Git or paste them into AI chat prompts.
 
 ## 4. Verify your permissions before deploying {#verify}
 
-If you’ve configured MCP, ask your coding assistant to perform this read-only check.
+Once KubeBerth's built-in MCP (`/mcp`) is configured in your trusted local client, ask your coding assistant to run a read-only check first:
 
-> Call only get_space_context. List the member, cluster, space, namespace, allowed operations and write restrictions. Do not modify resources or print the access configuration.
+> Call only `get_space_context`. List the member, cluster, space, namespace, allowed operations, and write restrictions. Do not modify resources or read/print local credential files.
 
-Check that the member, space and namespace match the access card. Check `permissions.allowWrite` and `permissions.allowPortForward`. If `directWritesRestricted` is true, the space is asleep or the target is a production space, stop and check with your administrator. A development cluster can also host production spaces.
+Confirm that the member, space, and `namespace` match your access card, and check that `permissions.allowWrite` and `permissions.allowPortForward` are `true`. Stop and check with your administrator if `directWritesRestricted` is `true`, the space is sleeping, or it is marked as production.
 
-The commands below use the kubectl configuration from your access pack. Install kubectl and open a terminal in the folder where you extracted the pack. Keep the `--kubeconfig` argument in every command so kubectl uses the permissions from the pack instead of another cluster configuration on your computer.
+Next, verify `kubectl` connectivity through the guardrail proxy (keep `--kubeconfig` explicit so you do not accidentally hit another cluster profile on your machine):
 
 ```bash
 kubectl --kubeconfig ./kubeconfig.yaml config view --minify -o jsonpath='{..namespace}{"\n"}'
 kubectl --kubeconfig ./kubeconfig.yaml get pods
 ```
 
-**Check the result** — The namespace should match the one on your access card, and you should be able to list Pods. The message `No resources found` is normal in an empty space. If you’re working without MCP, ask your administrator to confirm that your grant allows deployment and port forwarding before continuing.
+**Check the result** — The printed namespace matches `hello-dev` and `get pods` succeeds (`No resources found` is expected in an empty space).
 
-## 5. Deploy your first application {#deploy}
+## 5. Deploy your first application under guardrails {#deploy}
 
-Before deploying, ask the cluster operator to confirm that the node can start a container and pull the example image. A node can report Ready while the container runtime is still waiting for an image. This Nginx walkthrough needs no volume. For the [Order Desk pilot](./pilot.md), verify the storage provisioner separately.
+Confirm the cluster nodes can pull `nginx:1.27-alpine`. KubeBerth MCP handles context inspection, diagnostics, and managed resource requests, while native Kubernetes workloads and Services go through `kubectl` via the guardrail proxy (attempts to create PVCs directly, expose `NodePort` / public routes directly, or mount `hostPath` return `403` with instructions to use `request_storage` or `request_route`).
 
-Run the following commands in the same terminal, or ask an assistant with access to a restricted kubectl tool to run them. MCP can currently inspect the environment, diagnose problems and request resources. Creating the two objects below requires kubectl.
-
-Use a fresh development space and make sure the cluster can pull the image. If either object name is already in use, switch to an empty space.
+Create a minimal Deployment and `ClusterIP` Service in the development space:
 
 ```bash
 kubectl --kubeconfig ./kubeconfig.yaml create -f - <<'YAML'
@@ -102,21 +124,38 @@ kubectl --kubeconfig ./kubeconfig.yaml get pods -l app=kb-hello
 kubectl --kubeconfig ./kubeconfig.yaml get service kb-hello
 ```
 
-**Check the result** — The Pod’s `READY` column should reach `1/1`, and the Service type should be `ClusterIP`. The first image pull can take a while. Repeat only the last two queries to check progress. If just one object was created, inspect the resources in the space and create only the missing object.
+**Check the result** — The Pod reaches `READY 1/1`, `kb-hello` is a `ClusterIP` Service, and opening **Spaces → `hello-dev`** in the console lets you inspect services, fetch Pod logs on demand, run Kaniko source builds, and jump to release promotion.
 
-## 6. Open the application and check the audit log {#check}
+![Project Spaces view (beta.6 UI with sample data)](/media/console/en/spaces.webp)
 
-Start port forwarding in the same terminal and leave it running.
+*Figure: Project Space view showing services, on-demand logs, source builds, and release entry (beta.6 UI with sample data).*
+
+## 6. Local verification, QA sign-off, production approval & audit {#check}
+
+### 6.1 Test locally via port-forward
+
+Forward an unused local port (such as `18081`) to the Service through the governed proxy:
 
 ```bash
-kubectl --kubeconfig ./kubeconfig.yaml port-forward --address 127.0.0.1 service/kb-hello 18080:80
+kubectl --kubeconfig ./kubeconfig.yaml port-forward --address 127.0.0.1 service/kb-hello 18081:80
 ```
 
-Open the [sample application on your computer](http://127.0.0.1:18080) or run `curl --fail -I http://127.0.0.1:18080/` in a second terminal. Ask an administrator to open **Audit Log**, filter by space and find the two records for creating the Deployment and the Service. If you checked permissions through MCP, look for the `get_space_context` call as well. The MCP source identifies the channel. The member comes from the access grant.
+Open `http://127.0.0.1:18081` or run `curl --fail -I http://127.0.0.1:18081/` in another terminal to confirm HTTP 200 and the Nginx welcome page, then press `Ctrl+C` to stop forwarding.
 
-**Check the result** — You should see the Nginx welcome page or an HTTP 200 response. The administrator should be able to verify which member created each resource and the result of each operation.
+### 6.2 QA verification and production release approval
 
-Press `Ctrl+C` to stop local port forwarding. The application stays in the development space. When you no longer need it, return to the folder where you extracted the pack. Confirm the namespace and verify that both objects belong to this example before deleting them.
+To promote across environments without giving AI tools direct write access to test or production, use the release pipeline in the console (full details in [Releases and Helm](./releases.md)):
+
+1. **Cut a snapshot and deploy to Test**: A Team Admin or Platform Admin opens **Releases** (`#/releases`) → **New Release Track**, links the team's dev, test, and prod spaces with test verification required, clicks **Cut version** (e.g. `v1.0.0`), reviews the test YAML diff, and clicks **To Test**.
+2. **Test acceptance**: QA or team members open **My Workspace** (`#/portal`) and inspect **Current releases for review & preview** for the version, test space, and access URLs. After testing the application and reporting results, the release handler clicks **Verify** in **Releases** (which rechecks workload generation, images, and ready Service backends).
+3. **Production approval dispatch and readiness verification**: After reviewing the production YAML diff, a Team Lead clicks **Request** to submit a production release request (leads cannot self-approve production releases); a Platform Admin or Ops reviewer opens **Approvals → Manual Queue** (`#/approvals`) and approves the request. Approval means the **change is approved and dispatched**, not yet confirmed live — check **Releases** or open the protected production space under **Spaces** to verify rollout readiness and record the result (see [Production operations](./production.md)). Approval notification bots are managed exclusively under **Approvals → Notification Channels** (`#/approvals?tab=notifiers`).
+
+### 6.3 Check the audit trail
+
+- **Platform Admins & Ops (`admin` / `ops`)**: Open **Audit Log** (`#/audit`) in the left sidebar to filter by space, source (`AI·MCP`, `AI·kubectl`, `Console`), actor, or **Blocked only**, verifying the `get_space_context` call, Deployment/Service creation, any `403` guardrail blocks, and approval decisions.
+- **Team Admins (`lead`)**: Global **Audit Log** is restricted to Platform Admins/Ops; inspect team activity under **Spaces → Governance → Activity** and **Approvals → All Requests**.
+
+When finished with the sample objects in your development space, confirm the namespace and clean them up:
 
 ```bash
 kubectl --kubeconfig ./kubeconfig.yaml delete service/kb-hello deployment/kb-hello
@@ -126,9 +165,10 @@ kubectl --kubeconfig ./kubeconfig.yaml delete service/kb-hello deployment/kb-hel
 
 | What you see | What to do next |
 | --- | --- |
-| A member can’t reach the console or sees a certificate error | From the member’s computer, check the HTTPS URL, the certificate and the server address in the access pack. Correct the configuration and reissue the pack. |
-| HTTP 403 or a write restriction | Read the reason for the denial and check the template and space. If you’re prompted to request storage or a route, follow the [request and approval process](./guardrail-proxy.md). After approval, verify the result before continuing. |
-| `ImagePullBackOff` | Open the target space in **Spaces** and select **Diagnose** to review **Warning events**. Use an image that your team has approved and the cluster can pull. |
-| The Pod is ready but the application is unreachable | Use `diagnose_space` to check the number of ready Service backends (`readyCount`). Verify labels, ports and port-forwarding permissions. Check whether another process is using the local port. |
+| An existing member account is asked for an invite code at `/#/portal` | Unauthenticated `/#/portal` is only for invite-code onboarding. Existing accounts with web login enabled must sign in at `/#/` with username/password or SSO. |
+| Sign-in fails with "not enabled for console sign-in" | Ask an admin to edit the member under **Teams & Access → Members**, enable web login (**Allow Admin Console Login**), and set a password (unchecked accounts are pack-only). |
+| A member cannot reach the platform or sees a TLS error | Check `--public-url`, certificate SANs, and the server URL embedded in the pack from the member's machine; reissue the pack without disabling TLS verification. |
+| HTTP `403` or write restriction | Read the denial message: for managed PVCs or public routes, follow the [request and approval flow](./guardrail-proxy.md); for production locks, promote via **Releases** or submit a reviewed change inside the space. |
+| `ImagePullBackOff` or unreachable Service | Open the target space in **Spaces** and click **Diagnose** (or call MCP `diagnose_space`) to inspect image events and `readyCount` on the Service. |
 
-When you need to share access, [configure a gateway](./plugins.md). When ready to release, send the development space, image version and verification results to a team lead, administrator or operator. They can create a version in **Releases** and [coordinate testing and production approval](./releases.md). On-call staff can use the [production operations guide](./production.md).
+To expose shared HTTP/TCP endpoints, [configure cluster gateway components](./plugins.md). For scaling, restarts, and the exact scope of configuration snapshots in protected spaces, see [Production operations](./production.md).

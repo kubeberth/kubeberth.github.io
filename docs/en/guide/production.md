@@ -1,63 +1,68 @@
 # Manage production applications
 
-**v0.1.0-beta.3** is a beta. Rehearse approval, restarts and recovery on an isolated cluster. Verify independent backups of the application and its persistent data.
+KubeBerth is currently in public beta and active preview evolution (with no GA release yet). Rehearse approvals, restarts, and configuration recovery on an isolated cluster first, and maintain independent backups of your application databases and persistent volumes.
 
-When someone reports a production issue, open **Production** and check the team, cluster and space. Administrators and operators select **Manage applications**. Team leads select **View and request changes**. On-call staff can inspect running pods, diagnostics, logs and recent releases even when the local coding assistant is offline. Verify the workload name before acting.
+The console **left sidebar no longer has a standalone Production menu** — production and non-production spaces are unified under **Spaces** (`#/spaces`, with environment filtering; legacy `#/production` links redirect automatically to `#/spaces?env=__prod__` or the target space). During an incident, open the protected space directly under **Spaces** to inspect live topology, workload health, warning events, container logs, and recent release activity even when local coding agents are offline. Always confirm the team, cluster, space, and workload name before acting.
 
 ## Which spaces are protected
 
-KubeBerth treats a space as a production space if any of the following conditions apply.
+KubeBerth protects a space as production (displaying the **Protected · AI write blocked** badge) whenever any of the following applies:
 
-- A release track uses the space as its production target. Protection starts before the first deployment.
-- An administrator or operator opens the target space in **Spaces**, goes to **Guardrails & Quota**, sets **Environment** to **Production** and selects **Save Settings**.
-- The cluster is marked as a production cluster. Setting the space to development leaves cluster-level protection in place.
+- A release track binds the space as its production target (including before the first deployment).
+- A Platform Admin or Operator sets **Environment** to **Production** under **Spaces → Governance → Guardrails & Quota** and saves.
+- The space resides on a cluster marked as a production cluster (setting space environment to development does not override cluster-level protection).
 
-A development cluster can host a production target. Including `prod` in a space name does not trigger protection. An additional write lock applies independently of the environment. Check **Protected by** before removing a release track binding. To keep the space protected, explicitly set its environment to **Production** first.
+A development cluster can host protected production spaces. Including `prod` in a space name alone does not trigger protection. An additional write lock operates independently of environment detection — verify the protection basis before unbinding a release track, and explicitly mark the space as **Production** first if it must remain protected.
 
-KubeBerth blocks direct workload changes through the tool proxy in protected spaces, skips scheduled sleep and prevents users from pausing the entire space directly. It checks previously issued tool grants against the current target. Resource requests that are still allowed require manual approval. An additional write lock may prevent submission. Follow the on-screen guidance to ask your team lead to request a change or use **Releases**. Separate cluster credentials and external pipelines remain under the control of their respective systems.
+Protected spaces block direct workload writes through the tool guardrail proxy, skip scheduled auto-sleep, and prevent pausing the entire space; previously issued tool grants are re-evaluated against current space protection (only Platform Admins/Ops can issue `readonly` inspection grants on production spaces). Permitted resource requests require human approval, while additional write locks may block submission altogether. Independent cluster credentials and external pipelines remain governed by their own systems.
 
-## Check the live state after deployment
+## Check live state after deployment
+
+Open the protected space under **Spaces** and verify state across its tabs:
 
 | Where to look | What you can confirm | What to check separately |
 | --- | --- | --- |
-| Overview → Delivery progress | Check the version and production stage for the selected track. **Last production activity** in the Production list shows the latest outcome and time for linked tracks. | Which images are running and whether the pods are ready |
-| Production → Runtime | Current images and desired, ready, updated and available replica counts for each Deployment or StatefulSet | External dependencies and critical application workflows |
-| Runtime → Service checks | Ready backend count per Service and any operator report matching the current Service and endpoints | Test the endpoint and application reads and writes from an actual client |
-| Events & logs | Warning events and Service endpoints in the space, plus logs for the selected pod | Whether the change caused the events |
-| Restore | Snapshot time, object count and the scope of a proposed restore | Database and volume backups, plus resources created since the change |
+| Overview (Workbench) / Release track | Live release version on the track, QA sign-off, and production apply time | Exact running container images and per-Pod readiness |
+| Spaces → Overview | Dependency topology, **Service checks** (ready backend IPs and operator observations per Service), and **Production activity** | Real client reachability and critical business read/write flows |
+| Spaces → Workloads / Diagnose | Desired/ready replicas and images for `Deployment` / `StatefulSet`, Warning events, and Pod logs | External DB/middleware dependencies and causal link to recent changes |
+| Spaces → Governance → Snapshots | Snapshot timestamp, object count, and preview scope before restoring | Independent database/PVC backups and resources created after the snapshot |
 
-Even when the pods look healthy, test the application from an actual client. If no routes are listed, check for other entry points. Check access after installing gateway resources. If data collection fails, restore visibility before drawing conclusions.
+Even when Pods report Ready, test the service from an actual caller. Gateway routes can exist before backends are healthy; if telemetry collection fails, restore visibility before concluding a rollout succeeded.
 
 ### Check Service backends and record an observation {#service-checks}
 
-Open the target space in **Production** and go to **Runtime → Service checks**. Check each Service separately. A selector mismatch can leave a Service without backends even when all replicas are ready.
+Inside a protected space, open **Overview** and inspect the **Service checks** card for each Service (a label selector mismatch can leave a Service with zero backends even when all workload replicas are Ready):
 
-- The count comes from distinct ready IP addresses in the Kubernetes Endpoints object. If you see **No ready backends**, select **Diagnostics** and check Pods, Service selectors, ports and readiness probes.
-- Selectorless Services, `ExternalName` Services and Services with `publishNotReadyAddresses` enabled show **Backend status unknown**. A collection failure shows **Service data unavailable**. Keep the count unknown until you can verify it independently.
+- Ready backend counts come from deduplicated ready IPs in Kubernetes `Endpoints`. If you see **No ready backends**, click **Diagnostics** to inspect Pods, Service selectors, ports, and readiness probes.
+- Selectorless Services, `ExternalName` Services, and Services with `publishNotReadyAddresses` enabled report **Backend status unknown**; collection errors show **Service data unavailable**. Verify those paths independently rather than assuming zero or healthy traffic.
 
-1. From an actual client, reach the application through the intended endpoint and perform a key operation. Port forwarding tests only the selected Pod. The platform does not send an application request on your behalf.
-2. An administrator or operator selects **Record result** next to the Service and chooses **Tested and passed** or **Report an issue** based on the observed response. Recording a pass requires at least one ready backend. Team leads can view the results.
-3. Check for **Operator verified** or **Reported issue**, along with the person and time. Recording an observation only writes an audit event. It leaves the application unchanged. Review recent changes under **Production activity**, or open **Audit Log** and set **Action** to **Verify Service** for the history.
+1. Test a critical business operation from an actual caller (`kubectl port-forward` exercises only a single selected Pod; KubeBerth does not generate synthetic business traffic).
+2. A Platform Admin or Operator clicks **Record result** next to the Service and selects **Tested and passed** or **Report an issue** (recording a pass requires at least one ready backend; Team Admins have read visibility).
+3. Confirm **Operator verified** or **Reported issue** along with the actor and timestamp. Recording an observation writes an audit entry without mutating cluster resources. Review recent events under **Production activity** or filter **Audit Log** (`#/audit`) as a Platform Admin.
 
-Each observation is tied to the Service and Endpoints versions at the time of the check. When either changes, previous observations remain in the audit log and the current Service needs a fresh check. If the state changes during submission, refresh, retest and select the Service again. The page checks the latest observation for each Service within the space’s 100 most recent service verification events. It displays a result only when the versions match. Check again if you see **Awaiting verification**. If you see **History unavailable**, check the audit service first.
+Each observation binds to the Service and Endpoints versions observed at check time. Whenever either changes, older records stay in the audit trail while the live badge resets to **Awaiting verification** for a fresh check. If **History unavailable** appears, inspect the audit service first.
 
-## Execute or request a change
+## Execute or request a production change
 
-1. Confirm the target workload in **Runtime**. For a rolling restart, select **Preview restart**. To scale the workload, enter at least 1 under **Target replicas** and select **Preview scaling**.
-2. Review the affected objects and replica counts in **Production preview**. Check available capacity, the update strategy and the risk of downtime with a single replica. KubeBerth checks for known external controllers and autoscalers that manage the workload. If another system controls writes to the application, make the change in that system.
-3. Enter the purpose or a related ticket reference in **Reason for change (audited)**. Omit credentials, raw logs and user prompts.
-   - An administrator or operator making a change directly checks the preview and selects **Confirm execution**.
-   - As a team lead, select **Request change** in a space belonging to your team. Use **Review history** to track the request. Give the request ID and review notes to an administrator or operator.
-   - An administrator or operator finds the change in **Approvals → Manual Queue** and selects **Preview and review**. Check the requester, target, scope and current state. Enter a reason and select **Approve and execute**.
-4. If the target objects or request parameters differ from the preview, stop and select **Preview again**. Reject expired requests so the requester can check the current state and submit a new request. If an operation times out or the outcome is unclear, check **Runtime** and **Audit Log** before retrying.
-5. In **Audit Log**, filter by space and action. Verify who performed the action, when, why and with what result. Check each stage separately, from request acceptance and configuration changes through replica readiness and application testing. You can return to the production space after switching pages or closing the window.
+Initiating a rolling restart, replica scale, or managed YAML edit inside a protected space (**Workloads**, **Network**, or **Storage & Config**) automatically opens **Production preview**:
 
-## Check the scope before restoring configuration
+1. **Review the blast radius and quota pre-check**: Check affected objects, current vs. target replicas, or line-by-line YAML Diff, along with cluster capacity, rollout strategy, and single-replica downtime risks. In beta.6, production mutations run a quota pre-check and return `409 Conflict` when steady-state demand exceeds the space quota — expand the quota or lower limits before re-previewing. KubeBerth also checks for known external controllers or HPA ownership — if an external GitOps controller manages the object, make changes in that source system instead.
+2. **Provide an audited reason and submit by role**: Enter the purpose or ticket ID (never include secrets, raw logs, or sensitive prompts):
+   - **Platform Admins & Ops (`admin` / `ops`)**: Review the preview and confirm execution directly (managed YAML edits/deletes automatically capture a pre-change configuration snapshot).
+   - **Team Admins (`lead`)**: Submit a change request for their team's space and share the request ID with a Platform Admin or Operator, who opens the item in **Approvals → Manual Queue** (`#/approvals`), verifies the live preview, enters a review reason, and approves execution (if quota shrinks before approval and triggers `409`, the cluster stays untouched and you can re-approve after expanding quota).
+3. **Replay and concurrency protection**: Previews bind to the target object's revision. If cluster state changes before submission or approval, execution stops and prompts you to **Preview again**. While a release track has a `deploying` rollout in progress, manual production mutations on that space also return `409 Conflict`. On timeouts or uncertain outcomes, inspect **Workloads** and **Audit Log** before retrying.
+4. **Audit follow-up**: Platform Admins and Operators verify actor, timestamp, reason, and outcome in **Audit Log** (`#/audit`); Team Admins review team history under **Spaces → Governance → Activity** and **Approvals → All Requests**.
 
-Select **Restore → Review restore scope**. Check the objects in the snapshot and give a reason. Administrators and operators select **Confirm execution**. Team leads select **Request change**. A restore applies to the entire space and may affect several applications. KubeBerth reapplies only the Deployments, StatefulSets, Services and ConfigMaps in the snapshot. A restore requires valid configuration. There may be no snapshots before the first deployment.
+## Understand snapshot restore limits (not a full rollback)
 
-Snapshots exclude databases, volume data, Secrets and gateway routes. Restoring a snapshot leaves resources created after deployment in place. Updates across multiple objects are not guaranteed to be atomic. If a restore fails partway through, check which objects changed, the state of database migrations and whether clients can reach the application before deciding whether to continue. See [environment compatibility](./compatibility.md) for platform requirements.
+To restore saved space configuration, open **Spaces → Governance → Snapshots** (or choose **Restore pre-snapshot** on a live release in **Releases**), preview the affected objects, and supply an audited reason.
 
-## Releases and production operations
+::: warning Configuration restore is not a full system rollback
+- A space snapshot restore operates across the space and **reapplies only the `Deployment`, `StatefulSet`, `Service`, and `ConfigMap` manifests recorded in that snapshot** (no snapshot may exist prior to the first deployment).
+- Snapshots **do not restore application databases, PVC volume data, Secret values, or gateway routes**, and **do not delete resources created after the snapshot**.
+- Multi-object Kubernetes updates are not atomic; if a restore fails midway, inspect which objects updated, check database migration state, and test client reachability before deciding next steps. See [Compatibility and deployment checks](./compatibility.md).
+:::
 
-To deploy a new version, follow the [testing and production approval process](./releases.md). To restart or scale a workload or restore an existing configuration, use the manual change process on this page. Neither workflow requires granting the coding assistant write access to production.
+## Releases vs. manual production operations
+
+Deliver new application versions through [QA sign-off and production approval in Releases](./releases.md). Use the reviewed preview workflow on this page for emergency restarts, scaling, or configuration snapshot restores. Neither path requires granting AI coding agents write access to production.

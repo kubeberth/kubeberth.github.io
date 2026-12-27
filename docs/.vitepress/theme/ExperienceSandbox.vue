@@ -117,7 +117,7 @@ const auditLog = computed<AuditEntry[]>(() => {
       items.push({
         tone: 'ok',
         code: 'QA PASS',
-        text: t('@chen.qa 在「待验收与体验环境」确认 v1.2.0 功能正常，转交运维审批', '@chen.qa verified v1.2.0 in the QA portal and handed off to ops'),
+        text: t('@wang.lead 结合测试预览反馈确认 v1.2.0 通过，转交运维审批', '@wang.lead recorded test sign-off for v1.2.0 based on preview feedback and handed off to ops'),
       })
     }
     if (tfDecision.value === 'approved') {
@@ -182,11 +182,11 @@ function approveQa() {
 <template>
   <section class="kb-tour" :aria-label="t('KubeBerth 交互演示', 'KubeBerth interactive demo')">
     <div class="kb-tour-left">
-      <div class="kb-tour-tag"><i></i>{{ t('浏览器交互 · 无需账号', 'Interactive demo · No sign-in') }}</div>
+      <div class="kb-tour-tag"><i></i>{{ t('页面本地演示 · 无需账号', 'Local browser demo · No sign-in') }}</div>
       <h2 v-if="!isTeamflow">{{ t('亲手试一遍：AI 怎么在 KubeBerth 里安全部署？', 'Try it live: How AI deploys safely with KubeBerth') }}</h2>
       <h2 v-else>{{ t('多角色上线闭环：从 AI 开发到生产审批', 'Team delivery flow: From AI dev to prod approval') }}</h2>
       <p v-if="!isTeamflow">{{ t('从 01 顺着点到 03（10 秒走完）：直观看到正常部署放行、越权 403 拦截，以及高危变更的人工审批与审计留痕。', 'Click from 01 to 03 in 10 seconds to see scoped deployment allowed, unsafe actions blocked with 403, and human approval with an audit trail.') }}</p>
-      <p v-else>{{ t('看看开发者、测试人员与运维如何在 KubeBerth 里顺畅交接：版本固定摘要、QA 在专属门户验收、运维核对 Diff（既有 PVC 保留不动）后批准上线。', 'See how developers, QA, and operators hand off cleanly: pinned digest release, dedicated QA portal verification, and ops diff review with existing PVC retention.') }}</p>
+      <p v-else>{{ t('看看开发者、测试人员与运维如何在 KubeBerth 里顺畅交接：版本固定摘要、成员只读体验并反馈、负责人确认测试后由管理员审批上线。', 'See how developers, reviewers, and admins hand off cleanly: pinned digest release, read-only preview with feedback, lead test sign-off, and admin approval.') }}</p>
 
       <div class="kb-tour-rail" role="tablist" :aria-label="t('演示步骤', 'Demo steps')">
         <button
@@ -358,7 +358,7 @@ function approveQa() {
 
         <template v-else-if="step === 1">
           <div class="eyebrow">{{ t('第 02 步 · 测试人员专属门户（kb-order-test）', 'Step 02 · QA Portal (kb-order-test)') }}</div>
-          <h3>{{ t('无需进集群，在「待验收与体验环境」核对本次改动', 'Verify changes in the QA portal — no cluster login needed') }}</h3>
+          <h3>{{ t('无需进集群，在「我的工作空间 → 待验收与可体验版本」核对本次改动', 'Verify changes in My Workspace → Releases for review & preview — no cluster login needed') }}</h3>
           <div class="qa-card">
             <div class="qa-top">
               <strong>order-desk <code>v1.2.0</code></strong>

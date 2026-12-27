@@ -1,27 +1,29 @@
 # Choose, install and verify plugins
 
-Start with the services already in your cluster. If `init-cluster` installed Envoy Gateway, [configure the default Gateway](./admin-handbook.md) directly. If you already have an image registry, connect it under **Resources & Gateway → Registries → Add Registry**.
+Start with the services already in your cluster. If `init-cluster` installed Envoy Gateway, [configure the default Gateway](./admin-handbook.md) directly. If you already have a shared image registry, register it under **Platform Settings → Registries**, then bind it to the target **Space**.
 
-## Choose a plugin
+## Choose by component ownership
 
-Plugin packages have their own version numbers. The links below download the v0.1.0 plugin packages hosted on this site. Check the [catalog index](/plugins/index.json) for versions, image dependencies and SHA-256 checksums.
+Do not look for built-in builds, notifications, or gateways inside the legacy Plugin Center. In the current beta.6, each capability lives in its dedicated console area:
 
-| Goal | Download | Verify the installation |
+| Goal | Console location | Verify the installation |
 | --- | --- | --- |
-| Expose HTTP or TCP routes | Embedded offline (`envoy-gateway v0.1.1`) | Go to **Clusters → Cluster Components** to deploy without fetching GitHub YAML. Once `GatewayClass` (default `eg`) is ready, click **Initialize Default Gateway** in Step 2, then request and test a route. |
-| Run a Zot registry in the cluster | Embedded offline (`local-registry v0.1.0`) | Deploy from **Clusters → Cluster Components**, check the volume and Deployment below, and bind the registered registry to a space. |
-| Build images from Git | <a href="/plugins/kaniko-builder-0.1.0.tgz" download>kaniko-builder</a> | Run a test build in **Spaces → Source Builds**. Confirm the image reached the selected registry. |
-| Send approval notifications to Feishu, DingTalk or WeCom | <a href="/plugins/im-notifier-0.1.0.tgz" download>im-notifier</a> | Select **Approvals → Notification Channels → Send Test** and check the destination chat. |
-| Export a Helm v3 Chart | <a href="/plugins/helm-delivery-0.1.0.tgz" download>helm-delivery</a> | Export a Helm chart from **Releases** or a space, and inspect its templates and pinned image digests. |
+| Expose HTTP or TCP routes (`envoy-gateway`) | **Clusters → Cluster Components** (embedded offline) | Confirm `GatewayClass` (default `eg`) is ready, click **Initialize Default Gateway**, then request and test a route. |
+| Run a Zot registry in the cluster (`local-registry`) | **Clusters → Cluster Components** (embedded offline) | Check the PVC and Deployment below, then bind the registered registry to a space. |
+| Register a shared team registry | **Platform Settings → Registries** | Add the endpoint and credentials, then bind it under **Spaces → Governance → Guardrails & Quota**. |
+| Build images from Git (Kaniko) | **Spaces → Select a non-production space → Workloads → Build from source** | Run a test build in a non-production space with a bound registry and confirm the image was pushed. |
+| Send approval notifications to Feishu, DingTalk or WeCom | **Approvals → Notification Channels** | Add a webhook URL, select **Send Test**, and verify delivery in the destination chat. |
+| Export a Helm v3 Chart | **Releases** or **Spaces** | Export the `.tgz` archive and verify templates and image references with `helm show chart` and `helm template`. |
+| Optional third-party extensions (custom UI / AI tools) | **Platform Settings → Extensions** | Subscribe to a catalog source or upload a local `.tgz` via **More → Upload Local .tgz** into a target space; extension versions are independent of the platform release. |
 
-## Cluster components and Plugin Center
+## Cluster components and optional extensions
 
-- **Cluster infrastructure components** (`envoy-gateway v0.1.1`, `local-registry v0.1.0`): install under **Clusters → Cluster Components**. Core manifests are embedded offline inside KubeBerth — no runtime GitHub YAML fetch required. Step 2 (**Initialize Default Gateway**) stays disabled with a hint until a `GatewayClass` / `HTTPRoute` CRD is detected.
-- **Extensions** (custom UI pages, AI tools, notification integrations): install under **Plugin Center** by subscribing to any decentralized Helm repository (`index.yaml`) or uploading a local `.tgz` package.
+- **Cluster infrastructure components** (Envoy Gateway, local Zot registry): install under **Clusters → Cluster Components**. Core manifests are embedded offline inside KubeBerth — no runtime GitHub YAML fetch required. **Initialize Default Gateway** stays disabled with a hint until a `GatewayClass` / `HTTPRoute` CRD is detected.
+- **Optional extensions**: open **Platform Settings → Extensions** to configure catalog sources under **More**, or upload a local `.tgz` package via **More → Upload Local .tgz** into a **target space** (click **Install Now**). Check the target space, parameters, image dependencies, and SHA-256 checksums before installing; see the [catalog index](/plugins/index.json) for independently versioned packages.
 
-1. As an administrator, open **Plugin Center → Plugin Sources** to add or enable a Helm repository URL (such as a team GitHub Pages or internal index).
-2. Click **Install** or **Import**. Check the target cluster, parameters and image sources, then confirm installation.
-3. After **Installed** appears, verify the actual capability using the table above. Pods may still be waiting for volumes or images after Kubernetes accepts a manifest.
+![Optional extensions view under Platform Settings (beta.6 sample data)](/media/console/en/plugins.webp)
+
+*Beta 6 sample data: manage optional extensions and catalog sources under **Platform Settings → Extensions**. Built-in gateways, registries, source builds, and approval notifications each have dedicated views.*
 
 ### Example — verify Zot
 
@@ -33,18 +35,21 @@ kubectl -n kubeberth-system rollout status deployment/kubeberth-registry --timeo
 kubectl -n kubeberth-system get service kubeberth-registry
 ```
 
-Look for a `Bound` PVC, a successful Deployment rollout and a Service exposing `5000/TCP`. Bind the registry in **Spaces → Guardrails & Quota** and check `defaultRegistry` with `get_space_context`. Keep PVC deletion unchecked during uninstall to retain image data.
+Look for a `Bound` PVC, a successful Deployment rollout and a Service exposing `5000/TCP`. Bind the registry in **Spaces → Governance → Guardrails & Quota** and check `defaultRegistry` with `get_space_context`. Keep PVC deletion unchecked during uninstall to retain image data.
 
 ## Install on a private network
 
 1. Download the package and index on a connected machine. For Zot, run `shasum -a 256 local-registry-0.1.0.tgz` and compare the result with the plugin’s `sha256` field before transferring the archive.
 2. Review the dependencies below. The control plane must reach installation manifests and nodes must be able to pull workload images. Plugin archives do not include container images.
-3. Open **Plugin Center → Install Local Plugin**, choose the `.tgz` file and cluster, adjust parameters if needed, then click **Upload & Install**. Verify the result using the table above.
+3. **Use the matching offline import path by component ownership**:
+   - **Cluster components** (such as Zot `local-registry-0.1.0.tgz` or `envoy-gateway`): open **Clusters → Cluster Components → Import .tgz**, choose the `.tgz` file and **target cluster**, adjust parameters if needed, then upload and install (do not upload Zot into a space through **Platform Settings → Extensions**).
+   - **Optional extensions** (custom UI / space extension archives): open **Platform Settings → Extensions → More → Upload Local .tgz**, choose the `.tgz` file and **target space**, then click **Install Now**.
+   Verify the result using the table above.
 
 ::: warning Before disconnecting the network
-- **Envoy Gateway (`v0.1.1`)** ships embedded offline inside KubeBerth and does **not** fetch YAML from GitHub at runtime. Cluster nodes still need to pull or preload the `envoyproxy/gateway` and `envoyproxy/envoy` container images.
-- **Zot and Kaniko** need reachable image sources. Builds also require access to Git, base images and the destination registry. Check that mirror settings preserve your internal image URLs.
-- **Approval notifications** require a webhook URL. Configure channels through **Approvals → Notification Channels** and verify connectivity.
+- **Envoy Gateway** ships embedded offline inside KubeBerth and does **not** fetch YAML from GitHub at runtime. Cluster nodes still need to pull or preload the `envoyproxy/gateway` and `envoyproxy/envoy` container images.
+- **Zot and Kaniko** require source and registry reachability from the build Pod/node: use an HTTPS Git URL (plain HTTP tarball URLs are not supported as a Kaniko context), and distinguish **Job created** from **build/push succeeded** by inspecting build status and logs.
+- **Approval notifications** require a webhook URL. Configure channels through **Approvals → Notification Channels** and verify connectivity (not in the extension upload modal).
 :::
 
 ## Develop and publish a plugin

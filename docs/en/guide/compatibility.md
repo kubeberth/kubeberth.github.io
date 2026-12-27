@@ -1,6 +1,6 @@
 # Compatibility and deployment checks
 
-**v0.1.0-beta.3** is a test release. Start with a dedicated development cluster. Download the CLI for the same version and verify the checksums before setup.
+**v0.1.0-beta.6** is a test release. Start with a dedicated development cluster. Download the CLI for the same version and verify the checksums before setup.
 
 ## Tested environments {#integration-evidence}
 

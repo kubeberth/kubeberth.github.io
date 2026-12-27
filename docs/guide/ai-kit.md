@@ -1,13 +1,21 @@
-# 团队 Skill 市场与 MCP 统一接入包
+# 团队 Skill 与 MCP 统一接入包
 
-**一次配置团队工程规范与工具链，所有开发者在领取 KubeBerth 接入包时一键同步到 Cursor、Claude Code、Codex 与 Antigravity，且规则层与私有凭据严格分离。**
+::: info 团队 AI 能力包版本要求
+服务端与本地 CLI 请使用 **v0.1.0-beta.6**，以便使用团队 AI 能力包、`install-ai-env.sh`、`GET /openapi/v1/ai-kit` 和 `kubeberth sync`。
+:::
+
+**按团队一次配置工程规范与工具链，成员领取项目空间接入包时即可同步到 Cursor、Claude Code、Codex 与 Antigravity，且规则层与私有凭据严格分离。**
 
 在 AI 辅助研发中，如果只发放一份 `kubeconfig.yaml`，团队很快会遇到三个现实问题：
 - 新人不知道该装哪些 Skill，不同成员让 AI 写出的 Dockerfile、探针、日志和迁移脚本风格各异；
 - 团队常用的只读日志、观测或内部文档 MCP 配置散落在各自电脑里，甚至有人把 API Key 明文贴进聊天或提交进 Git；
 - 团队规范更新后，重新发放接入包往往会迫使大家轮换 Token。
 
-KubeBerth 的 **团队 AI 能力包（Team AI Kit）** 在「团队与权限 → Skill 与 MCP」中统一解决这三个问题。
+KubeBerth 在 **团队与权限 → 团队管理** 中按团队收口配置 **AI 能力包**（统一从目标团队行的 **AI 能力包** 按钮或展开详情点 **配置 →** 进入，路由为 `#/teams/aikit?team=<团队ID>`）。AI 能力包面向已获空间授权、使用本地编程助手的成员；未获发 AI 授权的普通成员仍可在 **我的工作空间** 查看项目、服务日志与只读版本信息。
+
+![团队 Skill 与 MCP 配置（beta.6 界面与示例数据）](/media/console/aikit.webp)
+
+*图：团队 Skill 规范库与外部 MCP 目录配置页（beta.6 界面，示例数据）。*
 
 ## 1. 规则与凭据严格分离的安全模型
 
@@ -57,7 +65,7 @@ ai-access-pack.zip
 
 ## 3. 登记外部 MCP 目录（强禁明文密钥）
 
-在「Skill 与 MCP → MCP 目录」中，顶部固定展示 **KubeBerth 内置受控 MCP**，下方可按平台全局或团队私有登记常用的外部 MCP（如只读 Loki 日志、观测指标、内部 Wiki 等）：
+在团队 AI 能力包配置页切换到 **MCP 目录** 子视图，顶部固定展示 **KubeBerth 内置受控 MCP**，下方可按平台全局或团队私有点击 **登记外部 MCP**（如只读 Loki 日志、观测指标、内部 Wiki 等）：
 
 - 支持 `http`、`sse` 与 `stdio` 三种传输方式；
 - 鉴权方式支持 `none`、`kubeberth_token`（占位符 `${KB_TOKEN}`）、`env_bearer` 与 `env_headers`；
@@ -82,11 +90,11 @@ bash ./install-ai-env.sh --client auto
 
 团队管理员调整了 Skill、MCP 目录或团队补充约定后，成员**无需轮换或重新签发 kubeconfig Token**，可通过以下任一方式刷新本地规范：
 
-- **命令行一键同步**：
+- **命令行一键同步**（`kubeberth.env` 中已包含 `KB_API` 与 `KB_TOKEN`，直接运行 `kubeberth sync` 会自动解析服务端根地址；若手动传 `--server`，请传不含 `/openapi/v1` 的平台根地址）：
   ```bash
   source ~/.kubeberth/spaces/<namespace>/kubeberth.env
-  kubeberth sync --server "$KB_API" --token "$KB_TOKEN"
+  kubeberth sync
   ```
-- **开发者门户下载**：打开 `/#/portal` → **团队 AI 规范与工具（Skill & MCP）**，直接浏览各团队最新规范卡片并点击 **下载纯规则同步包（.zip）**（此同步包不含任何凭据，可放心更新本地规则目录）。
+- **工作空间网页下载**：打开 **我的工作空间**（`/#/portal`）→ **团队 AI 规范与工具（Skill & MCP）**，直接浏览所属团队最新规范卡片并点击 **下载纯规则同步包 (.zip)**（此同步包不含任何凭据，解压后运行 `./install-ai-env.sh` 即可更新本地规则目录）。
 
 [接入 AI Agent](./ai-workflow.md) · [管理员配置手册](./admin-handbook.md) · [OpenAPI & MCP 参考](../reference/openapi-mcp.md)

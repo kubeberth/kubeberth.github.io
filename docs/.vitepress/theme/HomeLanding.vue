@@ -13,7 +13,7 @@ const link = (path: string) => withBase((en.value ? '/en/' : '/') + path)
 const installSrc = ref<'global' | 'cn'>('global')
 const installCommands = {
   global: 'curl -fsSL https://kubeberth.github.io/install.sh | bash',
-  cn: 'curl -fsSL https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.0-beta.3/install.sh | KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_VERSION=v0.1.0-beta.3 sh',
+  cn: 'curl -fsSL https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.0-beta.6/install.sh | KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_VERSION=v0.1.0-beta.6 sh',
 }
 const installCmd = computed(() => installCommands[installSrc.value])
 const copied = ref(false)
@@ -55,8 +55,8 @@ const ecosystem = computed(() => [
 const proofMetrics = computed(() => [
   {
     value: '6+',
-    label: t('内置与团队 Skill 市场', 'Curated & Team Skills'),
-    sub: t('随接入包与 kubeberth sync 自动同步', 'Auto-delivered via Access Pack & sync'),
+    label: t('内置与团队规范 Skill', 'Curated & Team Skills'),
+    sub: t('随接入包与 kubeberth sync 同步', 'Access Pack & sync delivery'),
   },
   {
     value: '15',
@@ -66,7 +66,7 @@ const proofMetrics = computed(() => [
   {
     value: '12',
     label: t('类资源不可变发布快照', 'Kind Release Snapshots'),
-    sub: t('Diff 预览 · 居中滚动监控 · 一键回滚', 'Diff preview · live rollout · rollback'),
+    sub: t('Diff 预览 · 居中滚动监控 · 配置回退', 'Diff preview · live rollout · config rollback'),
   },
   {
     value: '0',
@@ -85,8 +85,8 @@ const loopStages = computed(() => [
     stage: t('开发接入', 'Onboard'),
     title: t('领包即开工：Skill + MCP + 隔离沙箱', 'Claim Pack & Code: Skills + MCP + Sandbox'),
     summary: t(
-      '团队管理员一次配好内置与自定义工程 Skill、零明文外部 MCP 目录与开发空间模板；成员领取接入包后一行脚本装配本机客户端，后续更新规范运行 kubeberth sync 即可免轮换 Token 同步。',
-      'Curate team Skills, credential-free MCP templates, and dev space templates once. Developers configure their local client in one command and refresh updated rules via kubeberth sync without rotating tokens.'
+      '团队管理员在「团队与权限」一次配好内置与自定义工程 Skill、零明文外部 MCP 目录与项目空间授权；成员领取接入包后一行脚本装配本机客户端，后续更新规范运行 kubeberth sync 即可免轮换 Token 同步。',
+      'Curate team Skills, credential-free MCP templates, and project space grants under Teams & Access. Developers configure their local client in one command and refresh updated rules via kubeberth sync without rotating tokens.'
     ),
     bullets: [
       t('仅根目录 kubeconfig.yaml 含私有凭据（0600 本机保存）', 'Only root kubeconfig.yaml carries credentials (0600 local)'),
@@ -117,15 +117,15 @@ const loopStages = computed(() => [
     key: 'promote' as StageKey,
     num: '03',
     stage: t('分级推进', 'Promote'),
-    title: t('12 类资源不可变发布、实时监控与一键回滚', '12-Kind Immutable Releases, Rollout & Rollback'),
+    title: t('12 类资源不可变发布、实时监控与受管配置回退', '12-Kind Immutable Releases, Rollout & Config Rollback'),
     summary: t(
-      '应用在开发空间跑通后一键打包不可变快照，按「开发定版 → 测试验收 → 生产审批」受控晋级；升级与回滚弹出居中实时进度监控，逐组件核验镜像与 Pod 就绪状态，并默认保留既有生产 PVC。',
-      'Cut immutable 12-kind snapshots from dev through test QA to production approval. Both upgrades and rollbacks stream per-component rollout readiness in a centered modal while preserving existing PVCs.'
+      '应用在开发空间跑通后打包受管配置快照，按「开发定版 → 测试确认 → 生产审批」受控晋级；发布前执行配额预检，工作负载就绪后才标为线上，回滚仅恢复可管理配置并保留既有数据卷。',
+      'Cut managed configuration snapshots from dev through test sign-off to production approval with quota preflight. Releases mark live only when workloads are ready; rollback restores managed configs while retaining existing PVCs.'
     ),
     bullets: [
-      t('快照覆盖 Deployment / StatefulSet / Ingress / HPA / PDB 等 12 类对象', 'Snapshots cover 12 kinds including workloads, routes, HPA & PDB'),
-      t('部署前预览目标环境 YAML Diff，生产发布强绑定人工审批', 'Preview target YAML Diff before promotion with human prod approval'),
-      t('支持基于发布前快照一键回滚配置，全链路留存操作审计', 'One-click configuration rollback from pre-release snapshot with full audit'),
+      t('快照覆盖 Deployment / StatefulSet / Ingress / HPA / PDB 等受管对象', 'Snapshots cover managed workloads, routes, HPA & PDB objects'),
+      t('部署前执行配额预检并预览目标环境 YAML Diff，生产发布需人工审批', 'Runs quota preflight and target YAML Diff with human prod approval'),
+      t('回滚仅恢复平台可管理的配置快照，保留既有 PVC 数据卷', 'Rollback restores managed configuration snapshots only (PVCs retained)'),
     ],
     docPath: 'guide/releases',
     docLabel: t('查看发布与回滚手册', 'Read release & rollback guide'),
@@ -223,11 +223,11 @@ const roleCards = computed(() => [
   },
   {
     title: t('集成与扩展', 'Integrations & Extensions'),
-    desc: t('基于标准 MCP / OpenAPI 集成工具，通过开放插件中心扩展网关、镜像仓与构建能力。', 'Integrate via MCP/OpenAPI and extend with open plugin packages for gateways, registries, and builds.'),
+    desc: t('基于标准 MCP / OpenAPI 集成工具；在「集群管理」维护网关，在「平台设置」管理共享镜像仓库与可选扩展，项目内直接构建。', 'Integrate via MCP/OpenAPI. Manage gateways in Clusters, shared registries and optional extensions in Platform Settings, and build inside project spaces.'),
     icon: 'M12 3v6m0 6v6M3 12h6m6 0h6M5.6 5.6l4.2 4.2m4.4 4.4 4.2 4.2m0-12.8-4.2 4.2m-4.4 4.4-4.2 4.2',
     links: [
       { label: 'OpenAPI & MCP', path: 'reference/openapi-mcp' },
-      { label: t('集群组件与插件中心', 'Plugins & components'), path: 'guide/plugins' },
+      { label: t('集群组件与扩展', 'Components & extensions'), path: 'guide/plugins' },
       { label: t('团队试点手册', 'Team pilot guide'), path: 'guide/pilot' },
     ],
   },
@@ -253,10 +253,9 @@ const roleCards = computed(() => [
 
         <p class="kb-hero-lead">
           <template v-if="!en">
-            <span>把团队 Skill、MCP、受控 K8s 沙箱与生产发布收进同一条闭环，</span>
-            <span>让 AI 自由构建，让生产绝对可控。</span>
+            <span>成员在「我的工作空间」看项目与日志、通过本地 AI 工具接入开发；负责人推进测试与交接；管理员审批发布与管理集群。</span>
           </template>
-          <template v-else>Unite team Skills, MCP toolchains, governed Kubernetes sandboxes, and production releases in one loop — let AI build freely, keep production in control.</template>
+          <template v-else>Members inspect assigned spaces and logs while coding via local AI tools; leads coordinate testing and handoff; admins approve releases and manage clusters.</template>
         </p>
 
         <div class="kb-actions">
@@ -588,8 +587,8 @@ const roleCards = computed(() => [
           <a class="kb-bento-card span-4" :href="link('guide/releases')">
             <div class="bento-copy">
               <span class="bento-tag">{{ t('版本发布与回滚', 'Releases & Rollback') }}</span>
-              <h3>{{ t('12 类资源不可变快照，实时监控升级与一键回滚', '12-kind immutable snapshots with live rollout monitor & rollback') }}</h3>
-              <p>{{ t('覆盖 Deployment/StatefulSet/Ingress/HPA/PDB 等 12 类资源与镜像摘要锁定。发布与回滚均支持 YAML Diff、居中实时滚动状态追踪，并默认保留既有生产 PVC。', 'Snapshots 12 K8s resource kinds with pinned digests, manifest diffs, centered live rollout status modals, and one-click rollback that preserves existing PVCs.') }}</p>
+              <h3>{{ t('12 类资源不可变快照，实时监控升级与受管配置回退', '12-kind immutable snapshots with live rollout monitor & config rollback') }}</h3>
+              <p>{{ t('覆盖 Deployment/StatefulSet/Ingress/HPA/PDB 等 12 类资源与镜像摘要锁定。发布与回退均支持 YAML Diff、居中实时滚动状态追踪，并默认保留既有生产 PVC（不回滚卷内业务数据）。', 'Snapshots 12 K8s resource kinds with pinned digests, manifest diffs, centered live rollout status modals, and managed config rollback while retaining existing PVCs.') }}</p>
             </div>
             <div class="mini-pipeline" aria-hidden="true">
               <div class="pipe-node">
@@ -636,7 +635,7 @@ const roleCards = computed(() => [
             <div class="bento-copy">
               <span class="bento-tag">{{ t('运维拓扑与轻量底座', 'Ops Topology & Single Binary') }}</span>
               <h3>{{ t('15 类资源运维、零交叉拓扑与单二进制部署', '15-kind ops, clean topology & single-binary architecture') }}</h3>
-              <p>{{ t('支持一人多团队权限、表单/YAML 运维编辑与多微服务链路聚焦；单二进制即开即用，网关与镜像仓通过开放插件中心解耦。', 'Multi-team RBAC, form/YAML editing, and focused microservice topology in one binary with open Helm/plugin extensions.') }}</p>
+              <p>{{ t('支持一人多团队权限、表单/YAML 运维编辑与多微服务链路聚焦；单二进制即开即用，集群管理维护网关，平台设置管理共享仓库与可选扩展。', 'Multi-team RBAC, form/YAML editing, and focused microservice topology in one binary. Manage gateways in Clusters, shared registries and optional extensions in Platform Settings.') }}</p>
             </div>
             <div class="mini-topo" aria-hidden="true">
               <div class="topo-col">
@@ -700,6 +699,7 @@ const roleCards = computed(() => [
                 {{ t('国内镜像（CNB）', 'China Mirror (CNB)') }}
               </button>
             </div>
+            <p v-if="installSrc === 'cn'" class="kb-install-cn">{{ t('国内镜像可能有同步延迟。若找不到版本，请切换到 GitHub 或按离线安装指南操作。', 'The mirror may lag behind GitHub. If a version is missing, use GitHub or follow the offline installation guide.') }}</p>
             <div class="kb-install-cmd">
               <span class="prompt" aria-hidden="true">$</span>
               <code data-testid="install-cmd-text">{{ installCmd }}</code>

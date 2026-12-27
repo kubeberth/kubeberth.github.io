@@ -1,6 +1,6 @@
 # OpenAPI v1 and MCP reference
 
-This reference covers KubeBerth **v0.1.0-beta.3**.
+This reference covers OpenAPI / MCP in KubeBerth **v0.1.0-beta.6**. Check your installed version with `kubeberth version`.
 
 Use OpenAPI for scripts and MCP for tool discovery and calls from AI clients. Apply native Kubernetes manifests using the access pack's `kubeconfig.yaml` through the [guardrail proxy](../guide/guardrail-proxy.md).
 
@@ -24,8 +24,8 @@ All paths below are relative to `/openapi/v1`. Use `Content-Type: application/js
 
 | Method and path | Purpose and response |
 | --- | --- |
-| `GET /space` | Space, cluster, team, quota, guardrails, approver, `aiKit` summary, `allocated.volumes` and `allocated.routes` |
-| `GET /ai-kit` | Fetch the space team's bound Skills, credential-free `mcpTemplateJson`, `kitHash`, and rules-only sync archive (`syncPackB64`) with zero private credentials |
+| `GET /space` | Space, cluster, team, quota, guardrails, approver, `aiKit` summary (beta.6), `allocated.volumes` and `allocated.routes` |
+| `GET /ai-kit` | **(Beta 6)** Fetch the space team's bound Skills, credential-free `mcpTemplateJson`, `kitHash`, and rules-only sync archive (`syncPackB64`) with zero private credentials |
 | `GET /space/diagnose` | Unhealthy Pods, recent logs, Warning events and Service endpoint health. See [redaction coverage](../guide/secret-vault.md) |
 | `GET /secrets` | Secret metadata in `items`, omitting values |
 | `POST /requests` | Request storage, a route, a quota change or an emergency NodePort |
@@ -61,13 +61,13 @@ New requests return HTTP 201. A duplicate pending request may return HTTP 200 an
 | Status | Next step |
 | --- | --- |
 | `pending` | Save `request.id` and poll `GET /requests/{id}` or `get_request_status` |
-| `approved` | Use `request.claimName` or `request.accessUrl` and verify the workload or route. Check `request.expiresAt` for temporary leases |
+| `approved` | Request approved and dispatched: use `request.claimName` or `request.accessUrl` and verify workload or route readiness in the space. Check `request.expiresAt` for temporary leases |
 | `rejected` | Read `request.rejectReason` |
 | `expired` | The preview lease ended. Submit a new request if access is still needed |
 
 ### Start a source build
 
-Bind a registry to the space. Replace the sample repository with a Git URL accessible to the cluster and submit this JSON to `POST /builds`. `start_source_build` accepts the same fields. The example uses `imageTag` for the application image tag.
+Maintain container registries under **Platform Settings → Registries** and bind one to the space. Replace the sample repository with a Git URL accessible to the cluster and submit this JSON to `POST /builds`. `start_source_build` accepts the same fields. The example uses `imageTag` for the application image tag.
 
 ```json
 {
@@ -91,26 +91,28 @@ Follow the [client setup guide](../guide/ai-workflow.md) to configure a trusted 
 
 If the client sends an `Origin` header, its scheme, host and port must match the configured public URL. A mismatch returns HTTP 403.
 
-### Six base tools
+### Eight read-only base tools
+
+Listed for every active space grant, including `readonly` (note: in released `v0.1.0-beta.3`, `list_space_builds` and `check_delivery_readiness` required `AllowWrite`; beta.6 exposes them as read-only base tools):
 
 | Tool | Purpose |
 | --- | --- |
 | `get_space_context` | Inspect namespace, architecture, quota, guardrails, approval policy, registry and gateway settings |
 | `inspect_space_resources` | Inspect workloads, Pods, Services, routes, PVCs and readiness |
 | `diagnose_space` | Review issues, logs, events and Service endpoints |
-| `list_vault_secrets` | Read Secret metadata in `secrets` |
+| `list_vault_secrets` | Read Secret metadata in `secrets` (never plaintext values) |
 | `list_resource_requests` | List space requests in `requests` |
+| `list_space_builds` | List in-cluster Kaniko source builds in the space |
+| `check_delivery_readiness` | Inspect delivery hazards and pre-promotion warnings |
 | `get_request_status` | Provide `requestId` to check one request and its result |
 
-### Five additional tools listed with AllowWrite
+### Three additional tools listed with AllowWrite
 
 | Tool | Purpose |
 | --- | --- |
-| `request_storage` | Request storage with `volumeName` and `size` |
+| `request_storage` | Request managed storage with `volumeName` and `size` |
 | `request_route` | Request an HTTP or TCP route with the parameters above, omitting `type` |
-| `start_source_build` | Build an image from Git |
-| `list_space_builds` | List builds in the space |
-| `check_delivery_readiness` | Inspect hazards and `readyForHelmExport`, which requires zero hazards |
+| `start_source_build` | Trigger an in-cluster Kaniko image build from Git |
 
 ::: info Route requests
 Include a reason with each route request. HTTP routes also require a subdomain.
@@ -138,7 +140,7 @@ kubectl --kubeconfig="$KUBEBERTH_KUBECONFIG" \
 
 The proxy removes `/tasks/<taskId>` before forwarding. `--raw` ignores the server path prefix; use an HTTP client supporting explicit headers for raw API calls. Do not disable TLS verification or place credentials in URLs.
 
-Console APIs use `/api/v1` and existing login sessions. Admin/ops may read audit; leads are restricted to their own team. Developer/QA roles cannot access task audit. `GET /audit` and `/audit/export` accept `taskId`, `tokenId` (credential record ID, never its value), `spaceId`, and existing filters. `GET /audit/task` requires all three: `spaceId`, `tokenId`, `taskId`. Tasks join only within the same Space, issuing credential and label, with team/member checks. Same-name tasks from different members or credentials remain separate.
+Console APIs use `/api/v1` and existing login sessions. Platform Admins and Operators (`admin` / `ops`) can open the global **Audit Log** (`#/audit`) in the left sidebar; Team Admins (`lead`) are scoped to their own team via `/api/v1/audit` (and inspect team space activity in **Spaces → Governance → Activity**). Regular member roles cannot access task audit endpoints. `GET /audit` and `/audit/export` accept `taskId`, `tokenId` (credential record ID, never its value), `spaceId`, and existing filters. `GET /audit/task` requires all three: `spaceId`, `tokenId`, `taskId`. Tasks join only within the same Space, issuing credential and label, with team/member checks. Same-name tasks from different members or credentials remain separate.
 
 Details return `items` (audit records for proxy operations, MCP tool calls and request reuse), `timeline` (minimal request/build projections), `auditLimit: 500`, and `buildLimit: 100`. Timeline kinds are `request`, `approval`, `lease_expiry`, and `build`, with actual record `id`, `status`, `actor`, `createdAt`. Submission status is `submitted`, with a separate request `currentStatus`. Approval uses the recorded `reviewedAt` and decision. A real elapsed `expiresAt` produces `lease_elapsed_not_reclamation`, which does not prove resource reclamation. Missing timestamps do not generate events. Build state is a snapshot at the persisted `updatedAt`, not an invented history of build steps.
 

@@ -2,27 +2,37 @@
 
 Already have an access pack? [Run the sample application and check the response](./first-deployment.md#verify).
 
-Claim a space with your team invitation, check the AI assistant’s permissions, then deploy. An administrator must first [create a space template](./admin-handbook.md) in **Teams & Access**. If you already have an access pack, skip to step 2.
+Regular team members signing in to **My Workspace** (`#/portal`) can inspect assigned project spaces, on-demand service logs, and read-only release status right away without an AI grant. **Local AI Access Packs are an on-demand authorized local tool**: once your team issues a space grant, follow the steps below to obtain your real-name pack, verify permitted scope, and deploy under guardrails. If you already have an access pack, skip to [step 2](#_2-verify-access-without-changing-resources).
 
-::: tip Access files
-Use matching CLI and server versions. Keep kubeconfig and MCP configuration outside AI-readable directories and version control. An operator sets up trusted tools privately so the assistant can use them without reading their configuration. See [skill text and access pack safety](#skill-safety).
+![My Workspace member view (beta.6 UI with sample data)](/media/console/en/portal.webp)
+
+*Figure: Member My Workspace view with assigned spaces, on-demand service logs, read-only release versions, and on-demand AI onboarding (beta.6 UI with sample data).*
+
+::: tip Access file boundaries
+Use matching CLI and server versions. Keep `kubeconfig.yaml`, `kubeberth.env`, and token-bearing MCP configuration outside Git repositories and AI-indexed directories. Configure trusted local clients privately so the assistant invokes tools without reading raw credentials. See [skill text and access pack safety](#skill-safety).
 :::
 
-## 1. Get an access pack
+## 1. Sign in or accept an invite to get an access pack
 
-Choose either the portal or the CLI. Both create a new space. You only need one to configure MCP.
+### Web entry: My Workspace (`/#/portal`)
 
-### My development environments
+Distinguish between **invite-code onboarding** and **regular account sign-in**:
 
-1. Open your invite link or append `/#/portal` to the platform URL. Check the team and role, enter the invite code and username, then select **Join Team Now**. If your team uses SSO, start from the console sign-in page.
-2. In **My development environments**, select a template, fill in **Application name** and click **Request a development environment**. If the team has no available environments, ask an administrator to [check template visibility](./admin-handbook.md).
-3. On the access card, select **Download Pack (.zip)**. In addition to `kubeconfig.yaml` and `SKILL.md` / `SKILL.en.md`, the upgraded Access Pack bundles your team's `skills/*/SKILL.md`, credential-free `mcp/mcp.template.json`, `mcp/clients.md`, and `install-ai-env.sh`; see [Team AI Kit (Skills & MCP)](./ai-kit.md). For direct MCP setup, follow the script or select **Copy MCP config (sensitive)** and confirm, pasting only into a trusted local client.
+1. **Joining with a team invite link (new members or additional teams)**:
+   - While signed out, open the invite link (`/#/portal?invite=kb-inv-...`) or click **Open My Workspace** (`#/portal`) on the sign-in screen. Confirm the team, role, and bound spaces, enter the invite code, username, and an optional password (≥6 chars), and click **Join Team**.
+   - If you are **already signed in**, opening a new invite link displays a banner at the top of **My Workspace** — click **Accept & claim packs** (or **Accept & join team**) to join the team incrementally and claim newly bound space packs without affecting existing teams or grants.
+2. **Signing in with an existing account (no invite code)**:
+   - If an administrator enabled web sign-in for your account (or you set a password when joining earlier), sign in on the **main console sign-in page (`/#/`)** using your username/password or Enterprise SSO. Regular team members land automatically in **My Workspace** (`/#/portal`). The unauthenticated `/#/portal` form requires an invite code and cannot be used for password-only login.
+3. **Downloading and installing the pack**:
+   - When an invite binds non-production spaces (or an admin issues/renews a grant), select **Download Pack (.zip)** on the access card (if multiple spaces were issued together, use the switcher at the top of the card to download each space's pack).
+   - In beta.6, the archive bundles `kubeconfig.yaml`, `SKILL.md` / `SKILL.en.md`, your team's `skills/*/SKILL.md`, credential-free `mcp/mcp.template.json`, `mcp/clients.md`, and `install-ai-env.sh`; run `bash ./install-ai-env.sh --client auto` to isolate private credentials under `~/.kubeberth/spaces/<namespace>/` (`0600`) and install pure-rule Skills locally (see [Team AI Kit](./ai-kit.md)). For built-in MCP setup, you can also click **Copy MCP config (sensitive)** and paste it into a trusted local client.
+   - If **My Workspace** shows "No project spaces assigned to you yet", ask your Team Admin to grant a space or share a space-bound invite link.
 
-Whenever your team updates Skills or MCP templates, run `kubeberth sync` or download the credential-free sync archive from `/#/portal` without rotating your token.
+Whenever your team updates Skills or MCP templates, source `kubeberth.env` and run `kubeberth sync` — or download the credential-free rules sync ZIP from **My Workspace → Team AI Skills & MCP Catalog** — without rotating your token.
 
-### Command line
+### Command line (`kubeberth login`, requires server-side space templates)
 
-[Install the CLI](./quickstart.md) and set `KB_SERVER` to the platform’s base URL, `KB_INVITE` to your invitation code and `KB_USERNAME` to your username. Choose an empty output directory to avoid overwriting an existing configuration.
+When space templates have been configured via the platform API, [install the CLI](./quickstart.md) and run `kubeberth login` in an empty private folder outside your project repository:
 
 ```bash
 kubeberth login \
@@ -33,13 +43,13 @@ kubeberth login \
   --output-dir ./.kubeberth
 ```
 
-Look for `Dev Sandbox Ready` and check that `./.kubeberth/` contains `kubeconfig.yaml`, `SKILL.md` and `mcp.json`. The CLI uses the first available template unless you specify its ID with `--template`. If you see `No Space Templates configured yet`, ask the administrator to check the templates. No files have been generated yet.
+Look for `Dev Sandbox Ready` and check that `./.kubeberth/` contains `kubeconfig.yaml`, `SKILL.md`, and `mcp.json`. The CLI uses the first available space template unless `--template` is set. Because the web console now centers on admin-created Project Spaces and space-bound invite links rather than a template UI, seeing `No Space Templates configured yet` means no local files were written — open `/#/portal` (**My Workspace**) to download the pack for an assigned space instead.
 
 Keep the generated files private and exclude them from version control. Do not paste their contents into chat.
 
 ### Replace an access pack before it expires {#renew-access}
 
-In **My development environments → My access grants**, check the space and expiry. For an active development grant with an expiry date, select **Renew access** and confirm. The replacement keeps the same space and permissions. Its 30-day term starts immediately, so renewing early can shorten the remaining term. Grants with no expiry have no renewal button.
+In **My Workspace** (`/#/portal`) → **Project Spaces**, check the space and grant expiry. For an active non-production grant with an expiry date, select **Renew** and confirm. The replacement keeps the same space and permissions for a fresh 30-day term starting immediately (grants with no expiry omit the renewal button).
 
 Successful renewal or administrator rotation immediately invalidates the old pack. Download the new pack, replace the kubeconfig your client uses, update the MCP configuration separately and verify access as described below. If the grant has expired, ask an administrator to [reissue access to the existing space](./admin-handbook.md#access-grants). Revoked grants are also ineligible for self-service renewal.
 
@@ -72,15 +82,15 @@ Verify the workload and service with `inspect_space_resources`. For unhealthy Po
 | External access | Once the gateway is configured, call `request_route`. Test `request.accessUrl` after approval. |
 | A `pending` request | Send the reviewer the `request.id`, target space and purpose. Pass `request.id` as `requestId` to `get_request_status` to check the decision. If rejected, review the reason. |
 
-If kubectl returns a 403 with `KubeBerth guardrail:`, follow the [guardrail guidance](./guardrail-proxy.md) to adjust the manifest or request resources. Read-only credentials exclude MCP write tools.
+If kubectl returns a 403 with `KubeBerth guardrail:`, follow the [guardrail guidance](./guardrail-proxy.md) to adjust the manifest or request resources. Read-only credentials omit MCP mutation tools for requesting resources or starting builds.
 
-After verifying the development deployment, give the space name, image version and results to a team lead, administrator or operator. They create a version in **Releases** and arrange testing. If you have the **QA** role, use the supplied test URL and acceptance criteria. Send the version number, results and any issues to the person handling the release, who checks the feedback and records acceptance in the console.
+After verifying the development deployment, share the space name, image version, and results with a Team Admin, Platform Admin, or operator so they can cut an immutable version in **Releases** (`#/releases`) and deploy it to Test. Testers sign into **My Workspace** (`/#/portal`) and inspect **Current releases for review & preview** (regular members do not have a **Releases** menu), test the endpoint, and report results so the release handler can click **Verify**.
 
 ### Trace MCP tool calls {#mcp-audit}
 
 To correlate operations, pass a non-sensitive `taskId` as a tool argument or set the `X-KubeBerth-Task-ID` header. Both values must match if supplied together. Use 1–64 characters. Start with an ASCII letter or digit. Subsequent characters may also include periods, underscores and hyphens. Keep prompts and credentials out of the ID.
 
-Administrators, operators and team leads can open **Audit Log**, select a space, set **Action** to **call** and choose **Search operations**. Expand **Operation details** to check the tool, actor, request ID, tool status and duration. Under **Advanced filters**, select the credential and enter the task ID to open **Task details**. The timeline groups records by space, grant and task ID. The ID alone cannot establish who wrote the prompt.
+Platform Admins and Operators can open **Audit Log** (`#/audit`) in the left sidebar, filter by space and MCP tool calls, expand details to inspect the tool name, actor, request ID, status, and duration, and use **Advanced tracing** (credential + task ID) to open task timelines. (Team Admins do not see global **Audit Log** in the sidebar; they can review team space events under **Spaces → Governance → Activity** or via team-scoped audit APIs.) Records correlate only within the same space, grant, and task ID, and a task ID alone cannot prove who authored a prompt.
 
 - KubeBerth records the outcome of authenticated MCP `tools/call` requests with parseable parameters. The audit event omits tool arguments, prompts, response content and raw downstream diagnostics. Check client-side tools separately.
 - `request_storage`, `request_route` and `start_source_build` first record **Started** (102). If that event cannot be saved, the platform stops before submitting the operation. **Tool returned** (200) indicates a completed call. Check approval, volume binding or build status separately.
@@ -101,7 +111,7 @@ If the server uses a private CA, obtain its public certificate through a trusted
 
 Skill files use placeholders such as `KUBECONFIG`, `KB_API`, `KB_TOKEN` and `KB_REGISTRY`. They describe how to use configured tools without embedding authorization values. This does not make `kubeconfig.yaml`, `mcp.json` or actual environment values suitable for AI input.
 
-Use HTTPS for remote access. HTTP access URLs can contain credentials in the path. Keep full URLs and access packs private. If either is exposed, check the grant name and space in **My development environments → My access grants**. Ask an administrator to [revoke the affected grant and issue a replacement](./admin-handbook.md#access-grants). Keep the access pack and full URL out of the report.
+Use HTTPS for remote access. HTTP access URLs can contain credentials in the path. Keep full URLs and access packs private. If either is exposed, check the grant name and space in **My Workspace** and immediately ask an administrator to [revoke the affected grant and issue a replacement](./admin-handbook.md#access-grants). Keep the access pack and full URL out of the report.
 
 <!-- Preserve existing section links. -->
 <span id="stable-release-certificates-and-approval-history"></span>

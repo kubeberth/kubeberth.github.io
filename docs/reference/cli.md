@@ -1,8 +1,8 @@
 # CLI 命令行参考
 
-本页适用于 KubeBerth 测试版 **v0.1.0-beta.3**。
+本文介绍 KubeBerth **v0.1.0-beta.6** 的 CLI。可用 `kubeberth version` 核对本地程序版本。
 
-管理员用 `serve` 启动平台，用 `doctor` 检查环境。团队成员可通过 `login` 领取开发空间。第一次安装请先看[快速开始](../guide/quickstart.md)。
+管理员用 `serve` 启动平台，用 `doctor` 检查环境。团队成员推荐在 **我的工作空间**（`/#/portal`）领取项目空间接入包，在服务端已配置空间模板时也可使用 `login` 命令。第一次安装请先看[快速开始](../guide/quickstart.md)。
 
 ## `kubeberth version`
 
@@ -83,7 +83,7 @@ kubeberth init-cluster --dry-run
 kubeberth login --server "$KB_SERVER" --invite "$KB_INVITE" --username "$KB_USERNAME"
 ```
 
-看到 `Dev Sandbox Ready` 后，用以下命令检查空间访问权限。新空间返回空列表也正常。若看到 `No Space Templates configured yet`，请先联系管理员配置模板。
+看到 `Dev Sandbox Ready` 后，用以下命令检查空间访问权限。新空间返回空列表也正常。当前控制台界面默认通过管理员创建项目空间并发放邀请/授权接入包；若服务端未通过 API 配置空间模板，命令会输出 `No Space Templates configured yet` 并引导你打开 `/#/portal`（**我的工作空间**）获取已分配空间的接入包。
 
 ```bash
 kubectl --kubeconfig ./.kubeberth/kubeconfig.yaml get pods
@@ -97,24 +97,24 @@ kubectl --kubeconfig ./.kubeberth/kubeconfig.yaml get pods
 | `--password` | 空 | 可选的门户登录密码，设置时至少 6 个字符 |
 | `--template` | 首个可用模板 | 空间模板 ID |
 | `--space` | `<username>-dev` | 开发空间名称 |
-| `--output-dir` | `./.kubeberth` | 写入 `kubeconfig.yaml`、`SKILL.md`、团队 `skills/*/SKILL.md`、`mcp/mcp.template.json` 与 `install-ai-env.sh`，已有同名文件会被覆盖 |
+| `--output-dir` | `./.kubeberth` | 写入 `kubeconfig.yaml`、`SKILL.md` 与 `mcp.json`（ beta.6 还会一并解压团队 `skills/*/SKILL.md`、`mcp/mcp.template.json` 与 `install-ai-env.sh`），已有同名文件会被覆盖 |
 
 ::: warning 保护接入包
-将接入文件保存在只有本人可读的目录，避免上传、粘贴或交给助手读取。授权轮换或续期后，使用新接入包更新客户端。命令行参数可能出现在进程列表中，共享环境可改用 **我的开发环境**。
+将接入文件保存在只有本人可读的目录，避免上传、粘贴或交给助手读取。授权轮换或续期后，使用新接入包更新客户端。命令行参数可能出现在进程列表中，共享环境建议改用网页端的 **我的工作空间**（`/#/portal`）。
 :::
 
-## `kubeberth sync`
+## `kubeberth sync`（beta.6）
 
-无需轮换 Token，拉取所属团队最新绑定的 Skill 规范与零明文 MCP 模板到本地目录。详见[团队 Skill 与 MCP 接入包](../guide/ai-kit.md)。
+**beta.6 新增子命令**（旧版 `v0.1.0-beta.5` 二进制不包含此命令）。无需轮换 Token，拉取所属团队最新绑定的 Skill 规范与零明文 MCP 模板到本地目录。详见[团队 Skill 与 MCP 接入包](../guide/ai-kit.md)。
 
 ```bash
 source ~/.kubeberth/spaces/<namespace>/kubeberth.env
-kubeberth sync --server "$KB_API" --token "$KB_TOKEN"
+kubeberth sync
 ```
 
 | 参数 | 默认值 | 作用 |
 |---|---|---|
-| `--server` | 读取 `KB_API` | KubeBerth 服务端地址（或带 `/openapi/v1` 的地址） |
+| `--server` | 自动从 `KB_API` 解析根地址 | KubeBerth 平台根地址（例如 `https://kb.example.com`，**不要**带 `/openapi/v1` 后缀；若已 `source kubeberth.env` 可省略此参数） |
 | `--token` | 读取 `KB_TOKEN` | 空间接入授权 Bearer Token（仅用于拉取规则，不会轮换凭据） |
 | `--dir` | `~/.kubeberth/ai-kit` | 解压写入 `skills/*/SKILL.md`、`mcp/mcp.template.json`、`mcp/clients.md` 与 `install-ai-env.sh` 的目录 |
 | `--ca-file` | 空 | 私有 HTTPS CA 公开证书 PEM 路径 |

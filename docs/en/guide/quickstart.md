@@ -7,19 +7,17 @@ New to KubeBerth? Follow [First deployment](./first-deployment.md) from setup to
 With a fresh empty database and default startup settings, the first page is **Create First Platform Admin**. `admin` is an editable prefilled username, and there is **no built-in shared password**. Create the administrator to enter the console directly; use that existing account on later visits. If the connected database already contains an administrator, a sign-in page is expected; do not create another first administrator. Keep the console accessible only locally or through restricted access until initialization is complete.
 :::
 
-This guide installs KubeBerth **v0.1.0-beta.3**. Keep the full beta tag in the commands below. Check the [GitHub release](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.3) or [CNB release](https://cnb.cool/kubeberth/releases/-/releases) for the files you need before installing.
+This guide installs the hosted online installer's pinned public beta **v0.1.0-beta.6** (keep the full tag in the commands below and verify assets on the [GitHub release](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.6) or [CNB release](https://cnb.cool/kubeberth/releases/-/releases)). The console consolidates usage/storage/routes/components under **Clusters**, registries and extensions under **Platform Settings**, and notification channels under **Approvals** — follow [First deployment](./first-deployment.md) for current UI steps.
 
 ## Choose your path
 
 | Role / environment | Start here |
 | --- | --- |
-| Invited developer | [AI access pack and permission checks](./ai-workflow.md); no control-plane installation needed |
+| Team member (view projects/logs or use on-demand local AI) | Sign in to **My Workspace** (`#/portal`) to inspect projects and logs; once granted, see [local AI onboarding](./ai-workflow.md) — no control-plane install needed |
 | Administrator with a cluster | Follow 2A, then [team and space setup](./admin-handbook.md) |
 | Administrator on a fresh Linux host | Review 2B with dry-run before applying changes |
 | Restricted mainland China network | [Download, registry and offline preparation](./china-install.md) |
-| Reviewer | [Control scope](./control-scope.md) |
-
-Invited members can go straight to [AI onboarding](./ai-workflow.md).
+| Team Lead / Reviewer | [Control scope](./control-scope.md) |
 
 <span id="install"></span>
 
@@ -30,32 +28,32 @@ Install on the machine that will run the control plane. Choose a tab below. The 
 ::: code-group
 ```bash [Online]
 curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 32b469ce4ec00ea4914a686188f28d3a2f29b1391345fd1695bf31f2575d8d3c | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.3 sh ./install.sh &&
+(printf '%s  install.sh\n' 256a6a1539cf0ba0bc3209dffcf8636ba5b24f26b25ac9cd8f6919179a071c3b | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.6 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [Optional GitHub proxy]
 curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 32b469ce4ec00ea4914a686188f28d3a2f29b1391345fd1695bf31f2575d8d3c | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+(printf '%s  install.sh\n' 256a6a1539cf0ba0bc3209dffcf8636ba5b24f26b25ac9cd8f6919179a071c3b | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
 GH_PROXY="${TRUSTED_GH_PROXY:?Set a trusted HTTPS proxy URL}" \
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.3 sh ./install.sh &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.6 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [Offline bundle]
 KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" \
-KUBEBERTH_VERSION=v0.1.0-beta.3 sh ./install.sh &&
+KUBEBERTH_VERSION=v0.1.0-beta.6 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 :::
 
-Use a trusted HTTPS proxy only if needed. For offline installation, download the correct [Beta 3 files](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.3) and verify them against the matching checksum manifest before transfer. Run the offline example in a directory containing the installer, the matching binary and the checksum manifest. Other platforms and offline packaging are covered in the [installation guide](./china-install.md).
+Use a trusted HTTPS proxy only if needed. For offline installation, download the correct [Beta 6 files](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.6) and verify them against the matching checksum manifest before transfer. Run the offline example in a directory containing the installer, the matching binary and the checksum manifest. Other platforms and offline packaging are covered in the [installation guide](./china-install.md).
 
-Check that the version is **v0.1.0-beta.3**. Continue with either **2A** or **2B**. If your host requires a system-wide installation for systemd, install the verified executable in the path used by the service.
+Check that the version is **v0.1.0-beta.6**. Continue with either **2A** or **2B**. If your host requires a system-wide installation for systemd, install the verified executable in the path used by the service.
 
 <span id="existing"></span>
 
@@ -119,6 +117,10 @@ sudo /usr/local/bin/kubeberth doctor \
 
 ## Bootstrap download sources
 
+::: tip If K3s has just started
+If the Gateway API check fails, inspect the status of the K3s jobs with `sudo k3s kubectl get jobs -n kube-system`. When the bundled Gateway API job completes, verify the CRDs with `sudo k3s kubectl get crd gateways.gateway.networking.k8s.io httproutes.gateway.networking.k8s.io`. Review the bootstrap plan again before retrying. Keep existing CRDs in place.
+:::
+
 `--china-mirror` configures the k3s source and container registries. It does not proxy Gateway API or Envoy manifests on GitHub or inherit the installer's `GH_PROXY`.
 
 - `--github-release-proxy`: an explicit trusted HTTP(S) prefix prepended to a full GitHub Release URL. No automatic third-party selection or switching.
@@ -139,9 +141,9 @@ Local manifests do not include k3s installation materials or controller, plugin 
 ## 3. Verify setup and invite your team
 
 1. On a new instance, complete **Create First Platform Admin**. Keep the console private during setup.
-2. Look for `[ OK ] Database` and `[ OK ] Kubernetes API` in the `doctor` output. Open **Clusters** and verify the cluster and environment. The console can start even if the cluster connection fails.
-3. If the default `StorageClass` is missing, configure storage before requesting dynamic volumes. Check the Gateway API and controller before requesting external routes.
-4. Open **Teams & Access** to [create a team and a space template, then send an invitation](./admin-handbook.md). Members can now [check AI permissions in their space](./ai-workflow.md).
+2. Look for `[ OK ] Database` and `[ OK ] Kubernetes API` in the `doctor` output. Open **Clusters** to check the cluster, environment, **Usage & Quotas**, and **Cluster Components** (Available Components and Default Gateway are managed independently; skip reinstalling a gateway if one is already detected).
+3. If the default `StorageClass` is missing, configure storage before requesting dynamic volumes. Maintain container registries under **Platform Settings → Registries**, optional extensions under **Platform Settings → Extensions**, and approval bots under **Approvals → Notification Channels** (`#/approvals?tab=notifiers`).
+4. Open **Spaces** to create a development space, then open **Teams & Access** to [configure team budgets, Team Skills/MCP, and invite links or on-demand AI grants](./admin-handbook.md). Members can sign in to **My Workspace** first to inspect projects and logs, and [verify local AI permissions](./ai-workflow.md) once granted.
 
 ::: tip Troubleshooting routes
 When testing with a domain such as `nip.io` in mainland China, check domain requirements, cloud port restrictions and Gateway listener settings. Use a private network or `kubectl port-forward` to test the application separately.
