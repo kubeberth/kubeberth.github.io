@@ -11,7 +11,7 @@
 > - **`init-cluster` 默认行为**：默认不自动安装网关或绑定公网，需按需显式勾选。
 > - **仓库连接与源码构建边界**：仅支持登记**已有 HTTPS Git** 仓库（无托管 Git；**登记地址不等于授权、托管或自动拉取**）。已在隔离 ARM64 K3s 验证「项目绑定 HTTPS Git `release/v2` → 成员 Skill → 省略 `gitUrl`/`gitRef` 的集群 Kaniko 构建 → 临时 `registry:2` → 摘要部署、Pod 日志与 HTTP 响应」，另验证鉴权仓库拉取凭据 Secret 与默认 `ServiceAccount` 关联（**仅验证配置**）。**内置 Zot、私有 Git 登录与语言依赖下载仍未验证**，不承诺通用离线构建；内置 Zot 镜像目前仅支持 AMD64，需节点可解析并拉取。
 > - **历史多集群 Zot 记录保护**：卸载内置 Zot 且勾选 `cleanupK8s=true` 时，若存在无法唯一归属集群的历史记录，平台会保守保护并返回 `409 Conflict`，管理员确认无空间/模板引用后再于 **平台设置 → 仓库连接 → 镜像仓库** 显式清理。
-> - **国内渠道状态**：CNB 国内发行副本暂未核验同步，请优先使用 [GitHub Release `v0.1.0`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) 或离线目录安装。
+> - **国内渠道状态**：[CNB 国内 `v0.1.0`](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0) 与 [GitHub Release `v0.1.0`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) 的**平台 6 个发行附件**已通过逐字节一致性核验及 macOS ARM64 国内实装验证（中文首页默认国内在线，英文首页默认国际在线）；此验证仅覆盖平台本体，不包含业务容器镜像、构建器或语言依赖包。
 
 [Beta 3 实机验证](./field-test.md#beta-3) · 2026 年 12 月 20 日在 macOS ARM64 上使用 **v0.1.0-beta.3** 候选包、SQLite 和隔离的单节点 k3s，完成首次部署、从 Beta 1 升级、备份恢复、服务验证和配置恢复。
 

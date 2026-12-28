@@ -20,7 +20,7 @@ function navigation(en: boolean) {
           { ...guide, text: t('认识 KubeBerth', 'About KubeBerth') },
           first,
           quickstart,
-          page('国内网络安装', 'Installation in China', 'guide/china-install'),
+          page('在线与离线安装', 'Online & Offline Install', 'guide/china-install'),
           page('管理员配置', 'Administrator setup', 'guide/admin-handbook'),
           page('团队 Skill 与 MCP 接入包', 'Team AI Kit (Skills & MCP)', 'guide/ai-kit'),
           page('接入 AI Agent', 'Connect an AI agent', 'guide/ai-workflow'),

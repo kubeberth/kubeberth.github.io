@@ -6,7 +6,7 @@
 全新空库、使用默认启动方式时，首次页面为 **创建首个平台管理员**。`admin` 只是可修改的预填用户名，**没有内置通用密码**。创建完成后直接进入控制台，之后使用已创建的账号登录。如果所连接的数据库中已存在管理员，页面会显示登录，这是正常情况，不需要重新创建管理员。初始化完成前，保持控制台仅本机可访问，或限制在受控访问范围内。
 :::
 
-本指南对应官网当前在线安装脚本默认固定的首个稳定版 **v0.1.0**（请保留命令中的完整版本标签，安装前在 [GitHub 发布页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) 核对发行文件；CNB 国内副本暂未确认同步就绪，外部 Helm 索引仍需按需核对）。控制台已将用量/存储/路由/组件收口到 **集群管理**，将 **仓库连接**（镜像仓库 / 源码仓库）与 **扩展** 收口到 **平台设置**，审批通知收口到 **审批中心**，操作路径请对照[首次部署指南](./first-deployment.md)。注意：`init-cluster` 默认不自动安装网关或绑定公网，需按需显式勾选。
+本指南对应官网当前在线安装脚本默认固定的首个稳定版 **v0.1.0**（请保留命令中的完整版本标签，安装前在 [GitHub 发布页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) 或 [CNB 国内发布页](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0) 核对仅平台的 6 个发行附件；CNB 6 附件已与 GitHub 逐字节核验一致，并已通过 macOS ARM64 国内实装）。控制台已将用量/存储/路由/组件收口到 **集群管理**，将 **仓库连接**（镜像仓库 / 源码仓库）与 **扩展** 收口到 **平台设置**，审批通知收口到 **审批中心**，操作路径请对照[首次部署指南](./first-deployment.md)。注意：`init-cluster` 默认不自动安装网关或绑定公网，需按需显式勾选。
 
 ## 按角色选择路径
 
@@ -22,10 +22,18 @@
 
 ## 1. 安装 KubeBerth
 
-在运行控制台的主机上选择一种方式安装。在线示例先校验脚本，再安装到个人目录，内置 SQLite。国内网络优先使用[可信代理或离线包](./china-install.md)（CNB 同步暂未确认）。
+在运行控制台的主机上选择以下三种独立方式之一安装。在线方式先校验脚本，再安装到个人目录 `$HOME/.local/bin`，内置 SQLite。离线方式仅安装平台控制面。
 
 ::: code-group
-```bash [在线安装]
+```bash [国内在线]
+curl -qfsSL --proto '=https' --proto-redir '=https' https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.0/install.sh -o install.sh &&
+(printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
+"$HOME/.local/bin/kubeberth" version
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+```bash [国际在线]
 curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
 (printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
 KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
@@ -33,16 +41,8 @@ KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.s
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-```bash [可选 GitHub 代理]
-curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
-GH_PROXY="${TRUSTED_GH_PROXY:?请先设置可信 HTTPS 代理基址}" \
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
-"$HOME/.local/bin/kubeberth" version
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-```bash [离线目录]
+```bash [离线安装]
+# 同目录需包含 3 个同版 v0.1.0 文件：install.sh、sha256sums.txt、对应平台二进制（仅平台控制面）
 KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" \
 KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
@@ -50,7 +50,7 @@ export PATH="$HOME/.local/bin:$PATH"
 ```
 :::
 
-可选代理只填写团队信任的 HTTPS 地址。离线示例需将同一版本的安装脚本、对应平台的程序和校验清单放进同一个目录。请从 [v0.1.0 发行页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) 下载并核对文件，然后在这个目录执行命令。其他架构和离线打包方法见[安装指南](./china-install.md)。
+可选企业 HTTPS 代理、其他架构与三文件离线准备步骤见[在线与离线安装指南](./china-install.md)。请从 [v0.1.0 发行页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) 下载并核对文件。
 
 确认输出包含 **v0.1.0**，再选择 **2A 或 2B**。若需由 systemd 托管，请将已验证的程序安装到服务配置使用的路径。
 

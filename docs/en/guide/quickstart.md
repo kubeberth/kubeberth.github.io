@@ -7,7 +7,7 @@ New to KubeBerth? Follow [First deployment](./first-deployment.md) from setup to
 With a fresh empty database and default startup settings, the first page is **Create First Platform Admin**. `admin` is an editable prefilled username, and there is **no built-in shared password**. Create the administrator to enter the console directly; use that existing account on later visits. If the connected database already contains an administrator, a sign-in page is expected; do not create another first administrator. Keep the console accessible only locally or through restricted access until initialization is complete.
 :::
 
-This guide installs the hosted online installer's default stable release **v0.1.0** (keep the full tag in the commands below and verify assets on the [GitHub release](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0); CNB mirror sync is not yet confirmed ready). The console consolidates usage/storage/routes/components under **Clusters**, **Repositories** (Image Registries / Source Repositories) and **Extensions** under **Platform Settings**, and notification channels under **Approvals** — follow [First deployment](./first-deployment.md) for current UI steps. Note: `init-cluster` does not install a gateway or bind a public endpoint by default; opt in explicitly when needed.
+This guide installs the hosted online installer's default stable release **v0.1.0** (keep the full tag in the commands below and verify the 6 platform-only release assets on [GitHub Releases](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) or [CNB Releases](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0); all 6 CNB assets passed byte-for-byte parity checks against GitHub and macOS ARM64 domestic install is verified). The console consolidates usage/storage/routes/components under **Clusters**, **Repositories** (Image Registries / Source Repositories) and **Extensions** under **Platform Settings**, and notification channels under **Approvals** — follow [First deployment](./first-deployment.md) for current UI steps. Note: `init-cluster` does not install a gateway or bind a public endpoint by default; opt in explicitly when needed.
 
 ## Choose your path
 
@@ -23,10 +23,18 @@ This guide installs the hosted online installer's default stable release **v0.1.
 
 ## 1. Install KubeBerth
 
-Install on the machine that will run the control plane. Choose a tab below. The online commands check the installer before running it and use a user-owned directory. For GitHub access issues, use a [trusted proxy or offline bundle](./china-install.md) (CNB sync is not yet confirmed). SQLite is built in.
+Choose one of the three independent installation methods below. Online options verify the installer before installing into `$HOME/.local/bin` (SQLite built in). Offline installs the control-plane binary only.
 
 ::: code-group
-```bash [Online]
+```bash [China Online]
+curl -qfsSL --proto '=https' --proto-redir '=https' https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.0/install.sh -o install.sh &&
+(printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
+"$HOME/.local/bin/kubeberth" version
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+```bash [Global Online]
 curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
 (printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
 KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
@@ -34,16 +42,8 @@ KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.s
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-```bash [Optional GitHub proxy]
-curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
-GH_PROXY="${TRUSTED_GH_PROXY:?Set a trusted HTTPS proxy URL}" \
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
-"$HOME/.local/bin/kubeberth" version
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-```bash [Offline bundle]
+```bash [Offline]
+# Directory must contain 3 matching v0.1.0 files: install.sh, sha256sums.txt, target binary (control plane only)
 KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" \
 KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
@@ -51,7 +51,7 @@ export PATH="$HOME/.local/bin:$PATH"
 ```
 :::
 
-Use a trusted HTTPS proxy only if needed. For offline installation, download the correct [v0.1.0 files](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) and verify them against the matching checksum manifest before transfer. Run the offline example in a directory containing the installer, the matching binary and the checksum manifest. Other platforms and offline packaging are covered in the [installation guide](./china-install.md).
+For corporate HTTPS proxies, other architectures, and offline file preparation, see the [online & offline installation guide](./china-install.md). Download and verify files from [v0.1.0 Releases](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0).
 
 Check that the version is **v0.1.0**. Continue with either **2A** or **2B**. If your host requires a system-wide installation for systemd, install the verified executable in the path used by the service.
 

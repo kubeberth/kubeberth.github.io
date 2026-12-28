@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import ConsoleShowcase from './ConsoleShowcase.vue'
 import ExperienceSandbox from './ExperienceSandbox.vue'
@@ -10,16 +10,63 @@ const en = computed(() => props.locale === 'en')
 const t = (zh: string, english: string) => (en.value ? english : zh)
 const link = (path: string) => withBase((en.value ? '/en/' : '/') + path)
 
-const installSrc = ref<'global' | 'cn'>('global')
+const INSTALL_VERSION = 'v0.1.0'
+const INSTALL_SH_SHA256 = '99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733'
+const CNB_RELEASE_BASE = 'https://cnb.cool/kubeberth/releases/-/releases/download'
+
+type InstallMode = 'cn' | 'global' | 'offline'
+const defaultInstallMode = (isEn: boolean): InstallMode => (isEn ? 'global' : 'cn')
+const installMode = ref<InstallMode>(defaultInstallMode(props.locale === 'en'))
+watch(() => props.locale, (next) => {
+  installMode.value = defaultInstallMode(next === 'en')
+  copied.value = false
+})
+const installTabs = computed<Array<{ id: InstallMode; label: string }>>(() => [
+  { id: 'cn', label: t('国内在线', 'China Online') },
+  { id: 'global', label: t('国际在线', 'Global Online') },
+  { id: 'offline', label: t('离线安装', 'Offline') },
+])
+const verifyAndRun = (scriptUrl: string, extraEnv = '') =>
+  `curl -qfsSL --proto '=https' --proto-redir '=https' ${scriptUrl} -o install.sh && (printf '%s  install.sh\\n' ${INSTALL_SH_SHA256} | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) && ${extraEnv}KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=${INSTALL_VERSION} sh ./install.sh && "$HOME/.local/bin/kubeberth" version`
+
 const installCommands = {
-  global: 'curl -qfsSL --proto \'=https\' --proto-redir \'=https\' https://kubeberth.github.io/install.sh -o install.sh && KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh && "$HOME/.local/bin/kubeberth" version',
-  cn: 'KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh && "$HOME/.local/bin/kubeberth" version',
+  cn: verifyAndRun(
+    `${CNB_RELEASE_BASE}/${INSTALL_VERSION}/install.sh`,
+    `KUBEBERTH_RELEASE_BASE=${CNB_RELEASE_BASE} `
+  ),
+  global: verifyAndRun('https://kubeberth.github.io/install.sh'),
+  offline: `KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=${INSTALL_VERSION} sh ./install.sh && "$HOME/.local/bin/kubeberth" version`,
 }
-const installCmd = computed(() => installCommands[installSrc.value])
+const installCmd = computed(() => installCommands[installMode.value])
+const installOfflineFiles = computed(() => [
+  'install.sh',
+  'sha256sums.txt',
+  t('对应平台二进制（如 kubeberth-linux-amd64）', 'Target binary (e.g. kubeberth-linux-amd64)'),
+])
 const copied = ref(false)
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 
+function selectInstallMode(mode: InstallMode) {
+  installMode.value = mode
+  copied.value = false
+}
+
+function onInstallTabKeydown(ev: KeyboardEvent, idx: number) {
+  const list = installTabs.value
+  let nextIdx = -1
+  if (ev.key === 'ArrowRight') nextIdx = (idx + 1) % list.length
+  else if (ev.key === 'ArrowLeft') nextIdx = (idx - 1 + list.length) % list.length
+  else if (ev.key === 'Home') nextIdx = 0
+  else if (ev.key === 'End') nextIdx = list.length - 1
+  if (nextIdx < 0) return
+  ev.preventDefault()
+  selectInstallMode(list[nextIdx].id)
+  const el = document.querySelector<HTMLButtonElement>(`[data-testid="install-src-${list[nextIdx].id}"]`)
+  el?.focus()
+}
+
 async function copyInstall() {
+  if (!installCmd.value) return
   try {
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(installCmd.value)
@@ -677,44 +724,63 @@ const roleCards = computed(() => [
           </div>
 
           <div class="kb-install-box">
-            <div class="kb-install-tabs" role="tablist" :aria-label="t('选择下载源', 'Choose install source')">
+            <div class="kb-install-tabs" role="tablist" :aria-label="t('选择安装方式', 'Choose install method')">
               <button
+                v-for="(tab, idx) in installTabs"
+                :key="tab.id"
+                :id="`install-tab-${tab.id}`"
                 type="button"
                 role="tab"
-                data-testid="install-src-global"
-                :aria-selected="installSrc === 'global'"
-                :class="{ active: installSrc === 'global' }"
-                @click="installSrc = 'global'; copied = false"
+                :data-testid="`install-src-${tab.id}`"
+                :aria-selected="installMode === tab.id"
+                :aria-controls="`install-panel-${tab.id}`"
+                :tabindex="installMode === tab.id ? 0 : -1"
+                :class="{ active: installMode === tab.id }"
+                @click="selectInstallMode(tab.id)"
+                @keydown="onInstallTabKeydown($event, idx)"
               >
-                {{ t('GitHub（国际）', 'GitHub (Global)') }}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                data-testid="install-src-cn"
-                :aria-selected="installSrc === 'cn'"
-                :class="{ active: installSrc === 'cn' }"
-                @click="installSrc = 'cn'; copied = false"
-              >
-                {{ t('国内与离线', 'China & Offline') }}
+                {{ tab.label }}
               </button>
             </div>
-            <p v-if="installSrc === 'cn'" class="kb-install-cn">{{ t('CNB 国内镜像暂未核验同步。请将同版本 v0.1.0 的 sha256sums.txt、install.sh 与对应平台二进制放在同一目录后执行下方命令。', 'CNB mirror sync is not yet verified. Place v0.1.0 sha256sums.txt, install.sh, and the matching platform binary in the same directory, then run:') }}</p>
-            <div class="kb-install-cmd">
-              <span class="prompt" aria-hidden="true">$</span>
-              <code data-testid="install-cmd-text">{{ installCmd }}</code>
-              <button type="button" data-testid="btn-copy-install" :class="{ copied }" @click="copyInstall">
-                <svg v-if="!copied" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
-                <svg v-else viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="m5 12 5 5L20 7" />
-                </svg>
-                <span>{{ copied ? t('已复制', 'Copied') : t('复制', 'Copy') }}</span>
-              </button>
+
+            <div
+              :id="`install-panel-${installMode}`"
+              role="tabpanel"
+              :aria-labelledby="`install-tab-${installMode}`"
+              class="kb-install-panel"
+            >
+              <p v-if="installMode === 'cn'" class="kb-install-note">
+                {{ t('使用 CNB 国内源在线安装 v0.1.0，先下载并校验 install.sh，再安装到用户目录并输出版本。', 'Install v0.1.0 via CNB China mirror: download and verify install.sh, install to your user dir, and print version.') }}
+              </p>
+              <p v-else-if="installMode === 'global'" class="kb-install-note">
+                {{ t('使用 GitHub 官方源在线安装 v0.1.0，先下载并校验 install.sh，再安装到用户目录并输出版本。', 'Install v0.1.0 via GitHub Releases: download and verify install.sh, install to your user dir, and print version.') }}
+              </p>
+              <div v-else class="kb-install-offline-meta">
+                <p class="kb-install-note">
+                  {{ t('将以下 3 个同版 v0.1.0 文件放入同一目录后执行（仅安装平台控制面）：', 'Place these 3 matching v0.1.0 files in the same directory and run (control plane only):') }}
+                </p>
+                <ul class="kb-install-files">
+                  <li v-for="f in installOfflineFiles" :key="f"><code>{{ f }}</code></li>
+                </ul>
+              </div>
+
+              <div class="kb-install-cmd">
+                <span class="prompt" aria-hidden="true">$</span>
+                <code data-testid="install-cmd-text">{{ installCmd }}</code>
+                <button type="button" data-testid="btn-copy-install" :class="{ copied }" @click="copyInstall">
+                  <svg v-if="!copied" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <svg v-else viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m5 12 5 5L20 7" />
+                  </svg>
+                  <span>{{ copied ? t('已复制', 'Copied') : t('复制', 'Copy') }}</span>
+                </button>
+              </div>
             </div>
+
             <a class="kb-install-cn" :href="link('guide/china-install')">
-              {{ t('离线安装 / 企业代理 / 手动校验 →', 'Offline install / Proxy / SHA256 check →') }}
+              {{ t('查看国内在线、国际在线与离线安装详单 →', 'China online, Global online & offline details →') }}
             </a>
           </div>
 

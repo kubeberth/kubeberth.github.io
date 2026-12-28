@@ -2,7 +2,7 @@
 
 ## v0.1.0 {#v0-1-0}
 
-[GitHub 稳定版 `v0.1.0`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) · 安装脚本固定 SHA256：`99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733`。**CNB 国内镜像暂未核验同步**，请优先使用 GitHub Release 或离线目录安装。
+[GitHub 稳定版 `v0.1.0`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) · [CNB 国内镜像 `v0.1.0`](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0) · 安装脚本固定 SHA256：`99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733`。CNB 发行仅包含平台的 6 个附件，已通过与 GitHub 的逐字节一致性核验及 macOS ARM64 国内实装验证（中文首页默认国内在线，英文首页默认国际在线）。
 
 - **平台设置 → 仓库连接（代码归团队、绑定归空间）**：沿用 `#/pools/registries` 拆分 **镜像仓库** 与 **源码仓库**（`?section=source`），仅登记无凭据 HTTPS Git 地址（不托管、不授权、不自动拉取）。绑定仓库后，显式或自动生成的目标镜像须位于空间所选仓库与目录前缀下；同仓库省略分支继承项目分支，显式换仓库默认 `main`（并显式传 `#refs/heads/<branch>`）。切换匿名仓库、解绑或修改仓库地址会清空旧 `registrySecret` 关联（不删集群 Secret）；删除被引用仓库/团队及 Zot 卸载（`cleanupK8s=true`）返回 `409`，不存在的 `registryId` 返回 `404` 且零集群写入。
 - **Gateway API 入口与兼容保护**：Traefik `3.8.3` 需集群已有 **Gateway API `1.7`** Standard；Envoy Gateway `1.10.1` 走配套 **Gateway API `1.6.1`**，遇到更高版本或已有策略时在写入前停止，不降级 CRD、不删除策略；多网关类未明确选择时不自动猜测。默认不自动安装网关或绑定公网，需按需显式勾选。

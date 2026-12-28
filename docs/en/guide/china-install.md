@@ -1,25 +1,55 @@
-# China Mirror & Offline Installation
+# China Online, Global Online & Offline Installation
 
-::: warning Mirror availability notice
-**CNB `v0.1.0` mirror sync is not yet verified.** Do not treat CNB as the default source. Prefer [GitHub Release `v0.1.0`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) or offline directory installation and verify the release checksums.
-:::
+These three methods are independent and should not be conflated:
 
-On restricted networks, use a **trusted corporate HTTPS proxy** or **offline directory installation** (expanded below):
+- **China Online** (CNB): all 6 `v0.1.0` platform release assets passed byte-for-byte parity checks against GitHub, and macOS ARM64 domestic install is verified; default on the Chinese homepage.
+- **Global Online** (GitHub): default on the English homepage.
+- **Offline** (3 files in one directory): **installs the control-plane binary only**; k3s, Gateway API gateways, and registries are prepared separately (**only gateway images** have dual-arch offline content verification — not Git, Zot, builders, or language dependencies).
 
-- Download `install.sh`, the target platform binary, and `sha256sums.txt` from GitHub Releases (`install.sh` defaults to `/usr/local/bin` when `KUBEBERTH_INSTALL_DIR` is unset, which may require elevated privileges; the examples below explicitly set `$HOME/.local/bin` and verify SHA256 automatically).
-- Run `kubeberth version` to confirm `v0.1.0`, then continue to the [First deployment guide](/en/guide/first-deployment).
-- This installs the control-plane binary only; k3s, Gateway API gateways, and registries are configured separately (**only gateway images** have dual-arch offline content verification — not Git, Zot, builders, or language dependencies).
+All examples pin `v0.1.0`, explicitly install into `$HOME/.local/bin`, verify SHA256 before running, and print the version. Confirm `v0.1.0`, then continue to the [First deployment guide](/en/guide/first-deployment).
+
+## 1. China Online (CNB)
+
+Download `install.sh` from [CNB `v0.1.0` release](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0), verify its SHA256, and install the platform control plane (6 assets) using `KUBEBERTH_RELEASE_BASE` without the version suffix:
+
+```sh
+curl -qfsSL --proto '=https' --proto-redir '=https' https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.0/install.sh -o install.sh &&
+(printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
+"$HOME/.local/bin/kubeberth" version
+```
+
+## 2. Global Online (GitHub)
+
+Download `install.sh`, verify its SHA256, install into `$HOME/.local/bin`, and print the version:
+
+```sh
+curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
+(printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
+"$HOME/.local/bin/kubeberth" version
+```
+
+## 3. Offline (control plane only)
+
+Download these **3 matching `v0.1.0` files** from [GitHub Release `v0.1.0`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) into one directory:
+
+1. `install.sh`
+2. `sha256sums.txt`
+3. Target platform binary (for example `kubeberth-linux-amd64`, `kubeberth-linux-arm64`, `kubeberth-darwin-amd64`, or `kubeberth-darwin-arm64`)
+
+Copy the directory to the target host and run inside it:
+
+```sh
+KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
+"$HOME/.local/bin/kubeberth" version
+```
+
+The installer verifies SHA256 checksums locally before replacing the binary.
 
 ---
 
 ## Advanced Options (Expand as Needed)
-
-<details>
-<summary>CNB mirror status (sync not yet verified)</summary>
-
-CNB mirror sync for `v0.1.0` is not yet verified, so no online CNB install command is provided. Check the [CNB releases list](https://cnb.cool/kubeberth/releases/-/releases); until sync is verified, prefer [GitHub Release `v0.1.0`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) or offline directory installation below.
-
-</details>
 
 <details>
 <summary>Verify install.sh SHA256 manually</summary>
