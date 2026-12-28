@@ -950,6 +950,138 @@
   width: 100%;
   max-width: 720px;
 }
+.kb-install-top {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.kb-install-tag {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--kb-body);
+  opacity: .75;
+  white-space: nowrap;
+}
+.kb-install-lead {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--kb-ink);
+  text-align: center;
+}
+.kb-trial-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+.kb-trial-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: 10px;
+  border: 1px solid #0f172a;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+.kb-trial-copy-btn:hover { background: #1e293b; }
+.kb-trial-copy-btn.copied {
+  background: #047857;
+  border-color: #047857;
+  color: #ffffff;
+}
+.kb-trial-copy-btn:focus-visible,
+.kb-trial-select:focus-visible,
+.kb-trial-details summary:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+.kb-trial-select-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+.kb-trial-select {
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--kb-line);
+  background: var(--vp-c-bg);
+  color: var(--kb-ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.kb-install-meta {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--kb-body);
+  text-align: center;
+}
+.kb-trial-cmd-pre {
+  width: 100%;
+  margin: 2px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid #1e293b;
+  font: 500 12px/1.55 var(--vp-font-family-mono);
+  overflow-x: auto;
+  text-align: left;
+}
+.kb-trial-cmd-pre code {
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: inherit;
+  background: transparent;
+}
+.kb-trial-details {
+  width: 100%;
+  max-width: 600px;
+  font-size: 12.5px;
+  color: var(--kb-body);
+  text-align: center;
+}
+.kb-trial-details summary {
+  cursor: pointer;
+  user-select: none;
+  font-weight: 500;
+  color: var(--kb-body);
+}
+.kb-trial-details summary:hover { color: var(--kb-ink); }
+.kb-trial-details ul {
+  margin: 8px 0 0;
+  padding: 10px 14px 10px 26px;
+  border-radius: 10px;
+  border: 1px solid var(--kb-line);
+  background: var(--kb-wash);
+  text-align: left;
+  line-height: 1.6;
+}
 .kb-install-tabs {
   display: inline-flex;
   flex-wrap: wrap;
@@ -1090,6 +1222,51 @@
   color: #6ee7b7;
   background: rgba(16, 185, 129, .14);
 }
+.kb-install-trial-offline {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--kb-line);
+  background: var(--kb-wash);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.kb-install-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #f59e0b 45%, var(--kb-line));
+  background: color-mix(in srgb, #f59e0b 10%, var(--vp-c-bg));
+  color: var(--kb-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.kb-install-link-btn:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+.kb-install-subhint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--kb-body);
+  text-align: center;
+}
+.kb-install-link-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+  cursor: pointer;
+}
+.kb-install-link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
 .kb-install-cn {
   font-size: 13px;
   font-weight: 600;
@@ -1572,7 +1749,10 @@
   .tree-row em, .log-row em { display: none; }
   .sc-stages-mini { grid-template-columns: 1fr; gap: 6px; }
   .sm-arrow { transform: rotate(90deg); justify-self: center; }
+  .kb-install-top { width: 100%; }
   .kb-install-tabs { width: 100%; }
+  .kb-trial-actions { width: 100%; }
+  .kb-trial-copy-btn { width: 100%; }
   .kb-install-tabs button { flex: 1 1 auto; padding: 0 10px; font-size: 12px; }
   .kb-install-cmd { padding: 8px 8px 8px 12px; gap: 8px; }
   .kb-install-cmd code { font-size: 12px; }
