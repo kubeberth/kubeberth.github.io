@@ -62,7 +62,7 @@ Check that the version is **v0.1.0**. Continue with either **2A** or **2B**. If 
 Check that the current context in `~/.kube/config` points to a development cluster. KubeBerth registers the host cluster as `host-cluster` with environment `dev` on first connection. For other environments, use **Clusters → Connect Cluster** in the console and select the correct environment explicitly.
 
 ```bash
-kubeberth serve \
+"$HOME/.local/bin/kubeberth" serve \
   --addr 127.0.0.1:8080 \
   --public-url http://127.0.0.1:8080 \
   --kubeconfig ~/.kube/config \
@@ -72,6 +72,7 @@ kubeberth serve \
 Keep this process running and open the [local console](http://127.0.0.1:8080). In a second terminal in the same directory, check the database and cluster used by this instance.
 
 ```bash
+test -f ./data/kubeberth.db && test -s ./data/kubeberth.db &&
 "$HOME/.local/bin/kubeberth" doctor --kubeconfig ~/.kube/config --db-dsn ./data/kubeberth.db
 ```
 
@@ -81,62 +82,70 @@ This address only works on your machine. Before inviting remote teammates, confi
 
 ## 2B. Fresh Linux host
 
-::: warning Existing Gateway installations
-Use 2A for an existing cluster. The bootstrap command reuses complete Gateway API CRDs and stops if required `served` versions are missing. Review existing controllers and shared Gateways before adding components. CRD changes affect the whole cluster. See [deployment constraints](./compatibility.md#in-development).
+::: warning Check existing Gateways and CRDs first
+Use 2A for an existing cluster. **The default command does not install a gateway** (`--with-envoy-gateway` defaults to `false` in `v0.1.0`). A host's k3s installation may already ship Gateway API `v1.7`, while bundled `v0.1.0` Envoy Gateway pairs with `v1.6.1` — **do not pick Envoy by default, and never downgrade CRDs or delete `safe-upgrades` protection policies**. CRD changes affect the entire cluster; see [compatibility checks](./compatibility.md#integration-evidence).
 :::
 
+Use this option only to create a new cluster on a host with systemd. First set `KB_HOST` to your server IP or hostname (no scheme or port):
 
-Use this option only to create a new cluster on a host with systemd. Set `KB_HOST` to the server IP or hostname without a scheme or port. The bootstrap command installs k3s, the experimental Gateway API CRDs and Envoy Gateway, then starts KubeBerth as a service.
+```bash
+export KB_HOST=server.example.com
+```
+
+The default command installs k3s and creates/starts `kubeberth.service` (without Envoy Gateway). Because the verified binary is still at `"$HOME/.local/bin/kubeberth"`, **run `--dry-run` from there first**:
 
 ```bash
 "$HOME/.local/bin/kubeberth" init-cluster \
-  --with-envoy-gateway \
   --install-systemd \
   --public-host "${KB_HOST:?Set KB_HOST first}" \
   --dry-run
 ```
 
-Review the dry run first. The generated systemd service starts `/usr/local/bin/kubeberth`. On a fresh Linux host, copy the verified binary there and run the reviewed command as administrator. If the destination already has an installation, check its data and backup first. Use the same source options for the actual run as for the preview.
+Review the dry run first (`no commands executed` confirms preview only). After verifying the target host has no data to preserve, install the verified binary to `/usr/local/bin/kubeberth` and run the **same flags** as administrator:
 
 ```bash
 sudo mkdir -p /usr/local/bin &&
 sudo install -m 0755 "$HOME/.local/bin/kubeberth" /usr/local/bin/kubeberth &&
 sudo /usr/local/bin/kubeberth init-cluster \
-  --with-envoy-gateway \
   --install-systemd \
   --public-host "${KB_HOST:?Set KB_HOST first}"
 ```
 
-The management service listens on `127.0.0.1:8080` by default. The `--public-host` flag changes the advertised URL. Use an SSH tunnel to create the first administrator on a remote host. Configure HTTPS before inviting other members. Verify the service using the same database and cluster paths.
+**Service started does not mean all Pods are ready.** If k3s system components are still starting, recheck later. Inspect nodes and system Pods first, chain `sudo test -f` and `sudo test -s` to confirm the database is a non-empty regular file (avoiding directories or empty files), and then run `doctor` (**`v0.1.0` `doctor` opens and migrates the database**, so verify `--db-dsn` first):
 
 ```bash
+sudo k3s kubectl get nodes &&
+sudo k3s kubectl get pods -A &&
+sudo test -f /var/lib/kubeberth/kubeberth.db &&
+sudo test -s /var/lib/kubeberth/kubeberth.db &&
 sudo /usr/local/bin/kubeberth doctor \
   --kubeconfig /etc/rancher/k3s/k3s.yaml \
+  --db-driver sqlite \
   --db-dsn /var/lib/kubeberth/kubeberth.db
 ```
 
-## Bootstrap download sources
-
-::: tip If K3s has just started
-If the Gateway API check fails, inspect the status of the K3s jobs with `sudo k3s kubectl get jobs -n kube-system`. When the bundled Gateway API job completes, verify the CRDs with `sudo k3s kubectl get crd gateways.gateway.networking.k8s.io httproutes.gateway.networking.k8s.io`. Review the bootstrap plan again before retrying. Keep existing CRDs in place.
-:::
-
-`--china-mirror` configures the k3s source and container registries. It does not proxy Gateway API or Envoy manifests on GitHub or inherit the installer's `GH_PROXY`.
-
-- `--github-release-proxy`: an explicit trusted HTTP(S) prefix prepended to a full GitHub Release URL. No automatic third-party selection or switching.
-- `--gateway-api-source` / `--envoy-gateway-source`: a trusted manifest HTTP(S) URL or absolute file path on the **target host**, taking precedence over the proxy.
-- URLs reject embedded credentials, queries and fragments. Manifest downloads use a 15-second connection timeout and 180-second total timeout; failure stops without switching sources.
-
-Copy administrator-reviewed manifests to the target host, then preview using example paths:
+**Access the first-admin screen safely:** `kubeberth.service` listens on remote loopback `127.0.0.1:8080` by default. `--public-host` **only sets the advertised URL** and does not bind a public port (if `v0.1.0` logs print an external address, still use the local loopback tunnel below). **Do not expose port 8080 publicly.** On **your own computer**, set your real SSH target, forward local port `18080` to remote port `8080`, and browse to [http://127.0.0.1:18080](http://127.0.0.1:18080):
 
 ```bash
-"$HOME/.local/bin/kubeberth" init-cluster --china-mirror --with-envoy-gateway \
-  --gateway-api-source /opt/kubeberth/manifests/gateway-api.yaml \
-  --envoy-gateway-source /opt/kubeberth/manifests/envoy-gateway.yaml \
-  --dry-run
+export KB_SSH_TARGET=user@server.example.com
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18080:127.0.0.1:8080 "$KB_SSH_TARGET"
 ```
 
-Local manifests do not include k3s installation materials or controller, plugin and application images. Prepare those separately for disconnected hosts; see [offline installation](./china-install.md).
+## Optional gateway and bootstrap download sources
+
+- **Optional gateway (do not pick Envoy by default):** Cluster-internal services do not need a gateway. For external exposure, explicitly check existing Gateway API CRD `bundle-version` annotations first; if empty or unknown, **do not install blindly**. If `v0.1.0` reports a legacy `TCPRoute` probe false positive, cross-check with `api-resources`:
+
+```bash
+sudo k3s kubectl get crd gateways.gateway.networking.k8s.io httproutes.gateway.networking.k8s.io \
+  -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.metadata.annotations.gateway\.networking\.k8s\.io/bundle-version}{"\n"}{end}'
+sudo k3s kubectl api-resources --api-group=gateway.networking.k8s.io
+```
+
+Then check the [plugin compatibility matrix](./plugins.md) (on `v1.7` clusters, select Traefik `v3.8.3` in **Clusters → Cluster Components**; pass `--with-envoy-gateway` explicitly only on clean clusters without `v1.7+` CRDs). **Never downgrade CRDs or remove protection policies.**
+- **Download source limits:** `--china-mirror` only configures the k3s source and container registries — **it does not proxy GitHub manifests, does not mean air-gapped/offline support**, and does not inherit the installer's `GH_PROXY`.
+  - `--github-release-proxy`: explicit trusted HTTP(S) prefix prepended to full GitHub Release URLs; no automatic third-party selection.
+  - `--gateway-api-source` / `--envoy-gateway-source`: trusted manifest HTTP(S) URL or absolute target-host file path (only used when explicitly enabling an optional gateway), taking precedence over the proxy.
+  - URLs reject embedded credentials, queries, and fragments; manifest download failures stop without switching sources. Local manifests exclude k3s installers and container images; see [offline installation](./china-install.md).
 
 ## 3. Verify setup and invite your team
 

@@ -61,7 +61,7 @@ export PATH="$HOME/.local/bin:$PATH"
 先确认 `~/.kube/config` 的当前上下文指向开发集群。首次自动接入时，KubeBerth 将宿主集群登记为 `host-cluster`，环境标记为 `dev`。其他环境请在控制台的 **集群管理 → 接入已有集群** 中明确选择环境。
 
 ```bash
-kubeberth serve \
+"$HOME/.local/bin/kubeberth" serve \
   --addr 127.0.0.1:8080 \
   --public-url http://127.0.0.1:8080 \
   --kubeconfig ~/.kube/config \
@@ -71,6 +71,7 @@ kubeberth serve \
 保持进程运行，打开 [本机控制台](http://127.0.0.1:8080)。在同一工作目录另开终端，检查本次启动使用的数据库和集群。
 
 ```bash
+test -f ./data/kubeberth.db && test -s ./data/kubeberth.db &&
 "$HOME/.local/bin/kubeberth" doctor --kubeconfig ~/.kube/config --db-dsn ./data/kubeberth.db
 ```
 
@@ -80,64 +81,72 @@ kubeberth serve \
 
 ## 2B. 空白 Linux 主机
 
-::: warning 集群已有 Gateway 时先核查
-已有集群优先走 2A。引导程序会复用完整的 Gateway API CRD。若缺少所需的 `served` 版本，引导程序会停止。添加组件前请检查现有控制器和共享 Gateway，CRD 变更会影响整个集群。详见[部署限制](./compatibility.md#in-development)。
+::: warning 集群已有 Gateway 或 CRD 时先核查
+已有集群优先走 2A。**默认命令不安装网关**（`v0.1.0` 中 `--with-envoy-gateway` 默认关闭）。主机 k3s 可能已自带 Gateway API `v1.7`，而 `v0.1.0` 内置 Envoy Gateway 配套 `v1.6.1`——**不要默认勾选 Envoy，禁止降级 CRD 或删除 `safe-upgrades` 保护策略**。CRD 变更会影响整个集群，详见[兼容性与部署检查](./compatibility.md#integration-evidence)。
 :::
 
+仅在打算新建集群、使用 systemd 的主机上运行。先设置环境变量 `KB_HOST`（替换为服务器 IP 或域名，不要带协议或端口）：
 
-仅在打算新建集群、使用 systemd 的主机上运行。先把服务器 IP 或域名设为环境变量 `KB_HOST`，不要带协议或端口。引导程序会安装 k3s、Gateway API 实验版 CRD 和 Envoy Gateway，并启动 KubeBerth 服务。
+```bash
+export KB_HOST=server.example.com
+```
+
+默认命令仅安装 k3s 并创建启动 `kubeberth.service`（不安装 Envoy Gateway）。此时二进制仍在 `"$HOME/.local/bin/kubeberth"`，**先用该路径执行预览**：
 
 ```bash
 "$HOME/.local/bin/kubeberth" init-cluster \
   --china-mirror \
-  --with-envoy-gateway \
   --install-systemd \
   --public-host "${KB_HOST:?请先设置 KB_HOST}" \
   --dry-run
 ```
 
-先核对预览。引导程序生成的 systemd 服务使用 `/usr/local/bin/kubeberth`。在空白 Linux 主机上，将上一步校验过的程序安装到这个位置，再以管理员身份执行已核对的命令。如目标位置已有安装，请先检查现有数据和备份。正式执行时与预览保持相同的下载源参数。
+先核对预览（看到 `no commands executed` 表示仅输出计划）。确认目标位置没有需保留的旧数据后，先将已校验二进制安装到 `/usr/local/bin/kubeberth`，再以管理员身份用**相同参数**正式执行：
 
 ```bash
 sudo mkdir -p /usr/local/bin &&
 sudo install -m 0755 "$HOME/.local/bin/kubeberth" /usr/local/bin/kubeberth &&
 sudo /usr/local/bin/kubeberth init-cluster \
   --china-mirror \
-  --with-envoy-gateway \
   --install-systemd \
   --public-host "${KB_HOST:?请先设置 KB_HOST}"
 ```
 
-管理服务默认监听 `127.0.0.1:8080`。`--public-host` 用于生成对外地址，监听地址由 `--addr` 决定。远程主机可通过 SSH 隧道创建首个管理员，配置 HTTPS 后再邀请其他成员。用相同的数据库和集群配置核对服务。
+**服务启动不等于所有 Pod 已就绪**：k3s 系统组件若仍在启动，可稍后复查。先核对节点与系统 Pod 状态，再用 `sudo test -f` 与 `sudo test -s` 串联确认数据库是非空常规文件后运行 `doctor`（避免把目录或空文件当成库；**`v0.1.0` 的 `doctor` 会打开并迁移目标数据库**，务必核实 `--db-dsn` 路径正确）：
 
 ```bash
+sudo k3s kubectl get nodes &&
+sudo k3s kubectl get pods -A &&
+sudo test -f /var/lib/kubeberth/kubeberth.db &&
+sudo test -s /var/lib/kubeberth/kubeberth.db &&
 sudo /usr/local/bin/kubeberth doctor \
   --kubeconfig /etc/rancher/k3s/k3s.yaml \
+  --db-driver sqlite \
   --db-dsn /var/lib/kubeberth/kubeberth.db
 ```
 
-## 引导下载源
-
-::: tip 新装 K3s 时的网关检查
-如果引导程序停在 Gateway API 检查，请先运行 `sudo k3s kubectl get jobs -n kube-system`。若集群自带的 Gateway API 安装任务仍在运行，等它完成后用 `sudo k3s kubectl get crd gateways.gateway.networking.k8s.io httproutes.gateway.networking.k8s.io` 确认资源已就绪。保留已有 CRD，重新预览安装计划后再重试。
-:::
-
-`--china-mirror` 配置 k3s 来源与容器仓库，不代理 Gateway API 和 Envoy 的 GitHub 清单，也不继承安装器的 `GH_PROXY`。
-
-- `--github-release-proxy`：显式可信 HTTP(S) 前缀，拼接完整 GitHub Release URL；不自动选择或切换第三方。
-- `--gateway-api-source` / `--envoy-gateway-source`：各自指定可信清单 HTTP(S) 地址或**目标主机**绝对文件路径，优先于代理。
-- URL 不接受内嵌凭据、查询参数或片段。清单下载设置 15 秒连接及 180 秒总超时；失败停止，不自动换源。
-
-将管理员已审核的清单复制到目标主机后，可先预览（路径为示例）：
+**安全访问首次管理员页面**：`kubeberth.service` 默认仅监听远程主机回环地址 `127.0.0.1:8080`，`--public-host` **仅用于通告地址**，不会打开公网监听（若 `v0.1.0` 日志打印了外部地址，仍请以本机回环隧道为准）。**不要为初始化直接暴露公网端口**。请在**自己的电脑**上设置目标 SSH 账号与主机（替换为真实值），建立隧道将本机 `18080` 端口转发到远程服务 `8080` 端口，然后打开浏览器访问 [http://127.0.0.1:18080](http://127.0.0.1:18080)：
 
 ```bash
-"$HOME/.local/bin/kubeberth" init-cluster --china-mirror --with-envoy-gateway \
-  --gateway-api-source /opt/kubeberth/manifests/gateway-api.yaml \
-  --envoy-gateway-source /opt/kubeberth/manifests/envoy-gateway.yaml \
-  --dry-run
+export KB_SSH_TARGET=user@server.example.com
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18080:127.0.0.1:8080 "$KB_SSH_TARGET"
 ```
 
-本地清单不包含 k3s 安装材料或控制器、插件和业务镜像。断网主机需分别准备这些内容，见[离线安装指南](./china-install.md)。
+## 可选网关与引导下载源
+
+- **可选网关（不建议新人默认选 Envoy）**：仅集群内运行的服务无需网关。需要对外入口时，先显式查询现有 Gateway API CRD 的 `bundle-version` 注解；若输出为空或版本未知，**不要盲目安装**。若遇 `v0.1.0` 提示 `TCPRoute` 缺失的旧探测误报，可再用 `api-resources` 交叉核对：
+
+```bash
+sudo k3s kubectl get crd gateways.gateway.networking.k8s.io httproutes.gateway.networking.k8s.io \
+  -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.metadata.annotations.gateway\.networking\.k8s\.io/bundle-version}{"\n"}{end}'
+sudo k3s kubectl api-resources --api-group=gateway.networking.k8s.io
+```
+
+对照[插件兼容矩阵](./plugins.md)选择兼容控制器（已有 `v1.7` 可在控制台 **集群管理 → 集群组件** 选用 Traefik `v3.8.3`；仅在确认无 `v1.7+` CRD 的空白集群上才按需考虑显式传入 `--with-envoy-gateway`）。**禁止降级 CRD 或删除保护策略。**
+- **下载源边界**：`--china-mirror` 仅配置 k3s 来源与容器镜像加速，**不代理 GitHub 清单，也不表示内网可完全离线**，且不继承安装器的 `GH_PROXY`。
+  - `--github-release-proxy`：显式可信 HTTP(S) 前缀，拼接完整 GitHub Release URL；不自动选择或切换第三方。
+  - `--gateway-api-source` / `--envoy-gateway-source`：仅在显式启用可选网关时指定可信清单 HTTP(S) 地址或**目标主机**绝对文件路径，优先于代理。
+  - URL 不接受内嵌凭据、查询参数或片段；清单下载超时失败即停止，不自动换源。本地清单不包含 k3s 安装材料或控制器、插件和业务镜像，断网环境见[离线安装指南](./china-install.md)。
 
 ## 3. 验证并邀请成员
 

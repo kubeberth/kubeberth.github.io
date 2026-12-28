@@ -43,11 +43,11 @@ The hosted online installer defaults to stable release [**v0.1.0**](https://gith
 Follow the [installation instructions](./quickstart.md#install) and run `kubeberth version` to verify your binary, then choose the path that matches your environment:
 
 - **Existing development cluster** — Confirm your current `kubeconfig` context points to a development cluster and follow [step 2A](./quickstart.md#existing) to start `kubeberth serve`. The host cluster is registered automatically as `host-cluster` (`dev`).
-- **Fresh Linux host** — Follow [step 2B](./quickstart.md#empty-host) with `--dry-run` first to review what `init-cluster` will configure, then run it without `--dry-run`. If you already have a cluster, use step 2A.
+- **Fresh Linux host** — Follow [step 2B](./quickstart.md#empty-host) starting with `"$HOME/.local/bin/kubeberth" init-cluster --dry-run` (Envoy Gateway is not installed by default; never downgrade existing Gateway API CRDs), install to `/usr/local/bin/kubeberth` before removing `--dry-run`, and reach `http://127.0.0.1:18080` via SSH tunnel. If you already have a cluster, use step 2A.
 
 Open the console on a restricted network (default local address [127.0.0.1:8080](http://127.0.0.1:8080)). **On a fresh empty database, the console automatically prompts you to create the first Platform Admin** (there is no default password; passwords require at least 6 characters). Before inviting remote teammates, configure [a reachable HTTPS URL](./quickstart.md#team-deployment-and-maintenance) and verify `--public-url`.
 
-**Check your setup** — Run `kubeberth doctor`; both `Database` and `Kubernetes API` should show `[ OK ]`. In **Clusters** (`#/clusters`), confirm the target cluster is connected and marked as development.
+**Check your setup** — Verify nodes/Pods are ready and the database file exists (`v0.1.0` `doctor` opens and migrates the database), then run `kubeberth doctor` with matching `--db-dsn` and `--kubeconfig`; both `Database` and `Kubernetes API` should show `[ OK ]`. In **Clusters** (`#/clusters`), confirm the target cluster is connected and marked as development.
 
 ## 2. Create a space, configure Team Skills/MCP & issue packs {#team}
 

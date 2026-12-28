@@ -43,11 +43,11 @@
 先按[快速开始](./quickstart.md#install)安装 KubeBerth 并运行 `kubeberth version` 核对版本，再按环境选择启动路径：
 
 - **已有开发集群**：确认当前 `kubeconfig` 上下文指向开发集群，按 [2A](./quickstart.md#existing) 启动 `kubeberth serve`。首次自动接入的宿主集群名为 `host-cluster`（环境默认标记为 `dev`）。
-- **空白 Linux 主机**：按 [2B](./quickstart.md#empty-host) 先带 `--dry-run` 预览 `init-cluster` 计划，确认无误后再去掉 `--dry-run` 执行。已有集群请走 2A。
+- **空白 Linux 主机**：按 [2B](./quickstart.md#empty-host) 先从 `"$HOME/.local/bin/kubeberth" init-cluster --dry-run` 预览（默认不安装 Envoy Gateway，不要降级已有 Gateway API CRD），核对后再安装到 `/usr/local/bin/kubeberth` 并去掉 `--dry-run` 执行，并通过 SSH 隧道访问 `http://127.0.0.1:18080`。已有集群请走 2A。
 
 在受控网络打开控制台（本机默认 [127.0.0.1:8080](http://127.0.0.1:8080)）。**全新空库首次打开会自动进入「创建首个平台管理员」页面**（无内置默认密码，密码至少 6 位），注册完成后直接进入管理控制台。邀请异地成员前，请先配置[团队可访问的 HTTPS 地址](./quickstart.md#团队部署与维护)并核对 `--public-url`。
 
-**完成标志**　运行 `kubeberth doctor` 时 `Database` 与 `Kubernetes API` 均显示 `[ OK ]`；管理控制台左侧 **集群管理**（`#/clusters`）中的目标集群显示 **已连接**，环境为 **开发**。
+**完成标志**　先确认节点与系统 Pod 就绪及数据库文件已存在（`v0.1.0` 的 `doctor` 会开库迁移），运行对应路径的 `kubeberth doctor` 时 `Database` 与 `Kubernetes API` 均显示 `[ OK ]`；管理控制台左侧 **集群管理**（`#/clusters`）中的目标集群显示 **已连接**，环境为 **开发**。
 
 ## 2. 创建项目空间、配置团队 Skill/MCP 并发放接入包 {#team}
 

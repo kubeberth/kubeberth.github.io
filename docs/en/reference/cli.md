@@ -46,21 +46,21 @@ Without `--kubeconfig`, `serve`, `doctor` and `deliver` check in-cluster configu
 
 ## `kubeberth init-cluster`
 
-Preview the bootstrap plan on a Linux host. By default it installs k3s with Traefik disabled, Gateway API v1.2.1 experimental CRDs and Envoy Gateway. If the command finds an existing k3s or RKE2 configuration, it skips k3s installation but still plans gateway changes.
+Preview the bootstrap plan on a Linux host. In `v0.1.0`, the default command installs k3s (with Traefik disabled) only; Gateway API `v1.6.1` CRDs + Envoy Gateway and `kubeberth.service` are optional and require explicit `--with-envoy-gateway` / `--install-systemd`. If an existing k3s or RKE2 config is detected, k3s installation is skipped. **Do not pass `--with-envoy-gateway` on clusters that already have Gateway API `v1.7` CRDs; never downgrade CRDs or remove protection policies.**
 
 ```bash
-kubeberth init-cluster --dry-run
+"$HOME/.local/bin/kubeberth" init-cluster --dry-run
 ```
 
-Look for `no commands executed`. After checking the host and plan, run with administrator privileges and omit `--dry-run` to apply the changes.
+Look for `no commands executed`. After checking the host and plan, install the binary to `/usr/local/bin/kubeberth`, then run `sudo /usr/local/bin/kubeberth init-cluster` without `--dry-run`.
 
 | Flag | Default | Purpose |
 |---|---|---|
 | `--dry-run` | `false` | Preview the plan |
-| `--china-mirror` | `false` | Use China installation mirrors and write containerd mirror configuration |
-| `--with-envoy-gateway` | `true` | Install Envoy Gateway and register the `eg` `GatewayClass` |
-| `--install-systemd` | `false` | Write and start `kubeberth.service`. Requires the binary at `/usr/local/bin/kubeberth` |
-| `--public-host` | Empty | Host IP or domain for the service URL |
+| `--china-mirror` | `false` | Use China installation mirrors and write containerd mirror config (does not proxy GitHub manifests or imply offline support) |
+| `--with-envoy-gateway` | `false` | Optionally install Gateway API `v1.6.1` CRDs and Envoy Gateway controller (skip on clusters with `v1.7` CRDs) |
+| `--install-systemd` | `false` | Explicitly write and start `kubeberth.service`. Requires the binary at `/usr/local/bin/kubeberth` |
+| `--public-host` | Empty | Host IP or domain used only for the advertised URL (does not change loopback listen) |
 | `--addr` | `127.0.0.1:8080` | Listen address written to the systemd service |
 
 <span id="bootstrap-source-controls-v1-1-0"></span>
@@ -121,10 +121,12 @@ kubeberth sync
 
 ## `kubeberth doctor`
 
-Use the same database and cluster settings as `serve`. This example matches a k3s and systemd installation.
+Use the same database and cluster settings as `serve`. This example matches a k3s and systemd installation (**`v0.1.0` `doctor` opens and migrates the database**, so verify the target file exists first and do not accidentally create an empty database):
 
 ```bash
-kubeberth doctor --kubeconfig /etc/rancher/k3s/k3s.yaml \
+sudo test -f /var/lib/kubeberth/kubeberth.db &&
+sudo test -s /var/lib/kubeberth/kubeberth.db &&
+sudo /usr/local/bin/kubeberth doctor --kubeconfig /etc/rancher/k3s/k3s.yaml \
   --db-driver sqlite --db-dsn /var/lib/kubeberth/kubeberth.db
 ```
 

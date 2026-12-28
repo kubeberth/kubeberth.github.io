@@ -46,21 +46,21 @@ curl -fsS http://127.0.0.1:8080/api/v1/health
 
 ## `kubeberth init-cluster`
 
-在 Linux 主机预览初始化计划。默认安装 k3s（禁用 Traefik）、Gateway API v1.2.1 实验版 CRD 和 Envoy Gateway。若已检测到 k3s 或 RKE2 配置文件，会跳过 k3s 安装，仍会计划网关相关变更。
+在 Linux 主机预览初始化计划。`v0.1.0` 默认仅安装 k3s（禁用 Traefik）；Gateway API `v1.6.1` CRD + Envoy Gateway 与 `kubeberth.service` 均为可选（需显式传入 `--with-envoy-gateway` / `--install-systemd`）。若已检测到 k3s 或 RKE2 配置文件，会跳过 k3s 安装。**若集群已存在 Gateway API `v1.7` CRD，请勿传入 `--with-envoy-gateway`，禁止降级 CRD 或删除保护策略。**
 
 ```bash
-kubeberth init-cluster --dry-run
+"$HOME/.local/bin/kubeberth" init-cluster --dry-run
 ```
 
-看到 `no commands executed` 表示只输出计划。确认目标主机与计划后，再以管理员权限去掉 `--dry-run` 执行。
+看到 `no commands executed` 表示只输出计划。确认目标主机与计划后，先安装到 `/usr/local/bin/kubeberth`，再以管理员权限用 `sudo /usr/local/bin/kubeberth init-cluster` 去掉 `--dry-run` 执行。
 
 | 参数 | 默认值 | 作用 |
 |---|---|---|
 | `--dry-run` | `false` | 预览计划 |
-| `--china-mirror` | `false` | 使用国内安装源并写入 containerd 镜像加速配置 |
-| `--with-envoy-gateway` | `true` | 安装 Envoy Gateway 并注册 `GatewayClass` 对象 `eg` |
-| `--install-systemd` | `false` | 写入并启动 `kubeberth.service`，要求二进制位于 `/usr/local/bin/kubeberth` |
-| `--public-host` | 空 | 主机 IP 或域名，用于生成服务对外地址 |
+| `--china-mirror` | `false` | 使用国内安装源并写入 containerd 镜像加速配置（不代理 GitHub 清单，不表示可完全离线） |
+| `--with-envoy-gateway` | `false` | 可选安装 Gateway API `v1.6.1` CRD 和 Envoy Gateway 控制器（已有 `v1.7` CRD 时请跳过） |
+| `--install-systemd` | `false` | 显式写入并启动 `kubeberth.service`，要求二进制位于 `/usr/local/bin/kubeberth` |
+| `--public-host` | 空 | 主机 IP 或域名，仅用于通告地址（不改变回环监听） |
 | `--addr` | `127.0.0.1:8080` | 写入 systemd 服务的监听地址 |
 
 <span id="引导下载源-v1-1-0"></span>
@@ -121,10 +121,12 @@ kubeberth sync
 
 ## `kubeberth doctor`
 
-使用与 `serve` 相同的数据库和集群配置。以下是 k3s 与 systemd 安装示例。
+使用与 `serve` 相同的数据库和集群配置。以下是 k3s 与 systemd 安装示例（**`v0.1.0` 的 `doctor` 会打开并迁移目标数据库**，执行前先确认目标文件已存在，勿错建空库）：
 
 ```bash
-kubeberth doctor --kubeconfig /etc/rancher/k3s/k3s.yaml \
+sudo test -f /var/lib/kubeberth/kubeberth.db &&
+sudo test -s /var/lib/kubeberth/kubeberth.db &&
+sudo /usr/local/bin/kubeberth doctor --kubeconfig /etc/rancher/k3s/k3s.yaml \
   --db-driver sqlite --db-dsn /var/lib/kubeberth/kubeberth.db
 ```
 
