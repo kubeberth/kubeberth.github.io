@@ -2,7 +2,7 @@
 
 These three methods are independent and should not be conflated:
 
-- **China Online** (CNB): default on the Chinese homepage, pinned to `v0.1.1` (verify the SHA256 of the asset you download; `v0.1.1` blank Linux install is pending live verification).
+- **China Online** (CNB): default on the Chinese homepage, pinned to `v0.1.1` (verify the SHA256 of the asset you download; see the [single blank-host online trial](./field-test.md#v0-1-1)).
 - **Global Online** (GitHub): default on the English homepage, pinned to `v0.1.1`.
 - **Offline** (3 files in one directory): **installs the control-plane binary only**; k3s, Gateway API gateways, and registries are prepared separately (**only gateway images** have dual-arch offline content verification — not Git, Zot, builders, or language dependencies).
 

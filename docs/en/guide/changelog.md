@@ -2,7 +2,7 @@
 
 ## v0.1.1 {#v0-1-1}
 
-[GitHub patch release `v0.1.1`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.1) · [CNB China mirror `v0.1.1`](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.1) · Pinned installer SHA256: `a2b34a1dcea1dc982fea0078e09a1c9391059740c74ca6f1973b74645a21b253`. **`v0.1.1` has not yet been installed on a real blank Linux host** (`v0.1.0` historical video, captions, and tested records remain unchanged).
+[GitHub patch release `v0.1.1`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.1) · [CNB China mirror `v0.1.1`](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.1) · Pinned installer SHA256: `a2b34a1dcea1dc982fea0078e09a1c9391059740c74ca6f1973b74645a21b253`. Recorded one blank Ubuntu 24.04 AMD64 CNB install following the [fresh-host guide](./quickstart.md#empty-host); see the [field test](./field-test.md#v0-1-1) (`v0.1.0` historical video, captions, and tested records remain unchanged).
 
 - **Read-only diagnostics (`doctor`)**: `v0.1.1` performs read-only checks without silently creating an empty database or running migrations; docs keep `test -f && test -s` guards for compatibility with `v0.1.0`.
 - **Gateway API & `TCPRoute` probe improvements**: Probes both `TCPRoute` `v1` and `v1alpha2`, reports CRD existence separately from controller support, and never force-installs a gateway by default.

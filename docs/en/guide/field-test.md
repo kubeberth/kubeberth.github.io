@@ -1,5 +1,18 @@
 # Field test
 
+## v0.1.1 single blank-host installation trial {#v0-1-1}
+
+Recorded from a single user-submitted CNB China Online installation following the [fresh-host guide](./quickstart.md#empty-host) (`2B`) step by step:
+
+| Item | Observed result |
+| --- | --- |
+| Environment & source | Blank Ubuntu 24.04 LTS AMD64 host · CNB China Online · K3s `v1.37.4-k3s1` · systemd |
+| Local host response | **~27.2s** (binary install `14.98s` + bootstrap `12.22s`; loopback HTTP `200`, first admin not yet created) |
+| System components ready | **~2m 43s** (`~163.2s` total; `~136s` after local host response) |
+| Key checks | `doctor` read the intended DB, omitting `--db-dsn` did not create a DB, step numbering was consecutive, `TCPRoute` / `HTTPRoute` `v1` were detected, and no gateway was installed |
+
+Single online observation only — actual times vary by host and network. Admin setup, external reachability, and offline installs were outside this run.
+
 ## December 24, 2026 live-system demo {#demo-recording}
 
 [Watch the demo](../experience.md#demo-film). This film uses a build from main commit `46e812a`, with a Chinese UI, rather than a released tag. It combines real kubectl output excerpts executed by Codex, high-resolution frame-by-frame captures of actual console interactions, and narration. Captures include real hover, button-down, click and result states. Nginx simulates an order service in separate development, test and production namespaces on one isolated k3s cluster.
