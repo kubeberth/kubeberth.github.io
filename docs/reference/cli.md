@@ -1,6 +1,6 @@
 # CLI 命令行参考
 
-本文介绍 KubeBerth **v0.1.0-beta.6** 的 CLI。可用 `kubeberth version` 核对本地程序版本。
+本文介绍 KubeBerth **v0.1.0** 的 CLI。可用 `kubeberth version` 核对本地程序版本。
 
 管理员用 `serve` 启动平台，用 `doctor` 检查环境。团队成员推荐在 **我的工作空间**（`/#/portal`）领取项目空间接入包，在服务端已配置空间模板时也可使用 `login` 命令。第一次安装请先看[快速开始](../guide/quickstart.md)。
 

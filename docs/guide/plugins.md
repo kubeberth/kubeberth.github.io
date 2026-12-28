@@ -18,16 +18,28 @@
 
 ## 集群组件与可选扩展
 
-- **集群级基础组件**（Envoy Gateway、私有镜像仓 Zot）：前往 **集群管理 → 集群组件** 安装。核心清单内置于 KubeBerth 二进制，无需运行时直连 GitHub；若未检测到 `GatewayClass` / `HTTPRoute` CRD，「初始化默认网关」按钮会保持禁用并提示先完成第一步。
-- **可选扩展**：前往 **平台设置 → 扩展**，管理员可在 **更多** 中配置插件源，或通过 **更多 → 上传离线包 (.tgz)** 将扩展安装到**目标项目空间**（点击 **立即安装**）。安装前请核对目标空间、参数、依赖镜像及 SHA-256 校验值；历史插件包索引见 [目录索引](/plugins/index.json)（与平台版本独立发布）。
+- **集群级基础组件**（内置仅 **Traefik `v3.8.3`** 与 **Envoy Gateway `v1.10.1`**，以及私有镜像仓 Zot）：前往 **集群管理 → 集群组件** 安装。只在集群内运行的服务**无需网关**；需要对外 URL 必须准备 Gateway / `HTTPRoute`（已有网关可复用，切换默认需明确操作，历史 `Ingress` 仅只读查看）。
+  - **内测候选（尚未发布）版本与限制**（依据源码核实）：
+    - **Traefik `v3.8.3`**（插件包 `0.1.0`）：需集群预装 **Gateway API `v1.7`** Standard（缺少则拒绝写入），禁用 Dashboard / Ingress / IngressClass / CRD provider；不自带 CRD。
+    - **Envoy Gateway `v1.10.1`**（插件包 `0.1.2`）：配套 **Gateway API `v1.6.1`**（含 `safe-upgrades` 准入保护策略）；检测到已有 `v1.7+` 时在写入前阻止，**禁止降级 CRD 或撤销 `safe-upgrades`**。
+    - **Envoy 代理镜像核对**：**控制器离线可安装不等于 Envoy 代理能拉到镜像**。启用前须核对**所有节点**对 **tag 与 digest 两种引用**的可拉取性；若缺失，先验证同内容再补登记。目前**仅网关相关镜像**完成了 AMD64/ARM64 离线内容校验与试导入（隔离 ARM64 K3s 已运行验收，AMD64 尚未实机运行验证）；外部 Helm 索引当前仍返回 `404`。
+
+![内测候选 · 集群组件兼容提示（实测截图）](/media/console/gw13-components-compat.png)
+
+*图：内测候选 · 集群组件在 Gateway API `v1.7.1` 环境下的兼容提示，自动推荐 Traefik `v3.8.3` 并禁用不兼容的 Envoy Gateway `v1.10.1`（实测截图）。*
+
+![内测候选 · 默认网关就绪与 Zot 架构检查（实测截图）](/media/console/gw13-components-ready.png)
+
+*图：内测候选 · 默认网关 Traefik 就绪后状态保持稳定；ARM64 节点下自动拦截仅支持 AMD64 的内置 Zot 安装（实测截图）。*
+- **可选扩展**：前往 **平台设置 → 扩展**，管理员可在 **更多** 中配置插件源，或通过 **更多 → 上传离线包 (.tgz)** 将扩展安装到**目标项目空间**（点击 **立即安装**）。安装前请核对目标空间、参数、依赖镜像及 SHA-256 校验值；历史插件包索引见 [目录索引](/plugins/index.json)（与平台版本独立发布；网关组件由平台二进制内置，不再由该公开索引提供）。
 
 ![平台设置中的可选扩展管理界面（beta.6 示例数据）](/media/console/plugins.webp)
 
 *beta.6 示例数据：在「平台设置 → 扩展」查看可选扩展与来源配置；内置网关、镜像仓、源码构建和审批通知均位于各自专属入口。*
 
-### 示例：验证 Zot 镜像仓
+### 示例：验证 Zot 镜像仓（仅受控内网单租户试用）
 
-官方包使用 AMD64 镜像，默认申请 `20Gi` 持久卷。请先确认节点架构和存储供应条件，保留默认端口 `5000`。用指向目标集群的管理员上下文执行以下只读命令。
+**正式环境推荐接入已有且可从每个节点拉取的镜像仓库**。内置 Zot 包仅适用于受控内网、单租户试用：当前使用 AMD64 镜像、默认申请 `20Gi` 持久卷、**默认未配置认证与 HTTPS，不能直接作为多租户或生产仓库使用**。请先确认默认 `StorageClass`、节点架构、节点地址解析及访问协议（切勿全局关闭 TLS 校验或任意开放网络），保留默认端口 `5000`。用指向目标集群的管理员上下文执行以下只读命令。
 
 ```bash
 kubectl -n kubeberth-system get pvc kubeberth-registry-data
@@ -35,7 +47,7 @@ kubectl -n kubeberth-system rollout status deployment/kubeberth-registry --timeo
 kubectl -n kubeberth-system get service kubeberth-registry
 ```
 
-确认 PVC 状态为 `Bound`、Deployment 发布完成、Service 提供 `5000/TCP`。接着在 **项目空间 → 安全与治理 → 护栏与配额** 绑定仓库，用 `get_space_context` 核对 `defaultRegistry`。卸载时，若要保留镜像数据，请勿勾选删除 PVC。
+确认 PVC 状态为 `Bound`、Deployment 发布完成、Service 提供 `5000/TCP`。接着在 **项目空间 → 安全与治理 → 护栏与配额** 绑定仓库，用 `get_space_context` 核对 `defaultRegistry`。**请注意区分「绑定成功」与「节点可拉取」**——仍需验证各集群节点实际能解析仓库地址、按正确协议完成推拉并启动 Pod。卸载时，若要保留镜像数据，请勿勾选删除 PVC。
 
 ## 内网和离线导入
 

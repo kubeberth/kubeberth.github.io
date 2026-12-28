@@ -1,8 +1,17 @@
 # Compatibility and deployment checks
 
-**v0.1.0-beta.6** is a test release. Start with a dedicated development cluster. Download the CLI for the same version and verify the checksums before setup.
+**v0.1.0** is the first stable release. Start with a dedicated development cluster, keep CLI and server versions aligned, and verify checksums before setup.
 
 ## Tested environments {#integration-evidence}
+
+> **v0.1.0 gateway, repository & source-build boundaries** (from isolated local verification):
+> - **Traefik `3.8.3`**: Requires existing **Gateway API `1.7` Standard** (refuses to write if missing; never modifies or deletes policies). Verified on isolated ARM64 K3s for install, route switching, revoke/restore, and air-gapped cold start.
+> - **Envoy Gateway `1.10.1`**: Pairs with **Gateway API `1.6.1`** (and Envoy `1.40.2`); stops before writing when `1.7.1` already exists (**never downgrades CRDs or removes policies**). Verified on isolated ARM64 K3s for clean install, route switching, and ServiceLB address assignment.
+> - **Dual-arch offline scope**: **Only gateway images** have completed AMD64/ARM64 content verification and containerd import tests (AMD64 runtime is not yet verified). Bundles exclude Git, Zot, builders, and language dependencies.
+> - **`init-cluster` default**: Gateways and public endpoints are opt-in by default.
+> - **Repositories & source builds**: Supports **existing HTTPS Git** URLs only (no hosted Git; **registering a URL does not grant access, host code, or auto-pull**). Verified on isolated ARM64 K3s: space bound to HTTPS Git `release/v2` → member Skill → in-cluster Kaniko build omitting `gitUrl`/`gitRef` → ephemeral `registry:2` → digest deployment, Pod logs, and HTTP response, plus authenticated registry pull-secret creation and default `ServiceAccount` attachment (**configuration only**). **Built-in Zot, private Git login, and language dependency downloads remain unverified** (no general offline build guarantee). Built-in Zot is AMD64-only and requires node reachability.
+> - **Legacy multi-cluster Zot protection**: When uninstalling built-in Zot with `cleanupK8s=true`, ambiguous multi-cluster legacy registry records are conservatively protected with `409 Conflict`; admins should confirm zero space/template references and remove them explicitly under **Platform Settings → Repositories → Image Registries**.
+> - **Mirror availability**: CNB mirror sync is not yet verified; prefer [GitHub Release `v0.1.0`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) or offline directory installation.
 
 [Beta 3 field test](./field-test.md#beta-3) · On December 20, 2026, we exercised the **v0.1.0-beta.3** candidate on macOS ARM64 with SQLite and an isolated single-node k3s cluster. Checks covered deployment, upgrade from Beta 1, backup restoration, service verification and configuration recovery.
 

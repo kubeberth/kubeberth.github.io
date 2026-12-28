@@ -1,5 +1,13 @@
 # Release notes
 
+## v0.1.0 {#v0-1-0}
+
+[GitHub stable release `v0.1.0`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) · Pinned installer SHA256: `99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733`. **CNB mirror sync is not yet verified**; prefer GitHub Releases or offline directory installation.
+
+- **Platform Settings → Repositories (entries per team, bindings per space)**: Splits `#/pools/registries` into **Image Registries** and **Source Repositories** (`?section=source`) for credential-free HTTPS Git URLs (does not host, authorize, or auto-pull). With a bound registry, explicit or generated image targets must stay within the space's bound registry and directory prefix; omitting `gitRef` inherits `sourceBranch` on the same repo, while switching repos defaults to `main` (always passing `#refs/heads/<branch>`). Switching to an anonymous registry, unbinding, or changing `registryUrl` clears the `registrySecret` reference (without deleting cluster Secrets); deleting referenced registries/teams or uninstalling referenced Zot (`cleanupK8s=true`) returns `409`, and nonexistent `registryId` returns `404` with zero cluster writes.
+- **Gateway API entry & safety guards**: Traefik `3.8.3` requires existing **Gateway API `1.7`** Standard; Envoy Gateway `1.10.1` pairs with **Gateway API `1.6.1`** and stops before writing if a newer version or conflicting resource is present (never downgrading CRDs or removing policies). Multiple gateway classes require explicit selection. Gateways and public endpoints are opt-in (not enabled by default).
+- **Verified scope & limits**: Verified on isolated ARM64 K3s: space bound to HTTPS Git `release/v2` → member Skill → in-cluster Kaniko build omitting `gitUrl`/`gitRef` → ephemeral `registry:2` → digest deployment, Pod logs, and HTTP response (`0` Ingress). Also verified authenticated registry pull-secret creation and default `ServiceAccount` attachment (**configuration only — live authenticated pull not tested**). **Built-in Zot, private Git login, language dependency downloads, and general offline builds remain unverified.** Only gateway images have AMD64/ARM64 content verification and containerd import tests (isolated ARM64 K3s runtime verified; AMD64 runtime pending).
+
 ## v0.1.0-beta.6 {#beta-6}
 
 [GitHub prerelease](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.6) · 2026-12-27

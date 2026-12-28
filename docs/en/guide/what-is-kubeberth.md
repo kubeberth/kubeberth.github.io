@@ -6,8 +6,8 @@ KubeBerth unites **team standards (Skill Library) + toolchains (MCP Catalog) + g
 
 For a multi-service team, admins or team leads create project spaces, configure hard team budgets and default Skills/MCPs, and distribute scoped Access Packs via invite links or direct grants. Storage and public routes follow tri-color approvals; once validated, immutable configuration snapshots promote across test QA and production approval with live rollout tracking and configuration rollback.
 
-::: info Current public beta
-KubeBerth is in public beta with no GA release yet. The hosted online installer currently pins **v0.1.0-beta.6**; **beta.6** unifies navigation around real operations: **Clusters** consolidates Usage & Quotas, Storage, Routes, and Cluster Components (with Available Components and Default Gateway separated), **Platform Settings** houses Registries and minimalist **Extensions** (Installed / Discover), **Approvals** owns notification channels, and **Teams & Access** provides per-team Skill/MCP Access Packs (`kubeberth sync`). Check the version badge in the console sidebar or run `kubeberth version` to confirm your build.
+::: info Current release
+Current stable release: [**v0.1.0**](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0). The hosted online installer pins **v0.1.0**, consolidating Usage & Quotas, Storage, Routes, and Cluster Components (Available Components and Default Gateway separated) under **Clusters**, **Repositories** (Image Registries / Source Repositories; no hosted Git) and minimalist **Extensions** (Installed / Discover) under **Platform Settings**, and notification channels under **Approvals**. The historical screenshot below shows **beta.6 UI (sample data)**; check the version badge or run `kubeberth version` to confirm your build.
 :::
 
 ![Platform Admin Workbench (beta.6 UI with sample data)](/media/console/en/overview.webp)

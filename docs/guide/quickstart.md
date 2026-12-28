@@ -6,7 +6,7 @@
 全新空库、使用默认启动方式时，首次页面为 **创建首个平台管理员**。`admin` 只是可修改的预填用户名，**没有内置通用密码**。创建完成后直接进入控制台，之后使用已创建的账号登录。如果所连接的数据库中已存在管理员，页面会显示登录，这是正常情况，不需要重新创建管理员。初始化完成前，保持控制台仅本机可访问，或限制在受控访问范围内。
 :::
 
-本指南对应官网当前在线安装脚本默认固定的公开测试版 **v0.1.0-beta.6**（请保留命令中的完整版本标签，安装前在 [GitHub 发布页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.6) 或 [CNB 国内发布页](https://cnb.cool/kubeberth/releases/-/releases) 核对发行文件）。控制台已将用量/存储/路由/组件收口到 **集群管理**，将镜像仓库与扩展收口到 **平台设置**，审批通知收口到 **审批中心**，操作路径请对照[首次部署指南](./first-deployment.md)。
+本指南对应官网当前在线安装脚本默认固定的首个稳定版 **v0.1.0**（请保留命令中的完整版本标签，安装前在 [GitHub 发布页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) 核对发行文件；CNB 国内副本暂未确认同步就绪，外部 Helm 索引仍需按需核对）。控制台已将用量/存储/路由/组件收口到 **集群管理**，将 **仓库连接**（镜像仓库 / 源码仓库）与 **扩展** 收口到 **平台设置**，审批通知收口到 **审批中心**，操作路径请对照[首次部署指南](./first-deployment.md)。注意：`init-cluster` 默认不自动安装网关或绑定公网，需按需显式勾选。
 
 ## 按角色选择路径
 
@@ -22,37 +22,37 @@
 
 ## 1. 安装 KubeBerth
 
-在运行控制台的主机上选择一种方式安装。在线示例先校验脚本，再安装到个人目录，内置 SQLite。国内网络优先使用 [CNB 下载或离线包](./china-install.md)。
+在运行控制台的主机上选择一种方式安装。在线示例先校验脚本，再安装到个人目录，内置 SQLite。国内网络优先使用[可信代理或离线包](./china-install.md)（CNB 同步暂未确认）。
 
 ::: code-group
 ```bash [在线安装]
 curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 256a6a1539cf0ba0bc3209dffcf8636ba5b24f26b25ac9cd8f6919179a071c3b | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.6 sh ./install.sh &&
+(printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [可选 GitHub 代理]
 curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 256a6a1539cf0ba0bc3209dffcf8636ba5b24f26b25ac9cd8f6919179a071c3b | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+(printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
 GH_PROXY="${TRUSTED_GH_PROXY:?请先设置可信 HTTPS 代理基址}" \
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0-beta.6 sh ./install.sh &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [离线目录]
 KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" \
-KUBEBERTH_VERSION=v0.1.0-beta.6 sh ./install.sh &&
+KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 :::
 
-可选代理只填写团队信任的 HTTPS 地址。离线示例需将同一版本的安装脚本、对应平台的程序和校验清单放进同一个目录。请从 [Beta 6 发行页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.6) 下载并核对文件，然后在这个目录执行命令。其他架构和离线打包方法见[安装指南](./china-install.md)。
+可选代理只填写团队信任的 HTTPS 地址。离线示例需将同一版本的安装脚本、对应平台的程序和校验清单放进同一个目录。请从 [v0.1.0 发行页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) 下载并核对文件，然后在这个目录执行命令。其他架构和离线打包方法见[安装指南](./china-install.md)。
 
-确认输出包含 **v0.1.0-beta.6**，再选择 **2A 或 2B**。若需由 systemd 托管，请将已验证的程序安装到服务配置使用的路径。
+确认输出包含 **v0.1.0**，再选择 **2A 或 2B**。若需由 systemd 托管，请将已验证的程序安装到服务配置使用的路径。
 
 <span id="existing"></span>
 
@@ -143,7 +143,7 @@ sudo /usr/local/bin/kubeberth doctor \
 
 1. 在全新实例的 **创建首个平台管理员** 页面完成注册。初始化前请限制控制台访问范围。
 2. 确认 `doctor` 输出包含 `[ OK ] Database` 和 `[ OK ] Kubernetes API`。打开 **集群管理** 核对目标集群、环境、**用量与配额** 与 **集群组件**（可用组件与默认网关独立查看，已有可用网关无需重复安装）。
-3. 若缺少默认 `StorageClass`，先配置存储再尝试动态创建存储卷；容器镜像仓库在 **平台设置 → 镜像仓库** 维护，可选扩展在 **平台设置 → 扩展** 管理，审批通知机器人在 **审批中心 → 通知渠道**（`#/approvals?tab=notifiers`）统一配置。
+3. 若缺少默认 `StorageClass`，先配置存储再尝试动态创建存储卷；容器镜像仓库与团队源码仓库目录在 **平台设置 → 仓库连接** 维护，可选扩展在 **平台设置 → 扩展** 管理，审批通知机器人在 **审批中心 → 通知渠道**（`#/approvals?tab=notifiers`）统一配置。
 4. 打开 **项目空间** 创建开发空间，再到 **团队与权限** [配置团队预算、团队 Skill/MCP 并邀请成员或按需签发 AI 接入包](./admin-handbook.md)。成员登录 **我的工作空间** 即可先查看项目与服务日志，获发授权后可[验证本地 AI 工具权限](./ai-workflow.md)。
 
 ::: tip 路由排查
@@ -170,7 +170,7 @@ kubeberth serve \
 - 账户恢复请使用标准输入方式，见 [CLI 重置密码](../reference/cli.md#kubeberth-reset-password)。
 
 
-[测试版说明](./changelog.md) · [兼容性说明](./compatibility.md) · [浏览器体验](../experience.md)
+[版本说明](./changelog.md) · [兼容性说明](./compatibility.md) · [浏览器体验](../experience.md)
 
 
 HTTP 仅用于本机回环体验；远程接入使用 HTTPS。接入包和完整接入 URL 应由客户端私下保存，不要分享或写入日志。

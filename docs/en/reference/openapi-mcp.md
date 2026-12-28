@@ -1,6 +1,6 @@
 # OpenAPI v1 and MCP reference
 
-This reference covers OpenAPI / MCP in KubeBerth **v0.1.0-beta.6**. Check your installed version with `kubeberth version`.
+This reference covers OpenAPI / MCP in KubeBerth **v0.1.0**. Check your installed version with `kubeberth version`.
 
 Use OpenAPI for scripts and MCP for tool discovery and calls from AI clients. Apply native Kubernetes manifests using the access pack's `kubeconfig.yaml` through the [guardrail proxy](../guide/guardrail-proxy.md).
 

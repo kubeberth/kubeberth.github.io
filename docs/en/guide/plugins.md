@@ -18,16 +18,28 @@ Do not look for built-in builds, notifications, or gateways inside the legacy Pl
 
 ## Cluster components and optional extensions
 
-- **Cluster infrastructure components** (Envoy Gateway, local Zot registry): install under **Clusters → Cluster Components**. Core manifests are embedded offline inside KubeBerth — no runtime GitHub YAML fetch required. **Initialize Default Gateway** stays disabled with a hint until a `GatewayClass` / `HTTPRoute` CRD is detected.
-- **Optional extensions**: open **Platform Settings → Extensions** to configure catalog sources under **More**, or upload a local `.tgz` package via **More → Upload Local .tgz** into a **target space** (click **Install Now**). Check the target space, parameters, image dependencies, and SHA-256 checksums before installing; see the [catalog index](/plugins/index.json) for independently versioned packages.
+- **Cluster infrastructure components** (built-in **Traefik `v3.8.3`**, **Envoy Gateway `v1.10.1`**, and local Zot registry): install under **Clusters → Cluster Components**. Services running only inside the cluster **do not need a gateway**; external URLs require Gateway / `HTTPRoute` (existing gateways can be reused, switching default requires an explicit action, and legacy `Ingress` is read-only).
+  - **Internal candidate (unreleased) versions & boundaries** (verified from source):
+    - **Traefik `v3.8.3`** (package `0.1.0`): requires existing **Gateway API `v1.7`** Standard (refuses to write if missing); disables Dashboard, Ingress, IngressClass, and CRD provider; does not bundle CRDs.
+    - **Envoy Gateway `v1.10.1`** (package `0.1.2`): pairs with **Gateway API `v1.6.1`** (including `safe-upgrades` admission policy); blocks writes on `v1.7+` clusters — **never downgrade CRDs or revoke `safe-upgrades`**.
+    - **Envoy proxy image check**: **An offline-installable controller does not guarantee the Envoy proxy image can be pulled.** Verify both **tag and digest** references on **every node**; if missing, verify identical content before registering. **Only gateway images** have dual-arch (`AMD64`/`ARM64`) offline content verification and import tests (isolated ARM64 K3s runtime verified; AMD64 runtime pending); external Helm indexes still return `404`.
+
+![Internal preview · Cluster Components compatibility check (tested UI)](/media/console/gw13-components-compat.png)
+
+*Figure: Internal preview · Compatibility check on Gateway API `v1.7.1`, recommending Traefik `v3.8.3` and blocking incompatible Envoy Gateway `v1.10.1` (tested UI).*
+
+![Internal preview · Default gateway ready & Zot arch guard (tested UI)](/media/console/gw13-components-ready.png)
+
+*Figure: Internal preview · Default Traefik gateway ready after reload; ARM64 cluster blocks AMD64-only built-in Zot install (tested UI).*
+- **Optional extensions**: open **Platform Settings → Extensions** to configure catalog sources under **More**, or upload a local `.tgz` package via **More → Upload Local .tgz** into a **target space** (click **Install Now**). Check the target space, parameters, image dependencies, and SHA-256 checksums before installing; see the [catalog index](/plugins/index.json) for independently versioned historical packages (gateway components are embedded in the platform binary and no longer listed in this public index).
 
 ![Optional extensions view under Platform Settings (beta.6 sample data)](/media/console/en/plugins.webp)
 
 *Beta 6 sample data: manage optional extensions and catalog sources under **Platform Settings → Extensions**. Built-in gateways, registries, source builds, and approval notifications each have dedicated views.*
 
-### Example — verify Zot
+### Example — verify Zot (controlled internal single-tenant trial only)
 
-The official package uses an AMD64 image and requests a `20Gi` persistent volume by default. Check node architecture and storage provisioning first. Keep the default port `5000`. Run these read-only checks with an administrator context for the target cluster.
+**For production, connect an existing image registry reachable from every cluster node.** The built-in Zot package is for controlled internal, single-tenant trials only: it uses an AMD64 image, requests a `20Gi` persistent volume by default, and has **no authentication and no HTTPS by default — do not use it directly as a multi-tenant or production registry**. Check the default `StorageClass`, node architecture, node DNS resolution, and protocol first (never globally disable TLS verification or open arbitrary network access). Keep the default port `5000`. Run these read-only checks with an administrator context for the target cluster.
 
 ```bash
 kubectl -n kubeberth-system get pvc kubeberth-registry-data
@@ -35,7 +47,7 @@ kubectl -n kubeberth-system rollout status deployment/kubeberth-registry --timeo
 kubectl -n kubeberth-system get service kubeberth-registry
 ```
 
-Look for a `Bound` PVC, a successful Deployment rollout and a Service exposing `5000/TCP`. Bind the registry in **Spaces → Governance → Guardrails & Quota** and check `defaultRegistry` with `get_space_context`. Keep PVC deletion unchecked during uninstall to retain image data.
+Look for a `Bound` PVC, a successful Deployment rollout and a Service exposing `5000/TCP`. Bind the registry in **Spaces → Governance → Guardrails & Quota** and check `defaultRegistry` with `get_space_context`. **Distinguish binding succeeded from node can pull** — verify that every cluster node can resolve the registry endpoint, pull an image over the expected protocol, and start a Pod. Keep PVC deletion unchecked during uninstall to retain image data.
 
 ## Install on a private network
 

@@ -1,18 +1,25 @@
 # China Mirror & Offline Installation
 
-Check the [CNB mirror](https://cnb.cool/kubeberth/releases/-/releases) for `v0.1.0-beta.6` before using the command below. If the files are still syncing, use the [GitHub release](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.6) and follow the offline instructions below.
+::: warning Mirror availability notice
+**CNB `v0.1.0` mirror sync is not yet verified.** Do not treat CNB as the default source. Prefer [GitHub Release `v0.1.0`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) or offline directory installation and verify the release checksums.
+:::
 
-```sh
-curl -fsSL https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.0-beta.6/install.sh | KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_VERSION=v0.1.0-beta.6 sh
-```
+On restricted networks, use a **trusted corporate HTTPS proxy** or **offline directory installation** (expanded below):
 
-- Installs to `$HOME/.local/bin` by default (override with `KUBEBERTH_INSTALL_DIR`) and verifies the binary SHA256 checksum automatically.
-- Run `kubeberth version` to confirm `v0.1.0-beta.6`, then continue to the [First deployment guide](/en/guide/first-deployment).
-- This installs the control-plane binary only; k3s, gateways, and registries are configured separately.
+- Download `install.sh`, the target platform binary, and `sha256sums.txt` from GitHub Releases (`install.sh` defaults to `/usr/local/bin` when `KUBEBERTH_INSTALL_DIR` is unset, which may require elevated privileges; the examples below explicitly set `$HOME/.local/bin` and verify SHA256 automatically).
+- Run `kubeberth version` to confirm `v0.1.0`, then continue to the [First deployment guide](/en/guide/first-deployment).
+- This installs the control-plane binary only; k3s, Gateway API gateways, and registries are configured separately (**only gateway images** have dual-arch offline content verification — not Git, Zot, builders, or language dependencies).
 
 ---
 
 ## Advanced Options (Expand as Needed)
+
+<details>
+<summary>CNB mirror status (sync not yet verified)</summary>
+
+CNB mirror sync for `v0.1.0` is not yet verified, so no online CNB install command is provided. Check the [CNB releases list](https://cnb.cool/kubeberth/releases/-/releases); until sync is verified, prefer [GitHub Release `v0.1.0`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) or offline directory installation below.
+
+</details>
 
 <details>
 <summary>Verify install.sh SHA256 manually</summary>
@@ -25,8 +32,8 @@ trap 'rm -rf -- "$work_dir"' 0
 trap 'exit 1' HUP INT TERM
 cd "$work_dir"
 
-export KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download
-export KUBEBERTH_VERSION=v0.1.0-beta.6
+export KUBEBERTH_RELEASE_BASE=https://github.com/kubeberth/kubeberth/releases/download
+export KUBEBERTH_VERSION=v0.1.0
 export KUBEBERTH_INSTALL_DIR="${KUBEBERTH_INSTALL_DIR:-$HOME/.local/bin}"
 unset KUBEBERTH_OFFLINE_DIR KUBEBERTH_DOWNLOAD_DIR
 
@@ -35,7 +42,7 @@ curl -q -fLs --proto '=https' --proto-redir '=https' \
   "$KUBEBERTH_RELEASE_BASE/$KUBEBERTH_VERSION/install.sh" -o install.sh
 
 printf '%s  install.sh\n' \
-  256a6a1539cf0ba0bc3209dffcf8636ba5b24f26b25ac9cd8f6919179a071c3b \
+  99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 \
   > install.sh.sha256
 if command -v sha256sum >/dev/null 2>&1; then
   sha256sum -c install.sh.sha256
@@ -71,11 +78,11 @@ Explicit mirror URLs fail closed and preserve your previous binary without silen
 <details>
 <summary>Custom mirror or corporate HTTPS proxy</summary>
 
-Mirror `kubeberth-linux-amd64`, `kubeberth-linux-arm64`, and `sha256sums.txt` under `<BASE>/v0.1.0-beta.6/` and run:
+Mirror `kubeberth-linux-amd64`, `kubeberth-linux-arm64`, and `sha256sums.txt` under `<BASE>/v0.1.0/` and run:
 
 ```sh
 KUBEBERTH_RELEASE_BASE="${RELEASE_BASE:?Set trusted HTTPS release base}" \
-KUBEBERTH_VERSION=v0.1.0-beta.6 \
+KUBEBERTH_VERSION=v0.1.0 \
 KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
 ```
 
@@ -90,7 +97,7 @@ Download `install.sh`, your platform binary, and `sha256sums.txt` into a single 
 
 ```sh
 export KUBEBERTH_OFFLINE_DIR=/path/to/offline
-export KUBEBERTH_VERSION=v0.1.0-beta.6
+export KUBEBERTH_VERSION=v0.1.0
 export KUBEBERTH_INSTALL_DIR="${KUBEBERTH_INSTALL_DIR:-$HOME/.local/bin}"
 sh /path/to/offline/install.sh
 ```

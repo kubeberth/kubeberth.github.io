@@ -1,5 +1,13 @@
 # 版本说明
 
+## v0.1.0 {#v0-1-0}
+
+[GitHub 稳定版 `v0.1.0`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) · 安装脚本固定 SHA256：`99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733`。**CNB 国内镜像暂未核验同步**，请优先使用 GitHub Release 或离线目录安装。
+
+- **平台设置 → 仓库连接（代码归团队、绑定归空间）**：沿用 `#/pools/registries` 拆分 **镜像仓库** 与 **源码仓库**（`?section=source`），仅登记无凭据 HTTPS Git 地址（不托管、不授权、不自动拉取）。绑定仓库后，显式或自动生成的目标镜像须位于空间所选仓库与目录前缀下；同仓库省略分支继承项目分支，显式换仓库默认 `main`（并显式传 `#refs/heads/<branch>`）。切换匿名仓库、解绑或修改仓库地址会清空旧 `registrySecret` 关联（不删集群 Secret）；删除被引用仓库/团队及 Zot 卸载（`cleanupK8s=true`）返回 `409`，不存在的 `registryId` 返回 `404` 且零集群写入。
+- **Gateway API 入口与兼容保护**：Traefik `3.8.3` 需集群已有 **Gateway API `1.7`** Standard；Envoy Gateway `1.10.1` 走配套 **Gateway API `1.6.1`**，遇到更高版本或已有策略时在写入前停止，不降级 CRD、不删除策略；多网关类未明确选择时不自动猜测。默认不自动安装网关或绑定公网，需按需显式勾选。
+- **已实测范围与限制**：在隔离 ARM64 K3s 集群通过「项目绑定 HTTPS Git `release/v2` → 成员 Skill → 省略 `gitUrl`/`gitRef` 的集群 Kaniko 构建 → 临时 `registry:2` → 摘要部署、Pod 日志与 HTTP 响应（0 Ingress）」链路，另验证鉴权仓库拉取凭据 Secret 与默认 `ServiceAccount` 关联（**仅验证配置，未验证鉴权仓库实际拉取**）。**内置 Zot、私有 Git 登录、语言依赖下载及通用离线构建仍未验证**；仅网关镜像完成 AMD64/ARM64 内容校验与试导入（ARM64 K3s 运行已验，AMD64 实机待验）。
+
 ## v0.1.0-beta.6 {#beta-6}
 
 [GitHub 公开测试版](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0-beta.6) · 2026-12-27

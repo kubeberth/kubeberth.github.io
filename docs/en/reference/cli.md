@@ -1,6 +1,6 @@
 # CLI reference
 
-This reference covers CLI in KubeBerth **v0.1.0-beta.6**. Check your installed version with `kubeberth version`.
+This reference covers CLI in KubeBerth **v0.1.0**. Check your installed version with `kubeberth version`.
 
 Administrators start the platform with `serve` and diagnose it with `doctor`. Team members typically claim space access packs in **My Workspace** (`/#/portal`), or use `login` when space templates are configured via the server API. See the [quick start](../guide/quickstart.md) for installation.
 

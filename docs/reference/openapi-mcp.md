@@ -1,6 +1,6 @@
 # OpenAPI v1 与 MCP 参考
 
-本文介绍 KubeBerth **v0.1.0-beta.6** 的 OpenAPI / MCP。可用 `kubeberth version` 核对本地程序版本。
+本文介绍 KubeBerth **v0.1.0** 的 OpenAPI / MCP。可用 `kubeberth version` 核对本地程序版本。
 
 **选入口**。脚本用 OpenAPI，AI 客户端通过 MCP 发现和调用工具，Kubernetes 原生资源清单通过接入包的 `kubeconfig.yaml` 提交给[护栏代理](../guide/guardrail-proxy.md)。
 

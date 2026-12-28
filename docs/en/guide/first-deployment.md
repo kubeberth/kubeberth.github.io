@@ -10,8 +10,33 @@
 | A space-scoped AI Access Pack | [4 · Verify permissions](#verify) → [5 · Scoped deploy](#deploy) → [6 · Verify, promote & audit](#check) |
 
 ::: info Version and console navigation
-The hosted online installer currently defaults to public beta **v0.1.0-beta.6**, while this guide reflects the routes of **beta.6**: production spaces live under **Spaces**, team Skills & MCPs under **Teams & Access → Teams**, cluster usage/storage/routes/components under **Clusters**, registries and extensions under **Platform Settings**, and approval bots under **Approvals → Notification Channels**. Check the version shown in the sidebar if you use an older build.
+The hosted online installer defaults to stable release [**v0.1.0**](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) (production spaces live under **Spaces**, team Skills & MCPs under **Teams & Access → Teams**, cluster usage/storage/routes/components under **Clusters**, **Repositories** and **Extensions** under **Platform Settings**, and approval bots under **Approvals → Notification Channels**). Several screenshots below remain labeled as historical **beta.6 UI (sample data)**.
 :::
+
+## v0.1.0 onboarding: five-step flow {#v0-1-0-onboarding}
+
+![v0.1.0 five-step onboarding · Demo data](/media/console/first-app-en.webp)
+
+*Figure: v0.1.0 five-step onboarding (demo data).*
+
+1. **Connect cluster** → **2. Optional setup (all three items are skippable)**: gateway, image registry, and existing HTTPS Git source (**no hosted Git**) can all be skipped and configured later → **3. Create team & project space** → **4. Invite members & claim packs** → **5. First deployment & verification**.
+2. **Repositories & three paths (entries per team, bindings per space)**: Reuses `#/pools/registries` as **Platform Settings → Repositories** (**Image Registries** / **Source Repositories** `?section=source`) with no new menu. Admins register credential-free HTTPS Git URLs per team; **registering a URL does not grant access, host code, or auto-pull**:
+   - **Deploy an existing image directly**: No source binding needed; use any node-pullable image.
+   - **In-cluster build**: Existing HTTPS Git → bound registry (**no hosted Git**).
+   - **External build**: Build locally or in CI, push, and deploy.
+3. **Independent space bindings & build bounds**: Creating/editing a space can skip, pick a same-team entry, or type manually (switching teams or clearing selection clears preset-derived fields; deleting an entry never alters existing spaces; unrelated edits preserve legacy bindings). For builds (console, OpenAPI, or MCP `start_source_build`, requiring only `appName`):
+   - **Image target bounds**: When a registry is bound, explicit or generated targets **must stay within the space's bound registry and directory prefix** (rejects cross-registry, cross-directory, and credentials).
+   - **Branch rule on repo switch**: Omitting `gitUrl` reuses the bound repo; omitting `gitRef` inherits `sourceBranch` on the same repo, while **switching to a different repo defaults to `main`** (always passing `#refs/heads/<branch>`; UI auto-resets unless manually edited).
+   - **Unbind & guards**: Switching to an anonymous registry, unbinding, or changing `registryUrl` clears the stored `registrySecret` reference (**does not delete existing cluster Secrets**). Pull-secret sync failure returns `502` and keeps the old binding. Deleting referenced registries or teams returns `409`; nonexistent `registryId` returns `404` with zero cluster writes.
+
+![v0.1.0 Platform Settings → Repositories (source repo sample data)](/media/console/repo14-source-repos.png)
+
+*Figure: v0.1.0 Platform Settings → Repositories → Source Repositories (sample data; credential-free HTTPS URLs and default branches only).*
+
+![v0.1.0 New space source & registry binding (sample data)](/media/console/gw13-space-create.png)
+
+*Figure: v0.1.0 New space modal allowing optional HTTPS Git binding and image push target selection (sample data).*
+5. **Registry & source-build boundaries**: **For production, connect an existing image registry reachable from every cluster node.** Built-in Zot is a **controlled internal, single-tenant trial option only** (currently AMD64-only, no auth and no HTTPS by default; do not use directly as a multi-tenant or production registry). Verify default `StorageClass`, node DNS resolution, and protocol, and distinguish **binding succeeded** from **node can pull** — never globally disable TLS verification or open arbitrary network access. An isolated air-gapped K3s test verified: invited member claims a scoped pack → pulls a `Dockerfile` via OpenAPI from a reachable HTTPS Git `main` branch → builds with Kaniko `1.23.2` (with the test registry's public CA pre-installed) and pushes to a connected test registry → node pulls the same digest and deploys → independent client reaches the app via `HTTPRoute`. **Built-in Zot, private Git login, and language dependency downloads remain unverified**, so general offline builds are not guaranteed.
 
 ## 1. Install KubeBerth and create the first admin {#install}
 

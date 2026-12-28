@@ -47,7 +47,7 @@ ai-access-pack.zip
 
 ## 2. Built-in cloud-native Skills & custom imports
 
-KubeBerth seeds 6 curated cloud-native Skills out of the box (read-only built-ins that teams can toggle on/off or clone into custom team variants):
+KubeBerth seeds 6 curated cloud-native Skills by default (read-only built-ins that teams can toggle on/off or clone into custom team variants):
 
 | Skill slug | Category | What it standardizes |
 | --- | --- | --- |

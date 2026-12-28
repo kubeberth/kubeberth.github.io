@@ -12,8 +12,8 @@ const link = (path: string) => withBase((en.value ? '/en/' : '/') + path)
 
 const installSrc = ref<'global' | 'cn'>('global')
 const installCommands = {
-  global: 'curl -fsSL https://kubeberth.github.io/install.sh | bash',
-  cn: 'curl -fsSL https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.0-beta.6/install.sh | KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_VERSION=v0.1.0-beta.6 sh',
+  global: 'curl -qfsSL --proto \'=https\' --proto-redir \'=https\' https://kubeberth.github.io/install.sh -o install.sh && KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh && "$HOME/.local/bin/kubeberth" version',
+  cn: 'KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh && "$HOME/.local/bin/kubeberth" version',
 }
 const installCmd = computed(() => installCommands[installSrc.value])
 const copied = ref(false)
@@ -635,7 +635,7 @@ const roleCards = computed(() => [
             <div class="bento-copy">
               <span class="bento-tag">{{ t('运维拓扑与轻量底座', 'Ops Topology & Single Binary') }}</span>
               <h3>{{ t('15 类资源运维、零交叉拓扑与单二进制部署', '15-kind ops, clean topology & single-binary architecture') }}</h3>
-              <p>{{ t('支持一人多团队权限、表单/YAML 运维编辑与多微服务链路聚焦；单二进制即开即用，集群管理维护网关，平台设置管理共享仓库与可选扩展。', 'Multi-team RBAC, form/YAML editing, and focused microservice topology in one binary. Manage gateways in Clusters, shared registries and optional extensions in Platform Settings.') }}</p>
+              <p>{{ t('支持一人多团队权限、表单/YAML 运维编辑与多微服务链路聚焦；单个二进制文件部署，集群管理维护网关，平台设置管理共享仓库与可选扩展。', 'Multi-team RBAC, form/YAML editing, and focused microservice topology in one binary. Manage gateways in Clusters, shared registries and optional extensions in Platform Settings.') }}</p>
             </div>
             <div class="mini-topo" aria-hidden="true">
               <div class="topo-col">
@@ -696,10 +696,10 @@ const roleCards = computed(() => [
                 :class="{ active: installSrc === 'cn' }"
                 @click="installSrc = 'cn'; copied = false"
               >
-                {{ t('国内镜像（CNB）', 'China Mirror (CNB)') }}
+                {{ t('国内与离线', 'China & Offline') }}
               </button>
             </div>
-            <p v-if="installSrc === 'cn'" class="kb-install-cn">{{ t('国内镜像可能有同步延迟。若找不到版本，请切换到 GitHub 或按离线安装指南操作。', 'The mirror may lag behind GitHub. If a version is missing, use GitHub or follow the offline installation guide.') }}</p>
+            <p v-if="installSrc === 'cn'" class="kb-install-cn">{{ t('CNB 国内镜像暂未核验同步。请将同版本 v0.1.0 的 sha256sums.txt、install.sh 与对应平台二进制放在同一目录后执行下方命令。', 'CNB mirror sync is not yet verified. Place v0.1.0 sha256sums.txt, install.sh, and the matching platform binary in the same directory, then run:') }}</p>
             <div class="kb-install-cmd">
               <span class="prompt" aria-hidden="true">$</span>
               <code data-testid="install-cmd-text">{{ installCmd }}</code>
