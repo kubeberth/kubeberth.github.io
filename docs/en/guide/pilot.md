@@ -3,7 +3,7 @@
 Use an isolated cluster, an order service and a few fictional orders to see whether an agent can work with limited permissions while your team retains control of production decisions. Watch the [walkthrough in English or Chinese](../experience.md#demo-film), then run the [Order Desk sample](https://github.com/kubeberth/order-desk) in your own environment.
 
 ::: info Version notes
-Use **v0.1.0-beta.3** for this pilot. The film shows a development build. We repeated the workflow with the Beta 3 release candidate. The [field test](./field-test.md#beta-3) lists the checks and limitations.
+For new trials, follow the [v0.1.0 Quickstart](./quickstart.md). The [video](../experience.md#demo-film) shows a development build. We later repeated the order workflow with the v0.1.0-beta.3 release candidate. See the [field test](./field-test.md#beta-3).
 :::
 
 ## Agree on roles and scope {#scope}

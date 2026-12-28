@@ -19,18 +19,18 @@ Do not look for built-in builds, notifications, or gateways inside the legacy Pl
 ## Cluster components and optional extensions
 
 - **Cluster infrastructure components** (built-in **Traefik `v3.8.3`**, **Envoy Gateway `v1.10.1`**, and local Zot registry): install under **Clusters → Cluster Components**. Services running only inside the cluster **do not need a gateway**; external URLs require Gateway / `HTTPRoute` (existing gateways can be reused, switching default requires an explicit action, and legacy `Ingress` is read-only).
-  - **Internal candidate (unreleased) versions & boundaries** (verified from source):
+  - **`v0.1.0` bundled versions & compatibility requirements** (verified from source):
     - **Traefik `v3.8.3`** (package `0.1.0`): requires existing **Gateway API `v1.7`** Standard (refuses to write if missing); disables Dashboard, Ingress, IngressClass, and CRD provider; does not bundle CRDs.
     - **Envoy Gateway `v1.10.1`** (package `0.1.2`): pairs with **Gateway API `v1.6.1`** (including `safe-upgrades` admission policy); blocks writes on `v1.7+` clusters — **never downgrade CRDs or revoke `safe-upgrades`**.
-    - **Envoy proxy image check**: **An offline-installable controller does not guarantee the Envoy proxy image can be pulled.** Verify both **tag and digest** references on **every node**; if missing, verify identical content before registering. **Only gateway images** have dual-arch (`AMD64`/`ARM64`) offline content verification and import tests (isolated ARM64 K3s runtime verified; AMD64 runtime pending); external Helm indexes still return `404`.
+    - **Envoy proxy image check**: **An offline-installable controller does not guarantee the Envoy proxy image can be pulled.** Verify both **tag and digest** references on **every node**; if missing, verify identical content before registering. **Only gateway images** have dual-arch (`AMD64`/`ARM64`) offline content verification and import tests (isolated ARM64 K3s runtime verified; AMD64 runtime pending); external Helm indexes remain unverified.
 
-![Internal preview · Cluster Components compatibility check (tested UI)](/media/console/gw13-components-compat.png)
+![Cluster Components compatibility check (tested UI from pre-release build)](/media/console/gw13-components-compat.png)
 
-*Figure: Internal preview · Compatibility check on Gateway API `v1.7.1`, recommending Traefik `v3.8.3` and blocking incompatible Envoy Gateway `v1.10.1` (tested UI).*
+*Figure: Compatibility check on Gateway API `v1.7.1`, recommending Traefik `v3.8.3` and blocking incompatible Envoy Gateway `v1.10.1` (tested UI from pre-release build).*
 
-![Internal preview · Default gateway ready & Zot arch guard (tested UI)](/media/console/gw13-components-ready.png)
+![Default gateway ready & Zot arch guard (tested UI from pre-release build)](/media/console/gw13-components-ready.png)
 
-*Figure: Internal preview · Default Traefik gateway ready after reload; ARM64 cluster blocks AMD64-only built-in Zot install (tested UI).*
+*Figure: Default Traefik gateway ready after reload; ARM64 cluster blocks AMD64-only built-in Zot install (tested UI from pre-release build).*
 - **Optional extensions**: open **Platform Settings → Extensions** to configure catalog sources under **More**, or upload a local `.tgz` package via **More → Upload Local .tgz** into a **target space** (click **Install Now**). Check the target space, parameters, image dependencies, and SHA-256 checksums before installing; see the [catalog index](/plugins/index.json) for independently versioned historical packages (gateway components are embedded in the platform binary and no longer listed in this public index).
 
 ![Optional extensions view under Platform Settings (beta.6 sample data)](/media/console/en/plugins.webp)
