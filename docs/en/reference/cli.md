@@ -1,6 +1,6 @@
 # CLI reference
 
-This reference covers CLI in KubeBerth **v0.1.0**. Check your installed version with `kubeberth version`.
+This reference covers CLI in KubeBerth **v0.1.1**. Check your installed version with `kubeberth version`.
 
 Administrators start the platform with `serve` and diagnose it with `doctor`. Team members typically claim space access packs in **My Workspace** (`/#/portal`), or use `login` when space templates are configured via the server API. See the [quick start](../guide/quickstart.md) for installation.
 
@@ -46,7 +46,7 @@ Without `--kubeconfig`, `serve`, `doctor` and `deliver` check in-cluster configu
 
 ## `kubeberth init-cluster`
 
-Preview the bootstrap plan on a Linux host. In `v0.1.0`, the default command installs k3s (with Traefik disabled) only; Gateway API `v1.6.1` CRDs + Envoy Gateway and `kubeberth.service` are optional and require explicit `--with-envoy-gateway` / `--install-systemd`. If an existing k3s or RKE2 config is detected, k3s installation is skipped. **Do not pass `--with-envoy-gateway` on clusters that already have Gateway API `v1.7` CRDs; never downgrade CRDs or remove protection policies.**
+Preview the bootstrap plan on a Linux host. In `v0.1.1`, the default command installs k3s (with Traefik disabled) only; Gateway API `v1.6.1` CRDs + Envoy Gateway and `kubeberth.service` are optional and require explicit `--with-envoy-gateway` / `--install-systemd`. If an existing k3s or RKE2 config is detected, k3s installation is skipped. **Do not pass `--with-envoy-gateway` on clusters that already have Gateway API `v1.7` CRDs; never downgrade CRDs or remove protection policies.**
 
 ```bash
 "$HOME/.local/bin/kubeberth" init-cluster --dry-run
@@ -121,7 +121,7 @@ kubeberth sync
 
 ## `kubeberth doctor`
 
-Use the same database and cluster settings as `serve`. This example matches a k3s and systemd installation (**`v0.1.0` `doctor` opens and migrates the database**, so verify the target file exists first and do not accidentally create an empty database):
+Use the same database and cluster settings as `serve`. This example matches a k3s and systemd installation (`v0.1.1` `doctor` is read-only; keeping `test -f && test -s` prevents creating an empty database on older `v0.1.0` binaries):
 
 ```bash
 sudo test -f /var/lib/kubeberth/kubeberth.db &&

@@ -47,7 +47,7 @@ Follow the [installation instructions](./quickstart.md#install) and run `kubeber
 
 Open the console on a restricted network (default local address [127.0.0.1:8080](http://127.0.0.1:8080)). **On a fresh empty database, the console automatically prompts you to create the first Platform Admin** (there is no default password; passwords require at least 6 characters). Before inviting remote teammates, configure [a reachable HTTPS URL](./quickstart.md#team-deployment-and-maintenance) and verify `--public-url`.
 
-**Check your setup** — Verify nodes/Pods are ready and the database file exists (`v0.1.0` `doctor` opens and migrates the database), then run `kubeberth doctor` with matching `--db-dsn` and `--kubeconfig`; both `Database` and `Kubernetes API` should show `[ OK ]`. In **Clusters** (`#/clusters`), confirm the target cluster is connected and marked as development.
+**Check your setup** — Verify nodes/Pods are ready and the database file exists (`v0.1.1` `doctor` is read-only; keeping path checks prevents empty DB creation on older `v0.1.0` binaries), then run `kubeberth doctor` with matching `--db-dsn` and `--kubeconfig`; both `Database` and `Kubernetes API` should show `[ OK ]`. In **Clusters** (`#/clusters`), confirm the target cluster is connected and marked as development.
 
 ## 2. Create a space, configure Team Skills/MCP & issue packs {#team}
 

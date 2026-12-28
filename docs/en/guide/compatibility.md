@@ -1,6 +1,8 @@
 # Compatibility and deployment checks
 
-**v0.1.0** is the first stable release. Start with a dedicated development cluster, keep CLI and server versions aligned, and verify checksums before setup.
+**v0.1.1** is the current patch release (**not yet installed on a real blank Linux host**; historical `v0.1.0` tested records are preserved below). Start with a dedicated development cluster, keep CLI and server versions aligned, and verify checksums before setup.
+
+- **v0.1.1 install-feedback patch**: `doctor` is now read-only (no silent empty DB creation or migration), reports CRD existence separately from controller support, and probes both `TCPRoute` `v1` and `v1alpha2`. `init-cluster` uses dynamic step numbering, skips forced gateway installs by default, and documents loopback SSH tunnel access.
 
 ## Tested environments {#integration-evidence}
 

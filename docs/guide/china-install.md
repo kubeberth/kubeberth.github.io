@@ -2,20 +2,20 @@
 
 三种方式相互独立，**不要混用**：
 
-- **国内在线**（CNB）：`v0.1.0` 六个平台附件已完成与 GitHub 逐字节一致性核验，并完成 macOS ARM64 国内实装验证；中文首页默认启用。
-- **国际在线**（GitHub）：英文首页默认启用，当前可用。
+- **国内在线**（CNB）：中文首页默认启用，固定 `v0.1.1`（安装时仅需核对所用附件的 SHA256；`v0.1.1` 空白 Linux 主机实装待实测）。
+- **国际在线**（GitHub）：英文首页默认启用，固定 `v0.1.1`。
 - **离线安装**（同目录 3 文件）：**仅安装平台控制面本体**；k3s、Gateway API 网关与镜像仓库按需单独准备（目前**仅网关相关镜像**完成了双架构离线内容校验与试导入，不包含完整 Git、Zot、构建器或语言依赖镜像）。
 
-安装示例均固定 `v0.1.0`、显式写入用户目录 `$HOME/.local/bin`、先下载校验再执行并输出版本；完成后确认输出包含 `v0.1.0`，再继续查看[首次部署指南](/guide/first-deployment)。
+安装示例均固定 `v0.1.1`、显式写入用户目录 `$HOME/.local/bin`、先下载校验再执行并输出版本；完成后确认输出包含 `v0.1.1`，再继续查看[首次部署指南](/guide/first-deployment)。
 
 ## 1. 国内在线（CNB）
 
-先从 [CNB `v0.1.0` 发行页](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0)下载 `install.sh` 并校验 SHA256，再通过不含版本的 `KUBEBERTH_RELEASE_BASE` 在线安装平台控制面（6 个附件）：
+先从 [CNB `v0.1.1` 发行页](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.1)下载 `install.sh` 并校验 SHA256，再通过不含版本的 `KUBEBERTH_RELEASE_BASE` 在线安装平台控制面（6 个附件）：
 
 ```sh
-curl -qfsSL --proto '=https' --proto-redir '=https' https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.0/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
-KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
+curl -qfsSL --proto '=https' --proto-redir '=https' https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.1/install.sh -o install.sh &&
+(printf '%s  install.sh\n' a2b34a1dcea1dc982fea0078e09a1c9391059740c74ca6f1973b74645a21b253 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.1 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 ```
 
@@ -25,14 +25,14 @@ KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download K
 
 ```sh
 curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
+(printf '%s  install.sh\n' a2b34a1dcea1dc982fea0078e09a1c9391059740c74ca6f1973b74645a21b253 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.1 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 ```
 
 ## 3. 离线安装（仅平台控制面）
 
-在联网环境从 [GitHub Release `v0.1.0`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) 下载以下 **3 个同版文件** 并放入同一目录：
+在联网环境从 [GitHub Release `v0.1.1`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.1) 下载以下 **3 个同版文件** 并放入同一目录：
 
 1. `install.sh`
 2. `sha256sums.txt`
@@ -41,7 +41,7 @@ KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.s
 拷贝到目标主机后，在该目录执行：
 
 ```sh
-KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
+KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.1 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 ```
 
@@ -63,7 +63,7 @@ trap 'exit 1' HUP INT TERM
 cd "$work_dir"
 
 export KUBEBERTH_RELEASE_BASE=https://github.com/kubeberth/kubeberth/releases/download
-export KUBEBERTH_VERSION=v0.1.0
+export KUBEBERTH_VERSION=v0.1.1
 export KUBEBERTH_INSTALL_DIR="${KUBEBERTH_INSTALL_DIR:-$HOME/.local/bin}"
 unset KUBEBERTH_OFFLINE_DIR KUBEBERTH_DOWNLOAD_DIR
 
@@ -72,7 +72,7 @@ curl -q -fLs --proto '=https' --proto-redir '=https' \
   "$KUBEBERTH_RELEASE_BASE/$KUBEBERTH_VERSION/install.sh" -o install.sh
 
 printf '%s  install.sh\n' \
-  99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 \
+  a2b34a1dcea1dc982fea0078e09a1c9391059740c74ca6f1973b74645a21b253 \
   > install.sh.sha256
 if command -v sha256sum >/dev/null 2>&1; then
   sha256sum -c install.sh.sha256
@@ -108,11 +108,11 @@ KUBEBERTH_INSTALL
 <details>
 <summary>自建内网镜像 / 企业正向代理</summary>
 
-将同一版本的 `kubeberth-linux-amd64`、`kubeberth-linux-arm64`、`sha256sums.txt` 放到任意内网 HTTPS 目录 `<基址>/v0.1.0/` 下，然后执行：
+将同一版本的 `kubeberth-linux-amd64`、`kubeberth-linux-arm64`、`sha256sums.txt` 放到任意内网 HTTPS 目录 `<基址>/v0.1.1/` 下，然后执行：
 
 ```sh
 KUBEBERTH_RELEASE_BASE="${RELEASE_BASE:?设置可信 HTTPS 发行目录}" \
-KUBEBERTH_VERSION=v0.1.0 \
+KUBEBERTH_VERSION=v0.1.1 \
 KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
 ```
 
@@ -127,7 +127,7 @@ KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" sh ./install.sh
 
 ```sh
 export KUBEBERTH_OFFLINE_DIR=/path/to/offline
-export KUBEBERTH_VERSION=v0.1.0
+export KUBEBERTH_VERSION=v0.1.1
 export KUBEBERTH_INSTALL_DIR="${KUBEBERTH_INSTALL_DIR:-$HOME/.local/bin}"
 sh /path/to/offline/install.sh
 ```

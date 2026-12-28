@@ -1,5 +1,13 @@
 # 版本说明
 
+## v0.1.1 {#v0-1-1}
+
+[GitHub 补丁版 `v0.1.1`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.1) · [CNB 国内镜像 `v0.1.1`](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.1) · 安装脚本固定 SHA256：`a2b34a1dcea1dc982fea0078e09a1c9391059740c74ca6f1973b74645a21b253`。**`v0.1.1` 尚未在真实空白 Linux 主机上执行实装**（此前 `v0.1.0` 演示视频、图注与实测记录保持不变）。
+
+- **只读诊断（`doctor`）**：`v0.1.1` 修正为只读检查（不静默新建空库或执行迁移）；文档继续保留 `test -f && test -s` 保护路径以兼容旧版 `v0.1.0`。
+- **Gateway API 与 `TCPRoute` 探测改进**：支持 `TCPRoute` 的 `v1`/`v1alpha2` 探测，并将 CRD 存在性与控制器支持分开报告；默认不强制安装任何网关。
+- **K3s 回环监听与步骤动态编号**：`init-cluster` 引导步骤采用动态编号，明确回环 `127.0.0.1:8080` 监听、`--public-host` 仅通告地址，以及本机 SSH 端口隧道（`18080 → 8080`）访问方式。
+
 ## v0.1.0 {#v0-1-0}
 
 [GitHub 稳定版 `v0.1.0`](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) · [CNB 国内镜像 `v0.1.0`](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0) · 安装脚本固定 SHA256：`99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733`。CNB 发行仅包含平台的 6 个附件，已通过与 GitHub 的逐字节一致性核验及 macOS ARM64 国内实装验证（中文首页默认国内在线，英文首页默认国际在线）。

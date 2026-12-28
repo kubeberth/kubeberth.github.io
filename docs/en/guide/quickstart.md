@@ -7,7 +7,7 @@ New to KubeBerth? Follow [First deployment](./first-deployment.md) from setup to
 With a fresh empty database and default startup settings, the first page is **Create First Platform Admin**. `admin` is an editable prefilled username, and there is **no built-in shared password**. Create the administrator to enter the console directly; use that existing account on later visits. If the connected database already contains an administrator, a sign-in page is expected; do not create another first administrator. Keep the console accessible only locally or through restricted access until initialization is complete.
 :::
 
-This guide installs the hosted online installer's default stable release **v0.1.0** (keep the full tag in the commands below and verify the 6 platform-only release assets on [GitHub Releases](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) or [CNB Releases](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0); all 6 CNB assets passed byte-for-byte parity checks against GitHub and macOS ARM64 domestic install is verified). The console consolidates usage/storage/routes/components under **Clusters**, **Repositories** (Image Registries / Source Repositories) and **Extensions** under **Platform Settings**, and notification channels under **Approvals** — follow [First deployment](./first-deployment.md) for current UI steps. Note: `init-cluster` does not install a gateway or bind a public endpoint by default; opt in explicitly when needed.
+This guide installs the hosted online installer's pinned patch release **v0.1.1** ([GitHub Releases](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.1) · [CNB Releases](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.1); verify the SHA256 of the asset you download, and note that **`v0.1.1` has not yet been installed on a real blank Linux host**). The console consolidates usage/storage/routes/components under **Clusters**, **Repositories** (Image Registries / Source Repositories) and **Extensions** under **Platform Settings**, and notification channels under **Approvals** — follow [First deployment](./first-deployment.md) for current UI steps. Note: `init-cluster` does not install a gateway or bind a public endpoint by default; opt in explicitly when needed.
 
 ## Choose your path
 
@@ -27,33 +27,33 @@ Choose one of the three independent installation methods below. Online options v
 
 ::: code-group
 ```bash [China Online]
-curl -qfsSL --proto '=https' --proto-redir '=https' https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.0/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
-KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
+curl -qfsSL --proto '=https' --proto-redir '=https' https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.1/install.sh -o install.sh &&
+(printf '%s  install.sh\n' a2b34a1dcea1dc982fea0078e09a1c9391059740c74ca6f1973b74645a21b253 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.1 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [Global Online]
 curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
+(printf '%s  install.sh\n' a2b34a1dcea1dc982fea0078e09a1c9391059740c74ca6f1973b74645a21b253 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.1 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [Offline]
-# Directory must contain 3 matching v0.1.0 files: install.sh, sha256sums.txt, target binary (control plane only)
+# Directory must contain 3 matching v0.1.1 files: install.sh, sha256sums.txt, target binary (control plane only)
 KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" \
-KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
+KUBEBERTH_VERSION=v0.1.1 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 :::
 
-For corporate HTTPS proxies, other architectures, and offline file preparation, see the [online & offline installation guide](./china-install.md). Download and verify files from [v0.1.0 Releases](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0).
+For corporate HTTPS proxies, other architectures, and offline file preparation, see the [online & offline installation guide](./china-install.md). Download and verify files from [v0.1.1 Releases](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.1).
 
-Check that the version is **v0.1.0**. Continue with either **2A** or **2B**. If your host requires a system-wide installation for systemd, install the verified executable in the path used by the service.
+Check that the version is **v0.1.1**. Continue with either **2A** or **2B**. If your host requires a system-wide installation for systemd, install the verified executable in the path used by the service.
 
 <span id="existing"></span>
 
@@ -83,7 +83,7 @@ This address only works on your machine. Before inviting remote teammates, confi
 ## 2B. Fresh Linux host
 
 ::: warning Check existing Gateways and CRDs first
-Use 2A for an existing cluster. **The default command does not install a gateway** (`--with-envoy-gateway` defaults to `false` in `v0.1.0`). A host's k3s installation may already ship Gateway API `v1.7`, while bundled `v0.1.0` Envoy Gateway pairs with `v1.6.1` — **do not pick Envoy by default, and never downgrade CRDs or delete `safe-upgrades` protection policies**. CRD changes affect the entire cluster; see [compatibility checks](./compatibility.md#integration-evidence).
+Use 2A for an existing cluster. **The default command does not install a gateway** (`--with-envoy-gateway` defaults to `false` in `v0.1.1`). A host's k3s installation may already ship Gateway API `v1.7`, while bundled `v0.1.1` Envoy Gateway pairs with `v1.6.1` — **do not pick Envoy by default, and never downgrade CRDs or delete `safe-upgrades` protection policies**. CRD changes affect the entire cluster; see [compatibility checks](./compatibility.md#integration-evidence).
 :::
 
 Use this option only to create a new cluster on a host with systemd. First set `KB_HOST` to your server IP or hostname (no scheme or port):
@@ -111,7 +111,7 @@ sudo /usr/local/bin/kubeberth init-cluster \
   --public-host "${KB_HOST:?Set KB_HOST first}"
 ```
 
-**Service started does not mean all Pods are ready.** If k3s system components are still starting, recheck later. Inspect nodes and system Pods first, chain `sudo test -f` and `sudo test -s` to confirm the database is a non-empty regular file (avoiding directories or empty files), and then run `doctor` (**`v0.1.0` `doctor` opens and migrates the database**, so verify `--db-dsn` first):
+**Service started does not mean all Pods are ready.** If k3s system components are still starting, recheck later. Inspect nodes and system Pods first, chain `sudo test -f` and `sudo test -s` to confirm the database is a non-empty regular file (avoiding directories or empty files), and then run `doctor` (`v0.1.1` `doctor` is read-only; keeping the path guard protects against creating an empty DB on older `v0.1.0` binaries):
 
 ```bash
 sudo k3s kubectl get nodes &&
@@ -133,7 +133,7 @@ ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18080:127.0.0.1:8080 "$KB_SSH_TA
 
 ## Optional gateway and bootstrap download sources
 
-- **Optional gateway (do not pick Envoy by default):** Cluster-internal services do not need a gateway. For external exposure, explicitly check existing Gateway API CRD `bundle-version` annotations first; if empty or unknown, **do not install blindly**. If `v0.1.0` reports a legacy `TCPRoute` probe false positive, cross-check with `api-resources`:
+- **Optional gateway (do not pick Envoy by default):** Cluster-internal services do not need a gateway. In `v0.1.1`, `doctor` separates CRD existence from controller support and probes both `TCPRoute` `v1` and `v1alpha2`. For external exposure, explicitly check existing Gateway API CRD `bundle-version` annotations first; if empty or unknown, **do not install blindly**. On legacy `v0.1.0` binaries reporting a `TCPRoute` probe false positive, cross-check with `api-resources`:
 
 ```bash
 sudo k3s kubectl get crd gateways.gateway.networking.k8s.io httproutes.gateway.networking.k8s.io \

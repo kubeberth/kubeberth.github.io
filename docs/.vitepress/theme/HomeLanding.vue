@@ -10,8 +10,8 @@ const en = computed(() => props.locale === 'en')
 const t = (zh: string, english: string) => (en.value ? english : zh)
 const link = (path: string) => withBase((en.value ? '/en/' : '/') + path)
 
-const INSTALL_VERSION = 'v0.1.0'
-const INSTALL_SH_SHA256 = '99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733'
+const INSTALL_VERSION = 'v0.1.1'
+const INSTALL_SH_SHA256 = 'a2b34a1dcea1dc982fea0078e09a1c9391059740c74ca6f1973b74645a21b253'
 const CNB_RELEASE_BASE = 'https://cnb.cool/kubeberth/releases/-/releases/download'
 
 type InstallMode = 'cn' | 'global' | 'offline'
@@ -750,14 +750,14 @@ const roleCards = computed(() => [
               class="kb-install-panel"
             >
               <p v-if="installMode === 'cn'" class="kb-install-note">
-                {{ t('使用 CNB 国内源在线安装 v0.1.0，先下载并校验 install.sh，再安装到用户目录并输出版本。', 'Install v0.1.0 via CNB China mirror: download and verify install.sh, install to your user dir, and print version.') }}
+                {{ t(`使用 CNB 国内源在线安装 ${INSTALL_VERSION}，先下载并校验 install.sh，再安装到用户目录并输出版本。`, `Install ${INSTALL_VERSION} via CNB China mirror: download and verify install.sh, install to your user dir, and print version.`) }}
               </p>
               <p v-else-if="installMode === 'global'" class="kb-install-note">
-                {{ t('使用 GitHub 官方源在线安装 v0.1.0，先下载并校验 install.sh，再安装到用户目录并输出版本。', 'Install v0.1.0 via GitHub Releases: download and verify install.sh, install to your user dir, and print version.') }}
+                {{ t(`使用 GitHub 官方源在线安装 ${INSTALL_VERSION}，先下载并校验 install.sh，再安装到用户目录并输出版本。`, `Install ${INSTALL_VERSION} via GitHub Releases: download and verify install.sh, install to your user dir, and print version.`) }}
               </p>
               <div v-else class="kb-install-offline-meta">
                 <p class="kb-install-note">
-                  {{ t('将以下 3 个同版 v0.1.0 文件放入同一目录后执行（仅安装平台控制面）：', 'Place these 3 matching v0.1.0 files in the same directory and run (control plane only):') }}
+                  {{ t(`将以下 3 个同版 ${INSTALL_VERSION} 文件放入同一目录后执行（仅安装平台控制面）：`, `Place these 3 matching ${INSTALL_VERSION} files in the same directory and run (control plane only):`) }}
                 </p>
                 <ul class="kb-install-files">
                   <li v-for="f in installOfflineFiles" :key="f"><code>{{ f }}</code></li>

@@ -1,6 +1,6 @@
 # CLI 命令行参考
 
-本文介绍 KubeBerth **v0.1.0** 的 CLI。可用 `kubeberth version` 核对本地程序版本。
+本文介绍 KubeBerth **v0.1.1** 的 CLI。可用 `kubeberth version` 核对本地程序版本。
 
 管理员用 `serve` 启动平台，用 `doctor` 检查环境。团队成员推荐在 **我的工作空间**（`/#/portal`）领取项目空间接入包，在服务端已配置空间模板时也可使用 `login` 命令。第一次安装请先看[快速开始](../guide/quickstart.md)。
 
@@ -46,7 +46,7 @@ curl -fsS http://127.0.0.1:8080/api/v1/health
 
 ## `kubeberth init-cluster`
 
-在 Linux 主机预览初始化计划。`v0.1.0` 默认仅安装 k3s（禁用 Traefik）；Gateway API `v1.6.1` CRD + Envoy Gateway 与 `kubeberth.service` 均为可选（需显式传入 `--with-envoy-gateway` / `--install-systemd`）。若已检测到 k3s 或 RKE2 配置文件，会跳过 k3s 安装。**若集群已存在 Gateway API `v1.7` CRD，请勿传入 `--with-envoy-gateway`，禁止降级 CRD 或删除保护策略。**
+在 Linux 主机预览初始化计划。`v0.1.1` 默认仅安装 k3s（禁用 Traefik）；Gateway API `v1.6.1` CRD + Envoy Gateway 与 `kubeberth.service` 均为可选（需显式传入 `--with-envoy-gateway` / `--install-systemd`）。若已检测到 k3s 或 RKE2 配置文件，会跳过 k3s 安装。**若集群已存在 Gateway API `v1.7` CRD，请勿传入 `--with-envoy-gateway`，禁止降级 CRD 或删除保护策略。**
 
 ```bash
 "$HOME/.local/bin/kubeberth" init-cluster --dry-run
@@ -121,7 +121,7 @@ kubeberth sync
 
 ## `kubeberth doctor`
 
-使用与 `serve` 相同的数据库和集群配置。以下是 k3s 与 systemd 安装示例（**`v0.1.0` 的 `doctor` 会打开并迁移目标数据库**，执行前先确认目标文件已存在，勿错建空库）：
+使用与 `serve` 相同的数据库和集群配置。以下是 k3s 与 systemd 安装示例（`v0.1.1` 的 `doctor` 为只读诊断；保留 `test -f && test -s` 保护路径以兼容旧版 `v0.1.0`，避免误建空库）：
 
 ```bash
 sudo test -f /var/lib/kubeberth/kubeberth.db &&

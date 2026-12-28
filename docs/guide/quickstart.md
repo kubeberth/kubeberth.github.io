@@ -6,7 +6,7 @@
 全新空库、使用默认启动方式时，首次页面为 **创建首个平台管理员**。`admin` 只是可修改的预填用户名，**没有内置通用密码**。创建完成后直接进入控制台，之后使用已创建的账号登录。如果所连接的数据库中已存在管理员，页面会显示登录，这是正常情况，不需要重新创建管理员。初始化完成前，保持控制台仅本机可访问，或限制在受控访问范围内。
 :::
 
-本指南对应官网当前在线安装脚本默认固定的首个稳定版 **v0.1.0**（请保留命令中的完整版本标签，安装前在 [GitHub 发布页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) 或 [CNB 国内发布页](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.0) 核对仅平台的 6 个发行附件；CNB 6 附件已与 GitHub 逐字节核验一致，并已通过 macOS ARM64 国内实装）。控制台已将用量/存储/路由/组件收口到 **集群管理**，将 **仓库连接**（镜像仓库 / 源码仓库）与 **扩展** 收口到 **平台设置**，审批通知收口到 **审批中心**，操作路径请对照[首次部署指南](./first-deployment.md)。注意：`init-cluster` 默认不自动安装网关或绑定公网，需按需显式勾选。
+本指南对应官网当前在线安装脚本默认固定的补丁版 **v0.1.1**（[GitHub 发布页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.1) · [CNB 国内发布页](https://cnb.cool/kubeberth/releases/-/releases/tag/v0.1.1)，安装时核对所用附件的 SHA256；**`v0.1.1` 尚未在真实空白 Linux 主机上执行实装**）。控制台已将用量/存储/路由/组件收口到 **集群管理**，将 **仓库连接**（镜像仓库 / 源码仓库）与 **扩展** 收口到 **平台设置**，审批通知收口到 **审批中心**，操作路径请对照[首次部署指南](./first-deployment.md)。注意：`init-cluster` 默认不自动安装网关或绑定公网，需按需显式勾选。
 
 ## 按角色选择路径
 
@@ -26,33 +26,33 @@
 
 ::: code-group
 ```bash [国内在线]
-curl -qfsSL --proto '=https' --proto-redir '=https' https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.0/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
-KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
+curl -qfsSL --proto '=https' --proto-redir '=https' https://cnb.cool/kubeberth/releases/-/releases/download/v0.1.1/install.sh -o install.sh &&
+(printf '%s  install.sh\n' a2b34a1dcea1dc982fea0078e09a1c9391059740c74ca6f1973b74645a21b253 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_RELEASE_BASE=https://cnb.cool/kubeberth/releases/-/releases/download KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.1 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [国际在线]
 curl -qfsSL --proto '=https' --proto-redir '=https' https://kubeberth.github.io/install.sh -o install.sh &&
-(printf '%s  install.sh\n' 99a83d9826835977de444674f32d6bc66bc0fdfcfeb57dc1176b1d0478f31733 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
-KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
+(printf '%s  install.sh\n' a2b34a1dcea1dc982fea0078e09a1c9391059740c74ca6f1973b74645a21b253 | if command -v sha256sum >/dev/null; then sha256sum -c -; else shasum -a 256 -c -; fi) &&
+KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" KUBEBERTH_VERSION=v0.1.1 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ```bash [离线安装]
-# 同目录需包含 3 个同版 v0.1.0 文件：install.sh、sha256sums.txt、对应平台二进制（仅平台控制面）
+# 同目录需包含 3 个同版 v0.1.1 文件：install.sh、sha256sums.txt、对应平台二进制（仅平台控制面）
 KUBEBERTH_OFFLINE_DIR="$PWD" KUBEBERTH_INSTALL_DIR="$HOME/.local/bin" \
-KUBEBERTH_VERSION=v0.1.0 sh ./install.sh &&
+KUBEBERTH_VERSION=v0.1.1 sh ./install.sh &&
 "$HOME/.local/bin/kubeberth" version
 export PATH="$HOME/.local/bin:$PATH"
 ```
 :::
 
-可选企业 HTTPS 代理、其他架构与三文件离线准备步骤见[在线与离线安装指南](./china-install.md)。请从 [v0.1.0 发行页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.0) 下载并核对文件。
+可选企业 HTTPS 代理、其他架构与三文件离线准备步骤见[在线与离线安装指南](./china-install.md)。请从 [v0.1.1 发行页](https://github.com/kubeberth/kubeberth/releases/tag/v0.1.1) 下载并核对文件。
 
-确认输出包含 **v0.1.0**，再选择 **2A 或 2B**。若需由 systemd 托管，请将已验证的程序安装到服务配置使用的路径。
+确认输出包含 **v0.1.1**，再选择 **2A 或 2B**。若需由 systemd 托管，请将已验证的程序安装到服务配置使用的路径。
 
 <span id="existing"></span>
 
@@ -82,7 +82,7 @@ test -f ./data/kubeberth.db && test -s ./data/kubeberth.db &&
 ## 2B. 空白 Linux 主机
 
 ::: warning 集群已有 Gateway 或 CRD 时先核查
-已有集群优先走 2A。**默认命令不安装网关**（`v0.1.0` 中 `--with-envoy-gateway` 默认关闭）。主机 k3s 可能已自带 Gateway API `v1.7`，而 `v0.1.0` 内置 Envoy Gateway 配套 `v1.6.1`——**不要默认勾选 Envoy，禁止降级 CRD 或删除 `safe-upgrades` 保护策略**。CRD 变更会影响整个集群，详见[兼容性与部署检查](./compatibility.md#integration-evidence)。
+已有集群优先走 2A。**默认命令不安装网关**（`v0.1.1` 中 `--with-envoy-gateway` 默认关闭）。主机 k3s 可能已自带 Gateway API `v1.7`，而 `v0.1.1` 内置 Envoy Gateway 配套 `v1.6.1`——**不要默认勾选 Envoy，禁止降级 CRD 或删除 `safe-upgrades` 保护策略**。CRD 变更会影响整个集群，详见[兼容性与部署检查](./compatibility.md#integration-evidence)。
 :::
 
 仅在打算新建集群、使用 systemd 的主机上运行。先设置环境变量 `KB_HOST`（替换为服务器 IP 或域名，不要带协议或端口）：
@@ -112,7 +112,7 @@ sudo /usr/local/bin/kubeberth init-cluster \
   --public-host "${KB_HOST:?请先设置 KB_HOST}"
 ```
 
-**服务启动不等于所有 Pod 已就绪**：k3s 系统组件若仍在启动，可稍后复查。先核对节点与系统 Pod 状态，再用 `sudo test -f` 与 `sudo test -s` 串联确认数据库是非空常规文件后运行 `doctor`（避免把目录或空文件当成库；**`v0.1.0` 的 `doctor` 会打开并迁移目标数据库**，务必核实 `--db-dsn` 路径正确）：
+**服务启动不等于所有 Pod 已就绪**：k3s 系统组件若仍在启动，可稍后复查。先核对节点与系统 Pod 状态，再用 `sudo test -f` 与 `sudo test -s` 串联确认数据库是非空常规文件后运行 `doctor`（`v0.1.1` 的 `doctor` 为只读诊断；保留路径存在性保护兼容旧版 `v0.1.0` 避免误建空库）：
 
 ```bash
 sudo k3s kubectl get nodes &&
@@ -134,7 +134,7 @@ ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18080:127.0.0.1:8080 "$KB_SSH_TA
 
 ## 可选网关与引导下载源
 
-- **可选网关（不建议新人默认选 Envoy）**：仅集群内运行的服务无需网关。需要对外入口时，先显式查询现有 Gateway API CRD 的 `bundle-version` 注解；若输出为空或版本未知，**不要盲目安装**。若遇 `v0.1.0` 提示 `TCPRoute` 缺失的旧探测误报，可再用 `api-resources` 交叉核对：
+- **可选网关（不建议新人默认选 Envoy）**：仅集群内运行的服务无需网关。`v0.1.1` 的 `doctor` 将 CRD 存在性与控制器支持分开报告，并正确探测 `TCPRoute` 的 `v1`/`v1alpha2` 版本。需要对外入口时，先显式查询现有 Gateway API CRD 的 `bundle-version` 注解；若输出为空或版本未知，**不要盲目安装**。若使用旧版 `v0.1.0` 遇 `TCPRoute` 缺失误报，可再用 `api-resources` 交叉核对：
 
 ```bash
 sudo k3s kubectl get crd gateways.gateway.networking.k8s.io httproutes.gateway.networking.k8s.io \
