@@ -3,29 +3,29 @@ layout: page
 sidebar: false
 aside: false
 footer: false
-title: KubeBerth Live Demo & Walkthrough
-description: Follow a full delivery loop through scoped AI access, storage governance, QA verification, and production release approval.
+title: KubeBerth Demo & Interactive Walkthrough
+description: Follow an order service example across repository links, space budgets, member workspaces, human production approval, and audit blocks.
 head:
   - - meta
     - property: og:image
-      content: https://kubeberth.github.io/media/kubeberth-order-flow.en.webp?v=2
+      content: https://kubeberth.github.io/media/kubeberth-v0.1.0.en.poster.webp?v=1
 ---
 
 <main id="demo-film" class="kb-experience-page">
 
 <header class="kb-exp-hero">
-  <span class="kb-exp-pill"><i></i>Recorded cluster film + interactive walkthrough · No install required</span>
+  <span class="kb-exp-pill"><i></i>v0.1.0 · Sample data · Burned-in captions</span>
   <h1>
     <span>AI deploys to dev.</span>
     <span class="kb-exp-focus">Who governs production?</span>
   </h1>
   <p class="kb-experience-intro">
-    Follow an order service from development to production and see how KubeBerth unites team Skills &amp; MCPs, governed Kubernetes sandboxes, real-time 403 guardrails, and human release approvals in one loop.
+    Follow an isolated order service walkthrough to see how KubeBerth v0.1.0 connects repositories, space budgets, member workspaces and skills, human production approval, and audited write blocks.
   </p>
   <nav class="kb-exp-nav" aria-label="Experience sections">
-    <a href="#film-section"><span>01</span>Recorded Film · 1:10</a>
+    <a href="#film-section"><span>01</span>Walkthrough Video · 0:41</a>
     <a href="#walkthrough"><span>02</span>Multi-Role Delivery Walkthrough</a>
-    <a href="#console-tour"><span>03</span>Real Console UI Tour</a>
+    <a href="#console-tour"><span>03</span>Archived screens</a>
   </nav>
 </header>
 
@@ -39,9 +39,9 @@ head:
 
 <section id="console-tour" class="kb-exp-console-wrap">
   <div class="kb-exp-section-head">
-    <span class="kb-exp-eyebrow">KUBEBERTH BETA 6</span>
-    <h2>Console tour</h2>
-    <p>Explore seven console views with sample data. Select an image to enlarge it. No cluster connection is required.</p>
+    <span class="kb-exp-eyebrow">Archived screenshots · Early beta</span>
+    <h2>Archived screens</h2>
+    <p>Historical screenshots from an earlier beta with sample data, kept for reference only. See the v0.1.0 demo video above for the current console UI.</p>
   </div>
   <ConsoleShowcase locale="en" />
 </section>

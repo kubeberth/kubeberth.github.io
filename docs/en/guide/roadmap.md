@@ -18,7 +18,7 @@ KubeBerth is in public beta with no GA/stable release yet:
 | Did we test this version? | The sign-off check uses deployed objects, image references and readiness. Earlier evidence cannot stand in for a replaced workload. |
 | Can operations recover the service? | A human reviews the objects in scope and restores their configuration. Reading the original orders checks the retained volume separately. |
 
-The [film](../experience.md#demo-film) and [team pilot guide](./pilot.md) show an isolated trial using a development build of Beta 3. Check the release notes for the published feature set.
+The [team pilot guide](./pilot.md) preserves the historical Beta 3 isolated trial record; for the latest `v0.1.0` UI walkthrough see [Live Demo](../experience.md#demo-film), and check the [release notes](./changelog.md) for the published feature set.
 
 ## Priorities for later trials
 

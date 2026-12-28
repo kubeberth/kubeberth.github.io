@@ -1,25 +1,29 @@
-export type Narration = 'zh' | 'en'
+export type FilmLocale = 'zh' | 'en'
+export type Narration = FilmLocale
 
-// Chapter boundaries aligned to the order-flow film, including its actual end time.
-export const cuts = {
-  zh: [0, 9.9667, 16.8667, 27.1667, 45.8333, 58.3, 70.1333],
-  en: [0, 12.3667, 19.6667, 31.0333, 51.9333, 67.9333, 78.5667],
+export const FILM_ASSET_PREFIX = 'kubeberth-v0.1.0'
+export const FILM_MEDIA_VERSION = '1'
+
+// Exact chapter boundaries aligned to kubeberth-v0.1.0.{zh,en}.chapters.vtt (41.2s total).
+export const cuts: Record<FilmLocale, number[]> = {
+  zh: [0, 3.6, 9.4, 18.4, 24.6, 37.2, 41.2],
+  en: [0, 3.6, 9.4, 18.4, 24.6, 37.2, 41.2],
 }
 
 export const chapters = [
-  { scene: 0, zh: '越权被拒', en: 'Denied request' },
-  { scene: 1, zh: '开发授权', en: 'Development access' },
-  { scene: 2, zh: '开发部署', en: 'Development deploy' },
-  { scene: 3, zh: '存储审批', en: 'Storage approval' },
-  { scene: 4, zh: '上线审批', en: 'Release approval' },
-  { scene: 5, zh: '操作审计', en: 'Audit trail' },
+  { scene: 0, zh: '问题引入', en: 'Opening question' },
+  { scene: 1, zh: '仓库连接', en: 'Repositories' },
+  { scene: 2, zh: '配额与空间', en: 'Quota & space' },
+  { scene: 3, zh: '成员工作空间', en: 'Member portal' },
+  { scene: 4, zh: '发布与审批', en: 'Release & approval' },
+  { scene: 5, zh: '审计拦截', en: 'Audit block' },
 ]
 
-export function cutLength(locale: Narration) {
+export function cutLength(locale: FilmLocale) {
   return timecode(Math.round(cuts[locale][cuts[locale].length - 1]))
 }
 
-export function positionInCut(time: number, from: Narration, to: Narration) {
+export function positionInCut(time: number, from: FilmLocale, to: FilmLocale) {
   const previous = cuts[from]
   const next = cuts[to]
   const end = previous.findIndex(t => t > time)

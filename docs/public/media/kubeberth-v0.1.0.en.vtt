@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.550
+Order service passed tests. Who approves production?
+
+2
+00:00:03.774 --> 00:00:09.168
+Admins connect image registries and register team Git URLs.
+
+3
+00:00:09.580 --> 00:00:12.820
+Pick order-api's release/v1.2 branch for the dev space.
+
+4
+00:00:13.000 --> 00:00:15.970
+Team quota is full—warned before creation.
+
+5
+00:00:16.150 --> 00:00:18.130
+Open the existing dev space to view service dependencies.
+
+6
+00:00:18.586 --> 00:00:21.252
+Developers see both test and live versions.
+
+7
+00:00:21.438 --> 00:00:24.414
+Get team Skill and MCP configs right here.
+
+8
+00:00:24.852 --> 00:00:30.144
+Tests passed; production is still on v1.1.0.
+
+9
+00:00:30.522 --> 00:00:36.948
+v1.2.0 ships only after authorized approval.
+
+10
+00:00:37.360 --> 00:00:41.000
+AI tried to modify prod directly—blocked and logged.

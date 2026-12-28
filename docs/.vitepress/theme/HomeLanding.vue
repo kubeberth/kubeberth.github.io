@@ -310,9 +310,9 @@ const roleCards = computed(() => [
             {{ t('在线体验闭环', 'Try the workflow') }}
             <span aria-hidden="true">↓</span>
           </a>
-          <a class="kb-button" :href="link('experience#demo-film')">
+          <a class="kb-button" :href="link('experience#film-section')">
             <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4 3 Q4 .7 6 2L17 9 Q18.2 10 17 11L6 18 Q4 19.3 4 17Z"/></svg>
-            {{ t('观看实机演示', 'Watch demo') }} · {{ cutLength(locale) }}
+            {{ t('观看演示', 'Watch demo') }} · {{ cutLength(locale) }}
           </a>
           <a class="kb-button kb-ghost" href="#install">{{ t('一行命令安装', 'Install KubeBerth') }} ↓</a>
         </div>

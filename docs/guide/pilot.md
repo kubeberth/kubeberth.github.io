@@ -3,7 +3,7 @@
 用一个隔离集群、一项订单服务和几笔虚构订单，验证团队能否让 Agent 获得完成任务所需的权限，并保留生产决策权。先看[中英文演练](../experience.md#demo-film)，再用 [Order Desk 示例](https://github.com/kubeberth/order-desk/blob/main/README.zh-CN.md)在自己的环境复现。
 
 ::: info 版本说明
-新试用请从 [v0.1.0 快速开始](./quickstart.md) 部署。[演示视频](../experience.md#demo-film)录制于开发构建，订单流程随后在 v0.1.0-beta.3 候选版复测，详见[实机验证记录](./field-test.md#beta-3)。
+新试用请从 [v0.1.0 快速开始](./quickstart.md) 部署。[演示视频](../experience.md#demo-film)基于 `v0.1.0` 正式控制台界面与隔离示例数据录制（无旁白无配乐、全片自带字幕，展示仓库连接、空间预算校验、成员工作空间与技能、`v1.2.0` 待人工审批上线及越权审计拦截）；下方保留 `v0.1.0-beta.3` 时期在隔离 k3s 集群完成的独立试点历史记录，详见[实机验证记录](./field-test.md#beta-3)。
 :::
 
 ## 先约定人员与范围 {#scope}

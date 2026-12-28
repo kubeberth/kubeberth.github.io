@@ -3,29 +3,29 @@ layout: page
 sidebar: false
 aside: false
 footer: false
-title: KubeBerth 实机演示与在线体验
-description: 跟着一次完整交付，体验团队 AI 授权边界、存储申请、多角色验收与生产发布审批。
+title: KubeBerth 演示与在线体验
+description: 跟着订单服务示例，体验仓库连接、空间预算、成员工作空间、生产人工审批与审计拦截。
 head:
   - - meta
     - property: og:image
-      content: https://kubeberth.github.io/media/kubeberth-order-flow.zh.webp?v=2
+      content: https://kubeberth.github.io/media/kubeberth-v0.1.0.zh.poster.webp?v=1
 ---
 
 <main id="demo-film" class="kb-experience-page">
 
 <header class="kb-exp-hero">
-  <span class="kb-exp-pill"><i></i>实机录屏 + 浏览器交互演练 · 无需先装集群</span>
+  <span class="kb-exp-pill"><i></i>v0.1.0 · 示例数据 · 自带字幕</span>
   <h1>
     <span>部署交给 AI，</span>
     <span class="kb-exp-focus">谁来把关生产上线？</span>
   </h1>
   <p class="kb-experience-intro">
-    跟着一次真实的订单服务演进，直观了解 KubeBerth 如何把团队 Skill &amp; MCP、受控开发沙箱、403 越权护栏与生产发布审批收进同一条闭环。
+    通过订单服务的隔离示例，快速看清 KubeBerth v0.1.0 如何串联仓库连接、空间预算、成员工作空间与技能、生产人工审批及越权审计。
   </p>
   <nav class="kb-exp-nav" aria-label="体验模块快捷跳转">
-    <a href="#film-section"><span>01</span>实机录屏 · 1:10</a>
+    <a href="#film-section"><span>01</span>演示视频 · 0:41</a>
     <a href="#walkthrough"><span>02</span>多角色上线交互演练</a>
-    <a href="#console-tour"><span>03</span>新版控制台全景预览</a>
+    <a href="#console-tour"><span>03</span>历史界面存档</a>
   </nav>
 </header>
 
@@ -39,9 +39,9 @@ head:
 
 <section id="console-tour" class="kb-exp-console-wrap">
   <div class="kb-exp-section-head">
-    <span class="kb-exp-eyebrow">KUBEBERTH BETA 6</span>
-    <h2>控制台界面预览</h2>
-    <p>七个界面展示从开发到发布的常用操作，使用示例数据，无需连接集群。点击图片可放大查看。</p>
+    <span class="kb-exp-eyebrow">历史截图 · 早期测试版</span>
+    <h2>历史界面存档</h2>
+    <p>以下为早期测试版与示例数据的历史截图，仅供历史参考，不代表当前界面；当前版本请以页首 v0.1.0 演示视频为准。</p>
   </div>
   <ConsoleShowcase locale="zh" />
 </section>
